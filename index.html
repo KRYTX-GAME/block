@@ -467,6 +467,32 @@ body{background-color:#10152a}
 @keyframes safe-door{to{transform:translateX(-12px) skewY(-6deg);opacity:.8}}
 #marketOverlay .vip-card p{line-height:1.35}
 </style>
+
+<style>
+#audioOverlay .audio-modal{min-width:0;max-width:100%;overflow-x:hidden}
+#audioOverlay .music-tracks{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0;overflow-x:hidden!important;overflow-y:auto}
+#audioOverlay .music-track{display:grid!important;grid-template-columns:minmax(0,1fr) 58px!important;gap:7px!important;width:100%!important;min-width:0!important;align-items:stretch}
+#audioOverlay .music-track .track-name{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;text-align:left}
+#audioOverlay .music-track .track-remove{display:block!important;position:static!important;visibility:visible!important;opacity:1;width:58px!important;min-width:0!important;max-width:58px!important;min-height:38px;padding:5px!important;color:#ffd4dc!important;background:#54283b!important;border:1px solid #d47c94!important;cursor:pointer}
+</style>
+
+<style>
+.skin-preview[hidden]{display:none!important}
+.skin-preview{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#080f22d9;padding:16px;overflow:auto}
+.preview-panel{width:min(100%,380px);max-height:94svh;overflow:auto;background:#202c49;border:1px solid #526580;border-radius:20px;padding:18px;box-shadow:0 15px 50px #0006}
+.preview-panel h2{font-size:21px;margin:0}.preview-panel p{color:#b8c9e1;font-size:13px}
+.preview-frame{padding:10px;border:3px solid var(--preview-accent);border-radius:17px;background:linear-gradient(135deg,var(--preview-base),var(--preview-accent),var(--preview-base));background-size:200% 200%;animation:preview-flow 5s linear infinite}
+.preview-board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;aspect-ratio:1;background:var(--preview-base);border-radius:9px;padding:5px}
+.preview-cell{border-radius:4px;background:#10182c99;border:1px solid #ffffff12}
+.preview-cell.filled,.preview-pieces i{background:var(--tile);box-shadow:inset 0 2px #ffffff55,inset 0 -3px #0003;border-radius:4px}
+.preview-pieces{display:flex;justify-content:center;gap:4px;margin:12px 0}
+.preview-pieces i{width:24px;height:24px}
+#previewDone{width:100%;padding:11px;border:0;border-radius:12px;background:#5ee7e2;color:#12243a;font:800 15px system-ui;cursor:pointer}
+.market-card .preview-action{background:#263e5c;color:#bde9ff;border:1px solid #6583a5}
+.market-card .skin-actions{display:flex;gap:6px;flex-wrap:wrap}
+@keyframes preview-flow{to{background-position:200% 100%}}
+@media(prefers-reduced-motion:reduce){.preview-frame{animation:none}}
+</style>
 </head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
@@ -542,7 +568,6 @@ body{background-color:#10152a}
  <div class="modal menu-controls">
   <label class="player-label"><span data-i18n="playerLabel">Oyuncu adı</span><input id="playerName" type="text" maxlength="16" autocomplete="nickname" data-i18n-placeholder="playerPlaceholder" placeholder="Adını yaz"></label>
   <p class="auto-country" id="autoCountry" aria-live="polite"></p>
-  <button class="menu-shop-link" id="menuShop" type="button">🛍 <span id="menuShopLabel">Mağaza</span></button>
   <button class="play" id="play" type="button" data-i18n="play">Başla</button>
   <p class="language-note" data-i18n="languageHint">Dil: Türkçe</p>
  </div>
@@ -562,6 +587,14 @@ body{background-color:#10152a}
  </div>
 </div>
 
+<div id="skinPreview" class="skin-preview" hidden role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+ <div class="preview-panel">
+  <div class="shop-heading"><h2 id="previewTitle"></h2><button id="previewClose" class="rank-close" type="button" aria-label="Kapat">×</button></div>
+  <p id="previewCaption"></p><div id="previewFrame" class="preview-frame"><div id="previewBoard" class="preview-board"></div></div>
+  <div id="previewPieces" class="preview-pieces"></div>
+  <button id="previewDone" type="button"></button>
+ </div>
+</div>
 <div id="boxReveal" class="box-reveal" hidden role="dialog" aria-modal="true" aria-labelledby="revealTitle">
  <div class="reveal-rays"></div><div class="reveal-content">
   <div id="revealChest" class="reveal-chest"></div>
@@ -1213,7 +1246,7 @@ function updateShopUI(){
  document.querySelector('#shopGold').textContent=wallet.gold.toLocaleString(language);
  document.querySelector('#shopTitle').textContent=shopWords('Premium mağaza','Premium shop');
  document.querySelector('#shopOpenLabel').textContent=shopWords('Mağaza','Shop');
- document.querySelector('#menuShopLabel').textContent=shopWords('Mağaza','Shop');
+
  document.querySelector('#goldHelp').textContent=shopWords('Her 10 skor için 1 altın, temizlemede kombo başına 2 altın kazan.','Earn 1 gold per 10 score and 2 gold per combo level on clears.');
  products.forEach((p,i)=>{
   document.querySelector('#productName'+i).textContent=shopWords(p.tr,p.en);
@@ -1564,7 +1597,7 @@ function renderMarket(){
    const owned=ownsProduct(i),equipped=productEquipped(i);
    const artColors=[['#52e788','#152b22'],['#ff96c8','#76395b'],['#59e5cb','#6c55c2'],['#ffbd42','#843519'],['#50bfff','#183b81'],['#b595ff','#4a2a88']][i];
    html+='<div class="market-card vip-card" style="--vip-a:'+artColors[0]+';--vip-b:'+artColors[1]+'"><div class="vip-sample"><i></i><i></i><i></i></div><div><h3>'+t(v.tr,v.en)+'</h3><p>'+t(v.descTr,v.descEn)+'</p><p>'+(owned?t('Sahipsin','Owned'):v.price+' 🪙')+'</p></div>'+
-    btn('product',String(i),equipped?t('Kullanılıyor','Equipped'):owned?t('Kuşan','Equip'):t('Al','Buy'),equipped||(!owned&&wallet.gold<v.price))+'</div>';
+    '<div class="skin-actions">'+btn('previewProduct',String(i),t('Ön izle','Preview'))+btn('product',String(i),equipped?t('Kullanılıyor','Equipped'):owned?t('Kuşan','Equip'):t('Al','Buy'),equipped||(!owned&&wallet.gold<v.price))+'</div></div>';
   });
   html+='<div class="market-card"><h3>'+t('Temel renkler','Basic colors')+'</h3><p>'+t('Ücretsiz blok ve çerçeve renkleri','Free block and frame colors')+'</p><div class="market-actions">';
   ['Neon','Sıcak','Buz','Orman','Gümüş'].forEach((n,i)=>{html+=btn('basicBlock',String(i),language==='tr'?n:['Neon','Warm','Ice','Forest','Silver'][i])});
@@ -1576,7 +1609,7 @@ function renderMarket(){
    const owned=wallet.vipOwned.includes(v.id),direct=i<VIP_ITEMS.length,equipped=frameSkin===9+i&&blockSkin===11+i;
    html+='<div class="market-card vip-card" style="--vip-a:'+v.mid+';--vip-b:'+v.base+'"><div class="vip-sample"><i></i><i></i><i></i></div><div><h3>'+t(v.tr,v.en)+'</h3><p>'+
     (owned?t('Sahipsin','Owned'):direct?'💎 '+VIP_PRICES[i]:t('Yalnızca kasadan','Safe exclusive'))+'</p></div>'+
-    (owned?btn('vip',String(i),equipped?t('Kullanılıyor','Equipped'):t('Kullan','Equip'),equipped):direct?btn('buyVip',String(i),t('Aç','Unlock'),wallet.gems<VIP_PRICES[i]):'')+'</div>';
+    '<div class="skin-actions">'+btn('previewVip',String(i),t('Ön izle','Preview'))+(owned?btn('vip',String(i),equipped?t('Kullanılıyor','Equipped'):t('Kullan','Equip'),equipped):direct?btn('buyVip',String(i),t('Aç','Unlock'),wallet.gems<VIP_PRICES[i]):'')+'</div></div>';
   });
  }else{
   html+='<p class="market-note">'+t('Fiyatlar TL cinsindendir.','Prices are in TRY.')+'</p>';
@@ -1588,6 +1621,38 @@ function renderMarket(){
  }
  content.innerHTML=html;
 }
+
+let previewReturn=null;
+const previewThemes=[
+ ['#152b22','#52e788'],['#55263d','#ff98c9'],['#173443','#59e5cb'],
+ ['#492715','#ffbd42'],['#132a4f','#50bfff'],['#302050','#b595ff']
+];
+function openSkinPreview(type,index,trigger){
+ const item=type==='product'?products[index]:ALL_VIP[index];
+ const palette=type==='product'?blockPalettes[5+index]:item?.blocks;
+ if(!item||!palette)return;
+ const theme=type==='product'?previewThemes[index]:[item.base,item.mid];
+ const panel=document.querySelector('#skinPreview'),frame=document.querySelector('#previewFrame');
+ document.querySelector('#previewTitle').textContent=marketText(item.tr,item.en);
+ document.querySelector('#previewCaption').textContent=marketText('Blok ve çerçeve ön izlemesi','Block and frame preview');
+ document.querySelector('#previewDone').textContent=marketText('Geri dön','Back');
+ frame.style.setProperty('--preview-base',theme[0]);frame.style.setProperty('--preview-accent',theme[1]);
+ const board=document.querySelector('#previewBoard');board.replaceChildren();
+ const shape=new Set([32,33,34,40,41,42,48,49,50,56,57,58,59,44,45,53,54,55,62,63,22,23,30,31]);
+ for(let i=0;i<64;i++){
+  const cell=document.createElement('i');cell.className='preview-cell'+(shape.has(i)?' filled':'');
+  if(shape.has(i))cell.style.setProperty('--tile',palette[(Math.floor(i/8)+i%8)%palette.length]);
+  board.append(cell);
+ }
+ const pieces=document.querySelector('#previewPieces');pieces.replaceChildren();
+ palette.forEach(color=>{const tile=document.createElement('i');tile.style.setProperty('--tile',color);pieces.append(tile)});
+ previewReturn=trigger;panel.hidden=false;document.querySelector('#previewClose').focus();
+}
+function closeSkinPreview(){
+ const panel=document.querySelector('#skinPreview');if(panel.hidden)return false;
+ panel.hidden=true;if(previewReturn?.isConnected)previewReturn.focus();previewReturn=null;return true;
+}
+
 function openMarket(){
  document.querySelector('#skinPanel').hidden=true;
  document.querySelector('#skinOpen').setAttribute('aria-expanded','false');
@@ -1597,7 +1662,10 @@ function openMarket(){
 }
 function closeMarket(){document.querySelector('#marketOverlay').classList.remove('show')}
 function initMarket(){
- document.querySelector('#menuShop').onclick=openMarket;
+
+ document.querySelector('#previewClose').onclick=closeSkinPreview;
+ document.querySelector('#previewDone').onclick=closeSkinPreview;
+ document.querySelector('#skinPreview').onclick=e=>{if(e.target.id==='skinPreview')closeSkinPreview()};
  document.querySelector('#revealClose').onclick=()=>{document.querySelector('#boxReveal').hidden=true;document.querySelector('#marketClose').focus()};
 
  document.querySelector('#marketClose').onclick=closeMarket;
@@ -1612,12 +1680,15 @@ function initMarket(){
   else if(action==='vip')equipVip(Number(value));
   else if(action==='buyVip')buyVip(Number(value));
   else if(action==='checkout')checkoutPack(value);
+  else if(action==='previewProduct')openSkinPreview('product',Number(value),button);
+  else if(action==='previewVip')openSkinPreview('vip',Number(value),button);
   else if(action==='product'){buyProduct(Number(value));renderMarket();updateShopUI()}
   else if(action==='basicBlock'){chooseBlockSkin(Number(value));renderMarket();updateShopUI()}
   else if(action==='basicFrame'){frameSkin=Number(value);localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));applySkins();renderMarket()}
   if(action==='vip'){saveWallet();renderMarket();updateShopUI()}
  };
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){
+  if(closeSkinPreview())return;
   const reveal=document.querySelector('#boxReveal');
   if(!reveal.hidden){reveal.hidden=true;return}
   closeMarket();
@@ -1799,6 +1870,7 @@ function initMobileNavigation(){
   }catch{}
  }
  function closeTop(){
+  if(closeSkinPreview())return true;
   const reveal=document.querySelector('#boxReveal');
   if(!reveal.hidden){reveal.hidden=true;return true}
   if(document.querySelector('#marketOverlay').classList.contains('show')){closeMarket();return true}
