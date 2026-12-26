@@ -511,6 +511,49 @@ body{background-color:#10152a}
 .music-confirm[hidden]{display:none!important}
 .music-confirm{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:16px;background:#080f22d9}
 </style>
+
+<style>
+#marketOverlay [data-market-action]{
+ border:1px solid #ffffff55!important;border-radius:11px!important;color:#fff!important;
+ font-weight:800!important;text-shadow:0 1px 2px #0005;
+ box-shadow:inset 0 2px #ffffff30,0 3px 0 #0004;
+ background:linear-gradient(180deg,#5379b7,#365787)!important;
+ min-height:40px;cursor:pointer;
+}
+#marketOverlay [data-market-action="ad"]{
+ background:linear-gradient(180deg,#27dcb0,#079475)!important;
+ border-color:#65f3ce!important;color:#092d26!important;text-shadow:none;
+}
+#marketOverlay [data-market-action="checkout"]{
+ background:linear-gradient(180deg,#ffd25e,#e89022)!important;
+ border-color:#ffe395!important;color:#30200b!important;text-shadow:0 1px #ffffff55;
+}
+#marketOverlay [data-market-action="checkout"][data-value^="gems"]{
+ background:linear-gradient(180deg,#a783ff,#6741ce)!important;color:white!important;
+ border-color:#c4adff!important;text-shadow:0 1px 2px #0005;
+}
+#marketOverlay [data-market-action="box"]{
+ background:linear-gradient(180deg,#3aa5ed,#2264b6)!important;
+}
+#marketOverlay [data-market-action="box"][data-value$="gems"]{
+ background:linear-gradient(180deg,#c27cff,#793fbc)!important;
+}
+#marketOverlay [data-market-action="buyVip"],#marketOverlay [data-market-action="product"]{
+ background:linear-gradient(180deg,#ef6da7,#af3475)!important;
+}
+#marketOverlay [data-market-action="previewProduct"],#marketOverlay [data-market-action="previewVip"]{
+ background:linear-gradient(180deg,#6283a6,#395472)!important;
+}
+#marketOverlay [data-market-action="vip"],#marketOverlay [data-market-action="basicBlock"],#marketOverlay [data-market-action="basicFrame"]{
+ background:linear-gradient(180deg,#43b8b0,#267b82)!important;
+}
+#marketOverlay [data-market-action]:disabled{opacity:.55!important;cursor:default;box-shadow:none}
+#marketOverlay [data-market-action]:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1px #ffffff30}
+#marketOverlay .market-tabs button[aria-pressed="true"]{
+ background:linear-gradient(180deg,#465e89,#304567)!important;color:#fff!important;
+ border-color:#8faee2!important;
+}
+</style>
 </head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
