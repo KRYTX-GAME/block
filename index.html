@@ -215,6 +215,27 @@ body.playing .studio-splash{display:none}
  .menu-emblem{width:36px}.start-screen .menu-brand{gap:6px}
  .start-screen .menu-title{font-size:40px}
 }
+</style><style>
+.studio-splash{background:#303238}
+.studio-lockup{color:#fff;gap:6px}
+.studio-lockup strong{color:#fff;font-size:clamp(30px,8vw,48px);letter-spacing:.14em;font-weight:850}
+.studio-lockup>span:last-child{color:#fff;font-size:11px;letter-spacing:.32em;font-weight:600}
+.start-screen{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:clamp(28px,6vh,58px);padding:24px;
+ background:radial-gradient(ellipse at 50% 35%,#2857a0,#183b79 45%,#102653);
+}
+.start-screen::before{display:none}
+.start-screen .menu-brand{padding:0;margin:0;flex:0 0 auto;min-height:0}
+.start-screen .menu-title{
+ display:flex;align-items:center;justify-content:center;
+ font-size:clamp(42px,12vw,76px);line-height:1.14;font-weight:950;
+ letter-spacing:-.055em;color:#f1f6ff;text-shadow:0 3px 0 #102d60;
+}
+.start-screen .menu-title span{display:inline-block;color:inherit;text-shadow:inherit;transform:translateY(2px)}
+.start-screen .menu-title span:nth-child(odd){transform:translateY(-2px)}
+.start-screen .menu-controls{width:min(100%,320px);margin:0;padding:0;flex:0 0 auto}
+@media(max-height:420px){.start-screen{gap:16px}.start-screen .menu-title{font-size:38px}}
 </style></head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div><div class="subtitle" data-i18n="subtitle">Sakin ol · Yerleştir · Temizle</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
@@ -263,34 +284,12 @@ body.playing .studio-splash{display:none}
 <audio id="musicPlayer" preload="metadata"></audio>
 <div class="music-controls"><button id="musicPrev" type="button" aria-label="Previous">⏮</button><button id="musicPlay" type="button">▶ Çal</button><button id="musicNext" type="button" aria-label="Next">⏭</button></div>
 <div id="musicTracks" class="music-tracks"></div><p id="musicMessage" class="music-message" aria-live="polite"></p></div></div></div><div class="studio-splash" aria-label="KRYTX Studio">
- <div class="studio-lockup"><span class="studio-mark">K</span><strong>KRYTX</strong><span>STUDIO</span></div>
+ <div class="studio-lockup"><strong>KRYTX</strong><span>STUDIO</span></div>
 </div>
 <section class="start-screen" id="intro">
  <button class="lang" id="introLang" aria-label="Change language">EN</button>
- <svg class="menu-decoration decor-left" viewBox="0 0 160 160" aria-hidden="true">
-  <g fill="none" stroke="currentColor" stroke-width="1.5">
-   <path d="M8 64h40v40H8z M48 64h40v40H48z M48 104h40v40H48z"/>
-   <path d="M16 72h24v24H16z M56 72h24v24H56z M56 112h24v24H56z"/>
-  </g>
- </svg>
- <svg class="menu-decoration decor-right" viewBox="0 0 160 160" aria-hidden="true">
-  <g fill="none" stroke="currentColor" stroke-width="1.5">
-   <path d="M72 8h40v40H72z M112 8h40v40h-40z M112 48h40v40h-40z"/>
-   <path d="M80 16h24v24H80z M120 16h24v24h-24z M120 56h24v24h-24z"/>
-  </g>
- </svg>
- <div class="menu-brand" aria-label="BLOCKER">
-  <svg class="menu-emblem" viewBox="0 0 72 72" aria-hidden="true">
-   <path fill="#55d8d4" d="M4 4h28v28H4z"/>
-   <path fill="#359caa" d="M4 27h28v5H4z"/>
-   <path fill="#8e91f4" d="M40 4h28v28H40z"/>
-   <path fill="#6264ca" d="M40 27h28v5H40z"/>
-   <path fill="#f5c663" d="M4 40h28v28H4z"/>
-   <path fill="#ca9238" d="M4 63h28v5H4z"/>
-   <path fill="#55d8d4" d="M40 40h28v28H40z"/>
-   <path fill="#359caa" d="M40 63h28v5H40z"/>
-  </svg>
-  <h1 class="menu-title" aria-label="BLOCKER">BLOCKER</h1>
+ <div class="menu-brand">
+  <h1 class="menu-title" aria-label="BLOCKER"><span aria-hidden="true">B</span><span aria-hidden="true">L</span><span aria-hidden="true">O</span><span aria-hidden="true">C</span><span aria-hidden="true">K</span><span aria-hidden="true">E</span><span aria-hidden="true">R</span></h1>
  </div>
  <div class="modal menu-controls">
   <label class="player-label"><span data-i18n="playerLabel">Oyuncu adı</span><input id="playerName" type="text" maxlength="16" autocomplete="nickname" data-i18n-placeholder="playerPlaceholder" placeholder="Adını yaz"></label>
