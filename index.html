@@ -554,6 +554,19 @@ body{background-color:#10152a}
  border-color:#8faee2!important;
 }
 </style>
+
+<style>
+#marketOverlay .market-tabs button{border:1px solid #ffffff40!important;color:#fff!important;font-weight:800}
+#marketOverlay [data-market-tab="boxes"]{background:linear-gradient(#418edf,#235ea9)!important}
+#marketOverlay [data-market-tab="skins"]{background:linear-gradient(#dc67a4,#9c3876)!important}
+#marketOverlay [data-market-tab="vip"]{background:linear-gradient(#a47aff,#6542bb)!important}
+#marketOverlay [data-market-tab="cash"]{background:linear-gradient(#22b694,#117761)!important}
+#marketOverlay .market-tabs button[aria-pressed="true"]{outline:2px solid #ffe29a;outline-offset:1px}
+#marketOverlay .treasure-art{max-width:165px}
+#marketOverlay .box-card .market-actions{gap:7px}
+#marketOverlay .box-card .market-actions button{flex:1 1 auto}
+#marketOverlay [data-market-action="box"][data-value^="vip"]{background:linear-gradient(#f6bd42,#ae701c)!important;color:#24180a!important}
+</style>
 </head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
@@ -694,7 +707,7 @@ const VIP_ITEMS=[
 ];
 const VIP_PRICES=[25,35,45,60,75];
 const BOX_EDITIONS=VIP_ITEMS.map(v=>({
- ...v,id:v.id+'-vault',tr:v.tr+' · Kasa',en:v.en+' · Vault',
+ ...v,id:v.id+'-vault',tr:v.tr+' · Sandık',en:v.en+' · Vault',
  blocks:[v.accent,v.mid,v.light,...v.blocks.slice(0,3)]
 }));
 const ALL_VIP=[...VIP_ITEMS,...BOX_EDITIONS];
@@ -1623,38 +1636,40 @@ function grantBoxOriginal(kind){
 
 
 let safeArtId=0;
+
 function chestArt(kind){
- const palettes={standard:['#839aa8','#d9e5ed','#344957'],medium:['#37ad98','#a1efce','#185d58'],high:['#6389e8','#b5c9ff','#304b98'],vip:['#d9a53f','#fff0ac','#87591c']};
- const [base,light,dark]=palettes[kind]||palettes.standard;
- const id='safePaint'+(++safeArtId);
- return `<svg class="box-art safe-art" viewBox="0 0 160 126" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
- <defs><linearGradient id="${id}" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="${light}"/><stop offset=".38" stop-color="${base}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
- <ellipse cx="80" cy="115" rx="61" ry="8" fill="#080e1c" opacity=".55"/>
- <path d="M29 32 L44 18 L122 18 L139 29 L139 99 L126 112 L32 109Z" fill="${dark}" stroke="#172235" stroke-width="2" stroke-linejoin="round"/>
- <path d="M29 32 L44 18 L122 18 L139 29 L119 36Z" fill="${light}"/>
- <path d="M119 36 L139 29 L139 99 L126 112 L119 104Z" fill="${dark}"/>
- <rect x="27" y="30" width="96" height="79" rx="8" fill="url(#${id})" stroke="#172235" stroke-width="2"/>
- <rect x="34" y="37" width="82" height="65" rx="5" fill="${dark}" stroke="${light}" stroke-width="1.5"/>
+ const palettes={
+  standard:['#90603d','#c99763','#50331f','#d6b578'],
+  medium:['#236d61','#53b69a','#16433c','#e5c07b'],
+  high:['#435ca5','#7e9be8','#27386e','#e3c584'],
+  vip:['#8d461c','#d88727','#552b18','#ffdc70']
+ };
+ const [base,light,dark,metal]=palettes[kind]||palettes.standard;
+ return `<svg class="box-art treasure-art" viewBox="0 0 160 126" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <ellipse cx="80" cy="113" rx="59" ry="8" fill="#080e1c" opacity=".55"/>
+ <path d="M24 64 L108 70 L137 53 L137 91 Q136 99 127 103 L108 115 L30 105 Q24 104 24 97Z" fill="${dark}" stroke="#241b1c" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M24 64 L108 74 L108 112 L30 102 Q24 101 24 95Z" fill="${base}"/>
+ <path d="M108 74 L137 55 L137 91 L108 112Z" fill="${dark}"/>
+ <path d="M28 81 L104 90 M28 92 L104 102 M114 85 L133 73 M114 98 L133 85" stroke="${dark}" stroke-width="2" opacity=".75"/>
  <g class="lid">
- <rect x="39" y="41" width="72" height="57" rx="4" fill="url(#${id})" stroke="#243143" stroke-width="2"/>
- <path d="M44 46 H105" stroke="${light}" stroke-width="2" opacity=".8"/>
- <circle cx="78" cy="69" r="16" fill="${dark}" stroke="${light}" stroke-width="2.5"/>
- <circle cx="78" cy="69" r="10" fill="${base}" stroke="#263544" stroke-width="1.5"/>
- <path d="M78 57 V81 M66 69 H90 M69 60 L87 78 M87 60 L69 78" stroke="${light}" stroke-width="2.5" stroke-linecap="round"/>
- <circle cx="78" cy="69" r="4" fill="${dark}" stroke="${light}"/>
+ <path d="M24 65 L24 48 Q27 24 45 21 L112 26 Q132 28 137 50 L108 72Z" fill="${base}" stroke="#241b1c" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M24 48 Q27 24 45 21 L112 26 Q130 28 137 50 L108 59 Q103 32 84 31 L43 27 Q30 31 24 48Z" fill="${light}"/>
+ <path d="M108 59 Q106 39 94 34 Q110 28 123 34 Q134 39 137 50 L108 72Z" fill="${dark}"/>
+ <path d="M24 48 Q28 29 43 27 L84 31 Q103 32 108 59 L108 72 L24 65Z" fill="${base}"/>
+ <path d="M30 49 Q36 33 46 33 L83 37 Q96 39 101 56" fill="none" stroke="${light}" stroke-width="3" opacity=".8"/>
+ <path d="M41 22 Q31 31 32 51 L32 66 L42 67 L42 50 Q40 31 51 22Z M84 25 Q96 36 96 57 L96 70 L106 72 L106 56 Q104 35 94 26Z" fill="${metal}" stroke="${dark}" stroke-width="1.5"/>
+ <path d="M24 61 L108 70 L137 50 L137 57 L108 78 L24 69Z" fill="${metal}" stroke="${dark}" stroke-width="1.5"/>
  </g>
- <g fill="${light}" stroke="${dark}" stroke-width="1.5">
- <rect x="34" y="47" width="8" height="13" rx="2"/><rect x="34" y="79" width="8" height="13" rx="2"/>
- <circle cx="32" cy="35" r="2"/><circle cx="118" cy="35" r="2"/><circle cx="32" cy="104" r="2"/><circle cx="118" cy="104" r="2"/>
- </g>
- <path d="M130 48 L135 45 M130 54 L135 51 M130 60 L135 57" stroke="${base}" stroke-width="2" stroke-linecap="round"/>
- <path d="M35 110 H48 M103 110 H116" stroke="#263143" stroke-width="5" stroke-linecap="round"/>
+ <path d="M32 70 L42 71 L42 103 L32 102Z M96 77 L106 78 L106 111 L96 110Z" fill="${metal}" stroke="${dark}" stroke-width="1.5"/>
+ <path d="M59 65 L75 67 L75 81 Q74 85 67 88 Q59 83 59 79Z" fill="${metal}" stroke="${dark}" stroke-width="2"/>
+ <path d="M67 72 a3 3 0 1 0 .1 0 M66 76 L68 76 L69 81 L65 81Z" fill="${dark}"/>
+ <g fill="${dark}"><circle cx="37" cy="77" r="1.6"/><circle cx="37" cy="96" r="1.6"/><circle cx="101" cy="84" r="1.6"/><circle cx="101" cy="104" r="1.6"/></g>
  </svg>`;
 }
 function showBoxReveal(kind,prize){
  const panel=document.querySelector('#boxReveal');
  document.querySelector('#revealChest').innerHTML=chestArt(kind);
- document.querySelector('#revealTitle').textContent=marketText('Kasa açıldı','Safe opened');
+ document.querySelector('#revealTitle').textContent=marketText('Sandık açıldı','Chest opened');
  document.querySelector('#revealPrize').textContent=prize;
  document.querySelector('#revealClose').textContent=marketText('Devam','Continue');
  panel.hidden=false;
@@ -1708,7 +1723,7 @@ function renderMarket(){
  const tr=language==='tr',t=marketText;
  document.querySelector('#marketTitle').textContent=t('Mağaza','Shop');
  document.querySelector('#marketBalance').textContent='🪙 '+wallet.gold.toLocaleString(language)+'   ·   💎 '+wallet.gems.toLocaleString(language);
- const tabs={boxes:t('Kasalar','Safes'),skins:t('Skinler','Skins'),vip:'VIP',cash:t('Para al','Buy currency')};
+ const tabs={boxes:t('Sandıklar','Chests'),skins:t('Skinler','Skins'),vip:'VIP',cash:t('Para al','Buy currency')};
  document.querySelectorAll('[data-market-tab]').forEach(el=>{
   el.textContent=tabs[el.dataset.marketTab];el.setAttribute('aria-pressed',String(el.dataset.marketTab===marketTab));
  });
@@ -1716,7 +1731,7 @@ function renderMarket(){
  let html='';
  const btn=(action,value,label,disabled=false)=>'<button type="button" data-market-action="'+action+'" data-value="'+value+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
  if(marketTab==='boxes'){
-  const entries=[['standard',t('Standart kasa','Standard safe')],['medium',t('Orta kasa','Medium safe')],['high',t('Yüksek kasa','High safe')],['vip',t('VIP kasa','VIP safe')]];
+  const entries=[['standard',t('Standart sandık','Standard chest')],['medium',t('Orta sandık','Medium chest')],['high',t('Yüksek sandık','High chest')],['vip',t('VIP sandık','VIP chest')]];
   html+= '<div class="market-card ad-card"><h3>'+t('Reklam ödülü','Ad reward')+'</h3><p>'+t('50 oyun parası · günde 3 kez','50 coins · 3 times daily')+' ('+wallet.daily.adGold+'/3)</p>'+btn('ad','gold',t('Reklam izle','Watch ad'),marketBusy||wallet.daily.adGold>=3)+'</div>';
   for(const [kind,name] of entries){
    const rule=boxRules[kind],chance=Math.round(rule.chance*100);
@@ -1724,8 +1739,8 @@ function renderMarket(){
    if(kind==='standard')html+=btn('ad','box',t('Reklam izle','Watch ad')+' ('+wallet.daily.adBox+'/1)',marketBusy||wallet.daily.adBox>=1);
    else{
     const empty=kind==='vip'&&!availableEditions().length;
-    html+=btn('box',kind+'-gems','💎 '+rule.gems,empty||wallet.gems<rule.gems);
-    html+=btn('box',kind+'-gold','🪙 '+rule.gold,empty||wallet.gold<rule.gold);
+    html+=btn('box',kind+'-gems',t('Al','Buy')+' · 💎 '+rule.gems,empty||wallet.gems<rule.gems);
+    html+=btn('box',kind+'-gold',t('Al','Buy')+' · 🪙 '+rule.gold,empty||wallet.gold<rule.gold);
    }
    html+='</div></div>';
   }
@@ -1743,18 +1758,18 @@ function renderMarket(){
   ['Lacivert','Mor','Yeşil'].forEach((n,i)=>{html+=btn('basicFrame',String(i),language==='tr'?n:['Navy','Purple','Green'][i])});
   html+='</div></div>';
  }else if(marketTab==='vip'){
-  html+='<p class="market-note">'+t('VIP setleri cevherle açılır. Kasa serileri yalnızca kasalardan çıkar.','VIP sets cost gems. Vault editions come only from safes.')+'</p>';
+  html+='<p class="market-note">'+t('VIP setleri cevherle açılır. Kasa serileri yalnızca sandıklardan çıkar.','VIP sets cost gems. Vault editions come only from chests.')+'</p>';
   ALL_VIP.forEach((v,i)=>{
    const owned=wallet.vipOwned.includes(v.id),direct=i<VIP_ITEMS.length,equipped=frameSkin===9+i&&blockSkin===11+i;
    html+='<div class="market-card vip-card" style="--vip-a:'+v.mid+';--vip-b:'+v.base+'"><div class="vip-sample"><i></i><i></i><i></i></div><div><h3>'+t(v.tr,v.en)+'</h3><p>'+
-    (owned?t('Sahipsin','Owned'):direct?'💎 '+VIP_PRICES[i]:t('Yalnızca kasadan','Safe exclusive'))+'</p></div>'+
-    '<div class="skin-actions">'+btn('previewVip',String(i),t('Ön izle','Preview'))+(owned?btn('vip',String(i),equipped?t('Kullanılıyor','Equipped'):t('Kullan','Equip'),equipped):direct?btn('buyVip',String(i),t('Aç','Unlock'),wallet.gems<VIP_PRICES[i]):'')+'</div></div>';
+    (owned?t('Sahipsin','Owned'):direct?'💎 '+VIP_PRICES[i]:t('Yalnızca sandıktan','Chest exclusive'))+'</p></div>'+
+    '<div class="skin-actions">'+btn('previewVip',String(i),t('Ön izle','Preview'))+(owned?btn('vip',String(i),equipped?t('Kullanılıyor','Equipped'):t('Kullan','Equip'),equipped):direct?btn('buyVip',String(i),t('Al','Buy'),wallet.gems<VIP_PRICES[i]):'')+'</div></div>';
   });
  }else{
   html+='<p class="market-note">'+t('Fiyatlar TL cinsindendir.','Prices are in TRY.')+'</p>';
   for(const pack of cashPacks){
    html+='<div class="market-card"><h3>'+(pack.kind==='gems'?'💎 ':'🪙 ')+pack.qty+' '+(pack.kind==='gems'?t('cevher','gems'):t('oyun parası','coins'))+'</h3>'+
-    btn('checkout',pack.sku,pack.tl+' TL')+'</div>';
+    btn('checkout',pack.sku,t('Al','Buy')+' · '+pack.tl+' TL')+'</div>';
   }
   if(!window.BlockerServices?.checkout)html+='<p class="market-note">'+t('Gerçek ödeme bağlantısı henüz kurulmadı.','Real checkout is not connected yet.')+'</p>';
  }
