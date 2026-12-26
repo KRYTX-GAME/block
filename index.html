@@ -145,6 +145,33 @@ body{position:fixed;inset:0;min-height:0;touch-action:manipulation}
 .board-wrap[data-frame-skin="3"] .cell.will-clear{
  background:linear-gradient(145deg,var(--clear-light),var(--clear-main))!important;
 }
+</style><style>
+.studio-splash{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#263b79,#101831 65%,#090e20);animation:studioExit 1.8s both;pointer-events:auto}
+.studio-lockup{display:flex;flex-direction:column;align-items:center;gap:5px;color:#f4f7ff;letter-spacing:.16em}
+.studio-mark{display:grid;place-items:center;width:58px;height:58px;border-radius:17px;background:linear-gradient(145deg,#71edee,#5285ff 55%,#9f6bff);box-shadow:0 5px 0 #3549a0,0 0 30px #689bff66;color:#fff;font-size:35px;font-weight:950;letter-spacing:0}
+.studio-lockup strong{font-size:clamp(32px,9vw,52px);font-weight:950;line-height:1.1}
+.studio-lockup>span:last-child{font-size:12px;font-weight:750;color:#adc8f4;letter-spacing:.35em}
+@keyframes studioExit{0%{opacity:0;visibility:visible}13%,78%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
+.start-screen{height:100%;padding:max(20px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));flex-direction:column;justify-content:space-between;align-items:center;gap:12px;background:radial-gradient(ellipse at 50% 22%,#3172e3 0%,#2153bc 36%,#147dc9 100%);overflow:auto}
+body.playing .studio-splash{display:none}
+.start-screen #introLang,.start-screen .language-note,.start-screen .auto-country{display:none}
+.menu-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 0 auto;min-height:130px;padding-top:clamp(8px,7vh,65px)}
+.menu-icon{width:clamp(42px,12vw,70px);height:auto;border-radius:22%;box-shadow:0 5px 0 #1646a3,0 10px 24px #123d9b66;margin-bottom:12px}
+.menu-title{display:flex;justify-content:center;align-items:center;margin:0;line-height:1.1;font-size:clamp(38px,11.5vw,80px);font-weight:1000;letter-spacing:-.055em;font-family:system-ui,sans-serif;white-space:nowrap}
+.menu-title span{display:inline-block;color:var(--letter);text-shadow:0 2px 0 var(--edge),0 5px 0 var(--edge),0 8px 10px #123a8666;transform:rotate(var(--tilt))}
+.menu-title span:nth-child(1){--letter:#ffba43;--edge:#d47b1d;--tilt:-5deg}
+.menu-title span:nth-child(2){--letter:#71e5ff;--edge:#218ed1;--tilt:3deg}
+.menu-title span:nth-child(3){--letter:#ff788c;--edge:#d43d66;--tilt:-3deg}
+.menu-title span:nth-child(4){--letter:#ffd766;--edge:#dc9024;--tilt:3deg}
+.menu-title span:nth-child(5){--letter:#aa9bff;--edge:#6853d2;--tilt:-3deg}
+.menu-title span:nth-child(6){--letter:#74e6d2;--edge:#269e9e;--tilt:3deg}
+.menu-title span:nth-child(7){--letter:#ff9fdd;--edge:#cb4eab;--tilt:-4deg}
+.start-screen .menu-controls{width:min(100%,340px);padding:0 0 clamp(12px,8vh,70px);border:0;border-radius:0;background:none;box-shadow:none;text-align:center;flex:none}
+.menu-controls .player-label{color:#e4f0ff;margin:0 0 12px;letter-spacing:.06em}
+.menu-controls input{height:48px;background:#16489c;border:2px solid #75c8ff;color:white;box-shadow:inset 0 2px 4px #10357955}
+.menu-controls .play{min-height:56px;border:2px solid #7bffda;border-radius:15px;background:linear-gradient(#24dfb5,#08ae91);color:white;font-size:22px;font-weight:900;text-shadow:0 2px 1px #087a75;box-shadow:0 5px 0 #087e80,0 9px 16px #10458455}
+@media(max-height:480px){.menu-brand{padding-top:0;min-height:80px}.menu-icon{width:36px;margin-bottom:5px}.start-screen .menu-controls{padding-bottom:4px}}
+@media(prefers-reduced-motion:reduce){.studio-splash{animation-duration:.4s}}
 </style></head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div><div class="subtitle" data-i18n="subtitle">Sakin ol · Yerleştir · Temizle</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
@@ -192,7 +219,22 @@ body{position:fixed;inset:0;min-height:0;touch-action:manipulation}
 <label class="music-picker">＋ <span id="musicChooseLabel">Müzik seç</span><input id="musicFiles" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.opus" multiple></label>
 <audio id="musicPlayer" preload="metadata"></audio>
 <div class="music-controls"><button id="musicPrev" type="button" aria-label="Previous">⏮</button><button id="musicPlay" type="button">▶ Çal</button><button id="musicNext" type="button" aria-label="Next">⏭</button></div>
-<div id="musicTracks" class="music-tracks"></div><p id="musicMessage" class="music-message" aria-live="polite"></p></div></div></div><section class="start-screen" id="intro"><button class="lang" id="introLang" aria-label="Change language">EN</button><div class="modal"><img class="blocker-intro-logo" src="icon-192.png" alt="" width="76" height="76"><h2 data-i18n="welcome">Blocker</h2><p data-i18n="tagline">Rahatla, yerleştir, zincirleme temizle!</p><label class="player-label"><span data-i18n="playerLabel">Oyuncu adı</span><input id="playerName" type="text" maxlength="16" autocomplete="nickname" data-i18n-placeholder="playerPlaceholder" placeholder="Adını yaz"></label><p class="auto-country" id="autoCountry" aria-live="polite"></p><button class="play" id="play" type="button" data-i18n="play">Başla</button><p class="language-note" data-i18n="languageHint">Dil: Türkçe · Sağ üstten English seçebilirsin</p></div></section><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal"><div class="modal-emoji">🌙</div><h2 data-i18n="gameover">Güzel oynadın!</h2><p data-i18n="roundScore">Bu turdaki skorun</p><div class="modal-score" id="finalScore">0</div><div class="end-actions"><button class="play secondary-play" id="showRank" data-i18n="rank">🏆 Sıralama</button><button class="play" id="again" data-i18n="again">Tekrar oyna</button></div></div></div>
+<div id="musicTracks" class="music-tracks"></div><p id="musicMessage" class="music-message" aria-live="polite"></p></div></div></div><div class="studio-splash" aria-label="KRYTX Studio">
+ <div class="studio-lockup"><span class="studio-mark">K</span><strong>KRYTX</strong><span>STUDIO</span></div>
+</div>
+<section class="start-screen" id="intro">
+ <button class="lang" id="introLang" aria-label="Change language">EN</button>
+ <div class="menu-brand" aria-label="BLOCKER">
+  <img class="menu-icon" src="icon-192.png" alt="" width="62" height="62">
+  <h1 class="menu-title" aria-label="BLOCKER"><span>B</span><span>L</span><span>O</span><span>C</span><span>K</span><span>E</span><span>R</span></h1>
+ </div>
+ <div class="modal menu-controls">
+  <label class="player-label"><span data-i18n="playerLabel">Oyuncu adı</span><input id="playerName" type="text" maxlength="16" autocomplete="nickname" data-i18n-placeholder="playerPlaceholder" placeholder="Adını yaz"></label>
+  <p class="auto-country" id="autoCountry" aria-live="polite"></p>
+  <button class="play" id="play" type="button" data-i18n="play">Başla</button>
+  <p class="language-note" data-i18n="languageHint">Dil: Türkçe</p>
+ </div>
+</section><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal"><div class="modal-emoji">🌙</div><h2 data-i18n="gameover">Güzel oynadın!</h2><p data-i18n="roundScore">Bu turdaki skorun</p><div class="modal-score" id="finalScore">0</div><div class="end-actions"><button class="play secondary-play" id="showRank" data-i18n="rank">🏆 Sıralama</button><button class="play" id="again" data-i18n="again">Tekrar oyna</button></div></div></div>
 <div class="overlay" id="rankOverlay"><div class="modal rank-modal"><div class="rank-head"><h2 data-i18n="rank">Sıralama</h2><button class="rank-close" id="rankClose" aria-label="Close">×</button></div><div class="rank-tabs"><button class="rank-tab active" data-board="local" data-i18n="local">Yerel</button><button class="rank-tab" data-board="world" data-i18n="world">Dünya</button></div><p class="rank-country" id="rankCountry"></p><div class="rank-list" id="rankList"></div><button class="rank-tab" id="rankMore" data-i18n="moreRanks" hidden>Daha fazla</button><p class="world-note" id="worldNote" data-i18n="worldNeedsServer" hidden>Dünya sıralaması için çevrim içi ortak sunucu gerekiyor.</p></div></div><div class="overlay" id="restartConfirm" role="dialog" aria-modal="true" aria-labelledby="restartTitle"><div class="modal confirm-modal"><h2 id="restartTitle" data-i18n="restartQuestion">Emin misiniz?</h2><p data-i18n="restartWarning">Bu tur sıfırlanacak.</p><div class="confirm-actions"><button class="confirm-cancel" id="restartCancel" data-i18n="cancel">Vazgeç</button><button class="confirm-restart" id="restartAccept" data-i18n="restartConfirm">Yeniden başla</button></div></div></div><script>
 (()=>{const N=8;const blockPalettes=[['#5ee7e2','#ff6e9f','#a78bfa','#ffd166','#74d99f','#72a7ff'],['#ff7b72','#ffb86c','#f9f871','#f7a8ff','#f472b6','#fb7185'],['#7dd3fc','#818cf8','#c4b5fd','#f0abfc','#67e8f9','#93c5fd'],['#a3e635','#34d399','#2dd4bf','#facc15','#86efac','#bef264'],['#f8fafc','#cbd5e1','#94a3b8','#e2e8f0','#64748b','#ffffff']];blockPalettes.push(["#65ef9a", "#f4fff6", "#a1b1aa", "#21b967", "#53636b", "#72847a"],["#ff99c8", "#ffe4ef", "#e85c9c", "#b96a91", "#91c9a4", "#fff3dd"],["#46f4cd", "#6bb9ff", "#aa8aff", "#4c78d9", "#89ffd3", "#e2bcff"],["#ffb139", "#ff6b32", "#ffdc78", "#c73e27", "#fff0bd", "#9d4826"],["#27dce5", "#2686ed", "#65baff", "#2255a7", "#78f4df", "#8d91f0"],["#b388ff", "#f28dff", "#637bff", "#6b3fc4", "#fbc0f1", "#9cacf9"]);const framePalettes=['#344064','#bf8cff','#66d7a5'];let blockSkin=Number(localStorage.getItem('blokBahcesiBlockSkin')||0),frameSkin=Number(localStorage.getItem('blokBahcesiFrameSkin')||0),colors=blockPalettes[blockSkin]||blockPalettes[0],blastStyle=-1,soundStyle=-1;
 const shapes=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[0,1],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,0]]];
