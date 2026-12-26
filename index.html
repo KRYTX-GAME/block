@@ -94,7 +94,7 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 .music-track{display:flex;gap:5px}.track-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .music-track.active .track-name{border-color:#5ee7e2;color:#8ef7ed}
 .track-remove{color:#ffadc7}.music-empty,.music-message{font-size:12px;color:#aeb9d6;margin:4px 0}
-</style><style>.board-wrap.blast,.board-wrap.double-blast,.board-wrap.mega-blast{animation:none;transform:none;filter:none}.bass-wave{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);pointer-events:none;z-index:0}.board{position:relative;z-index:3}.board-wrap{isolation:isolate}.matrix-rain{z-index:1}.overlay{backdrop-filter:none}@media(prefers-reduced-motion:reduce){.bass-wave{display:none}}</style>
+</style><style>.board-wrap.blast,.board-wrap.double-blast,.board-wrap.mega-blast{animation:none;transform:none;filter:none}.bass-wave{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);pointer-events:none;z-index:0}.board{position:relative;z-index:3}.board-wrap{isolation:isolate}.matrix-rain{z-index:1}.overlay{backdrop-filter:none}@media(prefers-reduced-motion:reduce){.bass-wave{display:none}}</style>
 <style>
 /* Keep the game viewport still while allowing dialog contents to scroll. */
 html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -445,7 +445,7 @@ function initAudioSettings(){
 
 let sfxAnalyser=null,sfxSpectrum=null,bassFrame=0,bassStart=0,bassStrength=0,bassDuration=0;
 let musicSource=null,musicGain=null,musicAnalyser=null,musicSpectrum=null,musicVisualActive=false;
-let bassLevel=0,bassFloor=.08,bassPulse=0,bassPrev=0,bassPhase=0,bassLast=0,bassPoints=[],bassSize="";
+let bassLevel=0,bassFloor=.08,bassPulse=0,bassPrev=0,bassPhase=0,bassLast=0,bassPoints=[],bassSize="",comboWaveStart=0;
 function prepareMusicAnalysis(player){
  if(audio&&audio.state==='suspended'&&!document.hidden)getAudioContext();
  if(musicSource){setMusicLevel(player);return}
@@ -485,7 +485,7 @@ function triggerBassWave(lines,streak){
  if(document.hidden)return;
  bassStrength=Math.min(1,.55+Math.max(0,lines-1)*.15+Math.max(0,streak-1)*.07);
  bassDuration=400+Math.min(200,lines*30+streak*20);
- bassStart=performance.now();requestBassFrame();
+ bassStart=performance.now();comboWaveStart=bassStart;requestBassFrame();
 }
 function readMusicBass(){
  if(!musicAnalyser||!musicSpectrum||!audio)return 0;
@@ -503,7 +503,8 @@ function drawBassWave(){
  if(bassLast&&now-bassLast<32){bassFrame=requestAnimationFrame(drawBassWave);return}
  const dt=bassLast?Math.min(100,now-bassLast):33; bassLast=now;
  const elapsed=now-bassStart,burst=bassStart>0&&elapsed<bassDuration;
- if(!musicVisualActive&&!burst){stopBassDrawing();return}
+ const comboActive=combo>0&&!gameEnded;
+ if(!musicVisualActive&&!burst&&!comboActive){stopBassDrawing();return}
  const canvas=document.querySelector('#bassWave'),ctx=canvas.getContext('2d');
  if(!ctx)return;
  const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -528,7 +529,7 @@ function drawBassWave(){
  const colors=['#65e8ff','#c6a1ff','#74d99f','#48ff83','#ff9ac7','#69f5d1','#ffb23f','#3abaff','#ba87ff'];
  const color=colors[frameSkin]||colors[0];
  // The frame boundary is 14px inside this canvas. Waves travel outward only.
- const inset=13,r=22,x0=inset,y0=inset,x1=w-inset,y1=h-inset;
+ const inset=23,r=22,x0=inset,y0=inset,x1=w-inset,y1=h-inset;
  const size=w+'x'+h;
  if(size!==bassSize){
   bassSize=size;const points=[];
@@ -556,7 +557,27 @@ function drawBassWave(){
   }
   ctx.globalAlpha=1;
  }
- if(musicVisualActive||burst||bassLevel>.045){
+ if(comboActive&&points.length){
+  // A separate outward ripple follows the combo, even with music off.
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const strength=Math.min(6,combo),period=Math.max(420,1050-strength*90);
+  const phase=reduced?0:((now-(comboWaveStart||now))%period)/period;
+  const waves=Math.min(3,1+Math.floor((strength-1)/2));
+  for(let ring=0;ring<waves;ring++){
+   const p=(phase+ring/waves)%1;
+   const reach=2+p*(5+strength*2.1);
+   ctx.beginPath();ctx.strokeStyle=color;
+   ctx.globalAlpha=(1-p)*Math.min(.95,.38+strength*.09);
+   ctx.lineWidth=Math.min(3,1.4+strength*.24);
+   points.forEach(([x,y,nx,ny],i)=>{
+    const ripple=reach+Math.sin(i/points.length*Math.PI*(12+strength*2)-phase*6)*strength*.45;
+    const px=x+nx*ripple,py=y+ny*ripple;
+    if(!i)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+   });ctx.closePath();ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+ }
+ if(musicVisualActive||burst||bassLevel>.045||comboActive){
   bassFrame=requestAnimationFrame(drawBassWave);
  }else stopBassDrawing();
 }
@@ -653,17 +674,11 @@ function makeMatrixLayers(w,h,l,t,r,b){
 }
 let matrixMask=null,matrixMaskKey='';
 function getMatrixMask(board,w,h,size){
- const occupied=grid.flat().map(v=>v?1:0).join('');
- const key=size+'|'+occupied;
- if(key===matrixMaskKey&&matrixMask)return matrixMask;
+ if(matrixMask&&matrixMaskKey===size)return matrixMask;
  const mask=new Path2D();mask.rect(0,0,w,h);
- for(let i=0;i<occupied.length;i++){
-  if(occupied[i]!=='1')continue;
-  const cell=board.children[i];if(!cell)continue;
-  // Exclude the complete tile, including rounded corners and its border.
-  mask.rect(board.offsetLeft+cell.offsetLeft-1,board.offsetTop+cell.offsetTop-1,cell.offsetWidth+2,cell.offsetHeight+2);
- }
- matrixMaskKey=key;matrixMask=mask;return mask;
+ // Keep the entire playing surface clear, including the gaps between cells.
+ mask.rect(board.offsetLeft-2,board.offsetTop-2,board.offsetWidth+4,board.offsetHeight+4);
+ matrixMaskKey=size;matrixMask=mask;return mask;
 }
 function drawSmoothMatrix(now){
  matrixAnim=0;
@@ -832,7 +847,7 @@ function sleepGameAudio(){
  fxParticles=[];fxRings=[];
  if(fxCtx&&fxCanvas)fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)sleepGameAudio();else syncMatrixFrame()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sleepGameAudio();else{syncMatrixFrame();if(combo>0&&!gameEnded)requestBassFrame()}});
 window.addEventListener('pagehide',sleepGameAudio);
 window.addEventListener('pagehide',()=>{if(score>0&&location.protocol!=='file:'){try{navigator.sendBeacon('/api/score',new Blob([JSON.stringify({id:getPlayerId(),name:playerName,country:playerCountry,score,maxCombo})],{type:'application/json'}))}catch{}}});document.querySelector('#play').onclick=startGame;document.querySelector('#skinOpen').onclick=()=>{const panel=document.querySelector('#skinPanel');panel.hidden=!panel.hidden;document.querySelector('#skinOpen').setAttribute('aria-expanded',String(!panel.hidden))};document.querySelectorAll('[data-block-choice]').forEach(b=>b.onclick=()=>chooseBlockSkin(Number(b.dataset.blockChoice)));document.querySelectorAll('[data-frame-choice]').forEach(b=>b.onclick=()=>{frameSkin=Number(b.dataset.frameChoice);localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));applySkins()});document.querySelector('#rankOpen').onclick=openRanking;document.querySelector('#showRank').onclick=openRanking;document.querySelector('#rankClose').onclick=closeRanking;document.querySelector('#rankMore').onclick=()=>loadRankPage(rankMode,rankRequest);document.querySelectorAll('.rank-tab').forEach(x=>x.onclick=()=>renderRanking(x.dataset.board));document.querySelector('#rankOverlay').onclick=e=>{if(e.target.id==='rankOverlay')closeRanking()};document.querySelector('#lang').onclick=()=>setLanguage(language==='tr'?'en':'tr');document.querySelector('#introLang').onclick=()=>setLanguage(language==='tr'?'en':'tr');const restartConfirm=document.querySelector('#restartConfirm');document.querySelector('#restart').onclick=()=>{restartConfirm.classList.add('show');document.querySelector('#restartCancel').focus()};document.querySelector('#restartCancel').onclick=()=>restartConfirm.classList.remove('show');document.querySelector('#restartAccept').onclick=()=>{restartConfirm.classList.remove('show');restart()};restartConfirm.onclick=e=>{if(e.target===restartConfirm)restartConfirm.classList.remove('show')};document.addEventListener('keydown',e=>{if(e.key==='Escape')restartConfirm.classList.remove('show')});document.querySelector('#again').onclick=restart;document.querySelector('#sound').onclick=toggleSfx;showAutoCountry();initAudioSettings();initShop();applySkins();renderBoard();newSet();
 })();
