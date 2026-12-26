@@ -502,6 +502,15 @@ body{background-color:#10152a}
 .board .cell.last-move:not(.filled){background:#a17c3866}
 #showLastMove{background:#315d79;color:#eefaff}
 </style>
+
+<style>
+#previewFrame{position:relative;isolation:isolate;overflow:hidden;animation:none;background:var(--preview-base)}
+#previewAnim{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#previewBoard{background:transparent}
+#previewBoard .preview-cell:not(.filled){background:#10182c60}
+.music-confirm[hidden]{display:none!important}
+.music-confirm{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:16px;background:#080f22d9}
+</style>
 </head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
@@ -523,7 +532,7 @@ body{background-color:#10152a}
 <div class="shop-balance">🪙 <strong id="shopGold">0</strong></div>
 <div class="premium-list"><article class="premium-card" data-theme="matrix">
     <div class="premium-art"><span class="premium-symbol" aria-hidden="true">01</span><div class="premium-tiles"><i style="--tile:#65ef9a"></i><i style="--tile:#f4fff6"></i><i style="--tile:#a1b1aa"></i><i style="--tile:#53636b"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
-    <div class="premium-info"><h3 id="productName0">Matrix</h3><p id="productDesc0"></p>
+    <div class="premium-info"><h3 id="productName0">Neon Code</h3><p id="productDesc0"></p>
     <div class="premium-action"><strong id="productStatus0">500 🪙</strong><button class="premium-buy" id="productBuy0" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="sakura">
     <div class="premium-art"><span class="premium-symbol" aria-hidden="true">✿</span><div class="premium-tiles"><i style="--tile:#ff99c8"></i><i style="--tile:#ffe4ef"></i><i style="--tile:#e85c9c"></i><i style="--tile:#b96a91"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
     <div class="premium-info"><h3 id="productName1">Sakura</h3><p id="productDesc1"></p>
@@ -596,10 +605,14 @@ body{background-color:#10152a}
  </div>
 </div>
 
+<div id="deleteMusicConfirm" class="music-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="deleteMusicTitle">
+ <div class="preview-panel"><h2 id="deleteMusicTitle"></h2><p id="deleteMusicText"></p>
+ <div class="confirm-actions"><button id="deleteMusicCancel" class="confirm-cancel" type="button"></button><button id="deleteMusicAccept" class="confirm-restart" type="button"></button></div></div>
+</div>
 <div id="skinPreview" class="skin-preview" hidden role="dialog" aria-modal="true" aria-labelledby="previewTitle">
  <div class="preview-panel">
   <div class="shop-heading"><h2 id="previewTitle"></h2><button id="previewClose" class="rank-close" type="button" aria-label="Kapat">×</button></div>
-  <p id="previewCaption"></p><div id="previewFrame" class="preview-frame"><div id="previewBoard" class="preview-board"></div></div>
+  <p id="previewCaption"></p><div id="previewFrame" class="preview-frame"><canvas id="previewAnim" aria-hidden="true"></canvas><div id="previewBoard" class="preview-board"></div></div>
   <div id="previewPieces" class="preview-pieces"></div>
   <button id="previewDone" type="button"></button>
  </div>
@@ -731,7 +744,7 @@ document.querySelector('#maxCombo').textContent='×'+bestCombo;
 let lastPlacedCells=[],reviewingMove=false;
 function place(i,rr,cc){let p=pieces[i];if(!p||!canFit(p,rr,cc))return;const priorScore=score;lastPlacedCells=p.cells.map(([r,c])=>(rr+r)*N+cc+c);document.querySelector('#showLastMove').disabled=false;p.cells.forEach(([r,c])=>grid[rr+r][cc+c]=p.color);score+=p.cells.length;pieces[i]=null;let full=[];for(let r=0;r<N;r++)if(grid[r].every(Boolean))full.push(['r',r]);for(let c=0;c<N;c++)if(grid.every(row=>row[c]))full.push(['c',c]);if(full.length){combo++;maxCombo=Math.max(maxCombo,combo);
  if(maxCombo>bestCombo){bestCombo=maxCombo;localStorage.setItem('blokBahcesiBestCombo',String(bestCombo))}
- document.querySelector('#maxCombo').textContent='×'+bestCombo;explosion(full,combo);full.forEach(([type,n])=>{if(type==='r')for(let c=0;c<N;c++)grid[n][c]=null;else for(let r=0;r<N;r++)grid[r][n]=null});const base=full.length*N+full.length*4,bonus=(combo-1)*10;score+=base+bonus;toast(combo>1?(language==='tr'?'COMBO ×':'COMBO ×')+combo+'  +'+(base+bonus):(full.length>1?(language==='tr'?'Muhteşem! ✨':'Amazing! ✨'):(language==='tr'?'Harika! +':'Great! +')+(N+4)));blastSound(full.length,combo)}else{combo=0;beep(400,.075)}awardGold(priorScore,full.length>0,combo);document.querySelector('#combo').textContent='×'+combo;if(score>best){best=score;localStorage.setItem('blokBahcesiBest',best)}document.querySelector('#score').textContent=score;queueWorldScore();document.querySelector('#best').textContent=best;renderBoard();if(pieces.every(x=>!x))newSet();else{selected=-1;renderPieces();checkMoves()}saveSession(true)}
+ document.querySelector('#maxCombo').textContent='×'+bestCombo;explosion(full,combo);full.forEach(([type,n])=>{if(type==='r')for(let c=0;c<N;c++)grid[n][c]=null;else for(let r=0;r<N;r++)grid[r][n]=null});const base=full.length*N+full.length*4,bonus=(combo-1)*10;score+=base+bonus;toast(combo>1?(language==='tr'?'COMBO ×':'COMBO ×')+combo+'  +'+(base+bonus):(full.length>1?(language==='tr'?'Muhteşem! ✨':'Amazing! ✨'):(language==='tr'?'Harika! +':'Great! +')+(N+4)));blastSound(full.length,combo)}else{combo=0;placementSound()}awardGold(priorScore,full.length>0,combo);document.querySelector('#combo').textContent='×'+combo;if(score>best){best=score;localStorage.setItem('blokBahcesiBest',best)}document.querySelector('#score').textContent=score;queueWorldScore();document.querySelector('#best').textContent=best;renderBoard();if(pieces.every(x=>!x))newSet();else{selected=-1;renderPieces();checkMoves()}saveSession(true)}
 const words={tr:{brand:'BLOCKER',subtitle:'Sakin ol · Yerleştir · Temizle',score:'Skor',best:'En iyi',combo:'Combo',welcome:'Blocker',tagline:'Rahatla, yerleştir, zincirleme temizle!',play:'Başla',languageHint:'Dil: Türkçe · Sağ üstten English seçebilirsin',tip:'✨ Satır ve sütunları tamamla',restart:'Yeniden başla',rank:'🏆 Sıralama',skins:'Görünümler',playerLabel:'Oyuncu adı',playerPlaceholder:'Adını yaz',blockSkins:'Blok rengi',frameSkins:'Çerçeve rengi',local:'Yerel',world:'Dünya',worldNeedsServer:'Dünya sıralaması için çevrim içi ortak sunucu gerekiyor.',gameover:'Güzel oynadın!',roundScore:'Bu turdaki skorun',again:'Tekrar oyna',hint:'Bir parça seç ve tahtaya yerleştir',noMoves:'Yer kalmadı'},en:{brand:'BLOCKER',subtitle:'Relax · Place · Clear',score:'Score',best:'Best',combo:'Combo',welcome:'Blocker',tagline:'Relax, place, and clear in a chain!',play:'Play',languageHint:'Language: English · Tap TR above to switch',tip:'✨ Complete rows and columns',restart:'Restart',rank:'🏆 Leaderboard',skins:'Skins',playerLabel:'Player name',playerPlaceholder:'Enter your name',blockSkins:'Block color',frameSkins:'Frame color',local:'Local',world:'World',worldNeedsServer:'A shared online server is needed for a world leaderboard.',gameover:'Nice playing!',roundScore:'Your score this round',again:'Play again',hint:'Choose a piece and place it',noMoves:'No moves left'}};
 Object.assign(words.tr,{restart:'↻ Yeniden başla',neon:'Neon',warm:'Sıcak',ice:'Buz',forest:'Orman',silver:'Gümüş',navy:'Lacivert',purple:'Mor',green:'Yeşil'});Object.assign(words.en,{restart:'↻ Restart',neon:'Neon',warm:'Warm',ice:'Ice',forest:'Forest',silver:'Silver',navy:'Navy',purple:'Purple',green:'Green'});
 Object.assign(words.tr,{moreRanks:'Daha fazla',countryLabel:'Ülke',countryChoose:'Ülkeni seç',local:'Ülkem',maxComboLabel:'En iyi combo',restartQuestion:'Emin misiniz?',restartWarning:'Bu tur sıfırlanacak.',cancel:'Vazgeç',restartConfirm:'Yeniden başla'});Object.assign(words.en,{moreRanks:'Load more',countryLabel:'Country',countryChoose:'Choose your country',local:'My country',maxComboLabel:'Best combo',restartQuestion:'Are you sure?',restartWarning:'This round will reset.',cancel:'Cancel',restartConfirm:'Restart'});Object.assign(words.tr,{mainMenu:'Ana menü',settings:'Ayarlar',returnQuestion:'Ana menüye dönülsün mü?',returnInfo:'Bu tur sıfırlanacak. Ana menüye dönmek istiyor musun?',confirmReturn:'Menüye dön',resume:'Devam et'});
@@ -749,7 +762,62 @@ function setLanguage(lang){language=lang;document.querySelector('#showLastMove')
   trackSfx(osc);osc.start(now);osc.stop(now+duration);
  }catch{}
 }
-let cachedNoise=null;function getNoiseBuffer(ctx){if(cachedNoise&&cachedNoise.sampleRate===ctx.sampleRate)return cachedNoise;cachedNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.75),ctx.sampleRate);const data=cachedNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;return cachedNoise}function blastSound(lines,streak){triggerBassWave(lines,streak);if(!sound||document.hidden)return;try{audio=getAudioContext();const ctx=audio,now=ctx.currentTime,level=Math.min(lines,6);soundStyle=(soundStyle+1)%10;const profiles=[{cut:900,pitch:72,wave:'sine',hits:1,dur:.25},{cut:3200,pitch:108,wave:'triangle',hits:1,dur:.19},{cut:1500,pitch:84,wave:'sine',hits:2,dur:.28},{cut:4200,pitch:138,wave:'triangle',hits:1,dur:.32},{cut:750,pitch:62,wave:'sine',hits:2,dur:.36},{cut:2600,pitch:96,wave:'triangle',hits:3,dur:.23},{cut:1900,pitch:118,wave:'sine',hits:1,dur:.17},{cut:5000,pitch:154,wave:'triangle',hits:2,dur:.21},{cut:1100,pitch:78,wave:'sine',hits:3,dur:.4},{cut:3600,pitch:128,wave:'triangle',hits:2,dur:.3}],profile=profiles[soundStyle],duration=profile.dur+level*.025,buffer=getNoiseBuffer(ctx);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buffer;filter.type=soundStyle%3===1?'bandpass':'lowpass';filter.frequency.setValueAtTime(profile.cut+level*240,now);filter.frequency.exponentialRampToValueAtTime(180,now+duration);ng.gain.setValueAtTime(.001,now);ng.gain.linearRampToValueAtTime(Math.min(.19,.09+level*.015),now+.009);ng.gain.exponentialRampToValueAtTime(.001,now+duration);noise.connect(filter);filter.connect(ng);ng.connect(sfxOutput(ctx));trackSfx(noise);noise.start(now);noise.stop(now+duration);const hits=profile.hits+Math.floor((level-1)/3);for(let i=0;i<hits;i++){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*(soundStyle%2 ? .042 : .065);osc.type=profile.wave;osc.frequency.setValueAtTime(profile.pitch+level*4,at);osc.frequency.exponentialRampToValueAtTime(36+soundStyle*2,at+.24+level*.025);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(Math.min(.22,.11+level*.016),at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.32+level*.035);osc.connect(gain);gain.connect(sfxOutput(ctx));trackSfx(osc);osc.start(at);osc.stop(at+.36+level*.04)}if(streak>1){const base=330+Math.min(streak,8)*52;for(let i=0;i<3;i++){const ping=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*.075;ping.type='sine';ping.frequency.setValueAtTime(base+i*92,at);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.028,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.17);ping.connect(gain);gain.connect(sfxOutput(ctx));trackSfx(ping);ping.start(at);ping.stop(at+.19)}}}catch{}}function loseSound(){if(!sound||document.hidden)return;try{audio=getAudioContext();const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();osc.type='sawtooth';osc.frequency.setValueAtTime(260,now);osc.frequency.exponentialRampToValueAtTime(72,now+.72);filter.type='lowpass';filter.frequency.value=650;gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.14,now+.06);gain.gain.exponentialRampToValueAtTime(.001,now+.8);osc.connect(filter);filter.connect(gain);gain.connect(sfxOutput(audio));trackSfx(osc);osc.start(now);osc.stop(now+.82)}catch{}}function applyClearTheme(){
+let cachedNoise=null;function getNoiseBuffer(ctx){if(cachedNoise&&cachedNoise.sampleRate===ctx.sampleRate)return cachedNoise;cachedNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.75),ctx.sampleRate);const data=cachedNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;return cachedNoise}function blastSound(lines,streak){triggerBassWave(lines,streak);if(streak<=1){playNatural('clear',Math.min(6,lines));return}if(!sound||document.hidden)return;try{audio=getAudioContext();const ctx=audio,now=ctx.currentTime,level=Math.min(lines,6);soundStyle=(soundStyle+1)%10;const profiles=[{cut:900,pitch:72,wave:'sine',hits:1,dur:.25},{cut:3200,pitch:108,wave:'triangle',hits:1,dur:.19},{cut:1500,pitch:84,wave:'sine',hits:2,dur:.28},{cut:4200,pitch:138,wave:'triangle',hits:1,dur:.32},{cut:750,pitch:62,wave:'sine',hits:2,dur:.36},{cut:2600,pitch:96,wave:'triangle',hits:3,dur:.23},{cut:1900,pitch:118,wave:'sine',hits:1,dur:.17},{cut:5000,pitch:154,wave:'triangle',hits:2,dur:.21},{cut:1100,pitch:78,wave:'sine',hits:3,dur:.4},{cut:3600,pitch:128,wave:'triangle',hits:2,dur:.3}],profile=profiles[soundStyle],duration=profile.dur+level*.025,buffer=getNoiseBuffer(ctx);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buffer;filter.type=soundStyle%3===1?'bandpass':'lowpass';filter.frequency.setValueAtTime(profile.cut+level*240,now);filter.frequency.exponentialRampToValueAtTime(180,now+duration);ng.gain.setValueAtTime(.001,now);ng.gain.linearRampToValueAtTime(Math.min(.19,.09+level*.015),now+.009);ng.gain.exponentialRampToValueAtTime(.001,now+duration);noise.connect(filter);filter.connect(ng);ng.connect(sfxOutput(ctx));trackSfx(noise);noise.start(now);noise.stop(now+duration);const hits=profile.hits+Math.floor((level-1)/3);for(let i=0;i<hits;i++){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*(soundStyle%2 ? .042 : .065);osc.type=profile.wave;osc.frequency.setValueAtTime(profile.pitch+level*4,at);osc.frequency.exponentialRampToValueAtTime(36+soundStyle*2,at+.24+level*.025);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(Math.min(.22,.11+level*.016),at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.32+level*.035);osc.connect(gain);gain.connect(sfxOutput(ctx));trackSfx(osc);osc.start(at);osc.stop(at+.36+level*.04)}if(streak>1){const base=330+Math.min(streak,8)*52;for(let i=0;i<3;i++){const ping=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*.075;ping.type='sine';ping.frequency.setValueAtTime(base+i*92,at);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.028,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.17);ping.connect(gain);gain.connect(sfxOutput(ctx));trackSfx(ping);ping.start(at);ping.stop(at+.19)}}}catch{}}
+// Short, cached sound textures keep placement and single clears distinct from combo audio.
+const naturalSounds=new Map();
+function naturalBuffer(ctx,kind,level=1){
+ const key=ctx.sampleRate+'|'+kind+'|'+level;
+ if(naturalSounds.has(key))return naturalSounds.get(key);
+ const rate=ctx.sampleRate;
+ const duration=kind==='place'?.115:kind==='lose'?.85:.32+Math.min(6,level)*.018;
+ const buffer=ctx.createBuffer(1,Math.ceil(rate*duration),rate),out=buffer.getChannelData(0);
+ let seed=kind==='place'?1237:kind==='lose'?8711:4513+level;
+ function noise(){seed=(seed*1664525+1013904223)>>>0;return seed/2147483648-1}
+ let low=0,mid=0;
+ for(let i=0;i<out.length;i++){
+  const t=i/rate,n=noise();low+=.075*(n-low);mid+=.32*(n-mid);
+  let v=0;
+  if(kind==='place'){
+   const attack=Math.min(1,t/.0012),tail=Math.exp(-t*52);
+   v=attack*tail*(.38*(n-mid)+.32*mid+.32*Math.sin(2*Math.PI*185*t)+.12*Math.sin(2*Math.PI*470*t));
+  }else if(kind==='clear'){
+   const attack=Math.min(1,t/.0025),thump=Math.exp(-t*21);
+   const phase=2*Math.PI*(92*t+60*(1-Math.exp(-t*32))/32);
+   v=attack*(.46*Math.sin(phase)*thump+.36*low*Math.exp(-t*13)+.22*(n-mid)*Math.exp(-t*27));
+   for(let k=0;k<5;k++){
+    const dt=t-(.018+k*.025+(k%2)*.009);
+    if(dt>0)v+=.12*(n-mid)*Math.exp(-dt*65);
+   }
+  }else{
+   const attack=Math.min(1,t/.009);
+   v=attack*(.38*low*Math.exp(-t*5)+.20*mid*Math.exp(-t*10));
+   for(const hit of [0,.19,.42]){
+    const dt=t-hit;
+    if(dt>=0){
+     const env=Math.min(1,dt/.003)*Math.exp(-dt*19);
+     const f=hit===0?125:hit===.19?96:73;
+     v+=.28*env*Math.sin(2*Math.PI*(f*dt+14*(1-Math.exp(-dt*35))/35));
+     v+=.10*(n-mid)*env;
+    }
+   }
+  }
+  const fade=Math.min(1,(out.length-i)/(rate*.015));
+  out[i]=Math.max(-.85,Math.min(.85,v*fade));
+ }
+ naturalSounds.set(key,buffer);return buffer;
+}
+function playNatural(kind,level=1){
+ if(!sound||document.hidden)return;
+ try{
+  audio=getAudioContext();const source=audio.createBufferSource(),gain=audio.createGain();
+  source.buffer=naturalBuffer(audio,kind,level);
+  gain.gain.value=kind==='place'?.7:kind==='lose'?.8:Math.min(.9,.65+level*.035);
+  source.connect(gain);gain.connect(sfxOutput(audio));trackSfx(source);source.start();
+ }catch{}
+}
+function placementSound(){playNatural('place')}
+function loseSound(){playNatural('lose')}
+function applyClearTheme(){
  const premium=[
   ['#baffcf','#39f477','#138b43'], // Matrix
   ['#ffe4f1','#ff89bb','#c64c88'], // Sakura
@@ -891,7 +959,7 @@ function renderTracks(){
   const remove=document.createElement('button');remove.type='button';remove.className='track-remove';
   remove.textContent=audioWords('Sil','Delete');remove.disabled=removingTracks.has(track.id);
   remove.setAttribute('aria-label',audioWords('Listeden sil','Remove from playlist')+': '+track.name);
-  remove.onclick=()=>removeTrack(track.id);
+  remove.onclick=()=>askRemoveTrack(track.id);
   row.append(play,remove);list.append(row);
  });
 }
@@ -988,6 +1056,21 @@ async function deleteStoredTrack(id){
   }catch{finish(false)}
  });
 }
+let pendingMusicDelete=null;
+function askRemoveTrack(id){
+ const track=musicTracks.find(t=>t.id===id);if(!track)return;
+ pendingMusicDelete=id;
+ document.querySelector('#deleteMusicTitle').textContent=audioWords('Emin misin?','Are you sure?');
+ document.querySelector('#deleteMusicText').textContent=audioWords('Bu şarkı oyun listesinden silinsin mi?','Remove this song from the game playlist?')+' '+track.name;
+ document.querySelector('#deleteMusicCancel').textContent=audioWords('Vazgeç','Cancel');
+ document.querySelector('#deleteMusicAccept').textContent=audioWords('Sil','Delete');
+ document.querySelector('#deleteMusicConfirm').hidden=false;
+ document.querySelector('#deleteMusicCancel').focus();
+}
+function closeMusicConfirm(){
+ const panel=document.querySelector('#deleteMusicConfirm');if(panel.hidden)return false;
+ panel.hidden=true;pendingMusicDelete=null;return true;
+}
 async function removeTrack(id){
  const index=musicTracks.findIndex(t=>t.id===id);
  if(index<0||removingTracks.has(id))return;
@@ -1017,7 +1100,7 @@ async function removeTrack(id){
  }
 }
 function openAudioSettings(){document.querySelector('#audioOverlay').classList.add('show');document.querySelector('#audioClose').focus()}
-function closeAudioSettings(){document.querySelector('#audioOverlay').classList.remove('show')}
+function closeAudioSettings(){if(closeMusicConfirm())return;document.querySelector('#audioOverlay').classList.remove('show')}
 function initAudioSettings(){
  readAudioPrefs();
  const player=document.querySelector('#musicPlayer');
@@ -1025,9 +1108,12 @@ function initAudioSettings(){
  document.querySelector('#audioOpen').onclick=openAudioSettings;
  document.querySelector('#audioClose').onclick=closeAudioSettings;
  document.querySelector('#audioOverlay').onclick=e=>{if(e.target.id==='audioOverlay')closeAudioSettings()};
- document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAudioSettings()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(closeMusicConfirm())return;closeAudioSettings()}});
  document.querySelector('#sfxRange').oninput=e=>{sfxVolume=Number(e.target.value);sound=sfxVolume>0;updateSfxGain();saveAudioPrefs();updateAudioLabels()};
  document.querySelector('#musicRange').oninput=e=>{musicVolume=Number(e.target.value);setMusicLevel(player);saveAudioPrefs();updateAudioLabels()};
+ document.querySelector('#deleteMusicCancel').onclick=closeMusicConfirm;
+ document.querySelector('#deleteMusicAccept').onclick=()=>{const id=pendingMusicDelete;closeMusicConfirm();if(id!==null)removeTrack(id)};
+ document.querySelector('#deleteMusicConfirm').onclick=e=>{if(e.target.id==='deleteMusicConfirm')closeMusicConfirm()};
  document.querySelector('#musicFiles').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';addMusicFiles(files)};
  document.querySelector('#musicPlay').onclick=toggleMusic;
  document.querySelector('#musicPrev').onclick=previousTrack;
@@ -1198,7 +1284,7 @@ function drawBassWave(){if(!visualEffects){stopBassDrawing();return}
 }
 
 const products=[
- {id:'matrix',tr:'Matrix',en:'Matrix',price:500,descTr:'Yeşil kod yağmuru ve yeşil, beyaz, gri, grafit bloklar.',descEn:'Green code rain with green, white, gray and graphite blocks.'},
+ {id:'matrix',tr:'Neon Code',en:'Neon Code',price:500,descTr:'Yeşil kod yağmuru ve yeşil, beyaz, gri, grafit bloklar.',descEn:'Green code rain with green, white, gray and graphite blocks.'},
  {id:'sakura',tr:'Sakura',en:'Sakura',price:650,descTr:'Pembe sakura çiçekleri ve süzülen yapraklar.',descEn:'Pink cherry blossoms and drifting petals.'},
  {id:'aurora',tr:'Aurora',en:'Aurora',price:750,descTr:'Kuzey ışıklarından esinlenen ışıklı dalgalar.',descEn:'Flowing northern lights.'},
  {id:'solar',tr:'Güneş Ocağı',en:'Solar Forge',price:850,descTr:'Altın alevler ve yükselen kor parçaları.',descEn:'Golden flames and rising embers.'},
@@ -1310,7 +1396,7 @@ function makeMatrixLayers(w,h,l,t,r,b){
  const c=texture.getContext('2d'),bg=back.getContext('2d');
  bg.save();bg.beginPath();bg.rect(0,0,w,h);bg.rect(l,t,r-l,b-t);bg.clip('evenodd');
  bg.fillStyle='#061b10';bg.fillRect(0,0,w,h);bg.restore();
- const chars='01アイウエカキサシスナ';
+ const chars='0123456789ABCDEF◇⊕';
  let seed=3791;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  c.font='bold 10px monospace';c.textAlign='center';c.textBaseline='middle';
  for(let col=0,x=4;x<w;x+=9,col++){
@@ -1632,7 +1718,60 @@ function renderMarket(){
  content.innerHTML=html;
 }
 
-let previewReturn=null;
+let previewReturn=null,previewAnimation=0,previewEpoch=0,previewPaint=0;
+function stopPreviewAnimation(){
+ if(previewAnimation)cancelAnimationFrame(previewAnimation);
+ previewAnimation=0;previewEpoch=0;previewPaint=0;
+}
+function startPreviewAnimation(skin,theme){
+ stopPreviewAnimation();
+ const canvas=document.querySelector('#previewAnim'),ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ canvas.width=canvas.height=320;
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const sprites=skin===3?null:[getThemeSprite(skin,false),getThemeSprite(skin,true)];
+ const chars='0123456789ABCDEF◇⊕';
+ const particles=Array.from({length:65},(_,i)=>({
+  x:((i*73+19)%317),y:((i*117+31)%331),speed:8+(i%7)*2,phase:i*.7,size:5+i%5
+ }));
+ function paint(now){
+  previewAnimation=0;
+  if(document.querySelector('#skinPreview').hidden||document.hidden)return;
+  if(!previewEpoch)previewEpoch=now;
+  if(!previewPaint||now-previewPaint>=40||reduced){
+   previewPaint=now;const t=reduced?0:(now-previewEpoch)/1000;
+   ctx.clearRect(0,0,320,320);ctx.fillStyle=theme[0];ctx.fillRect(0,0,320,320);
+   if(skin===3){
+    ctx.font='bold 10px monospace';ctx.textAlign='center';
+    for(let x=4,col=0;x<320;x+=9,col++){
+     const shift=t*(9+(col%4)*2);
+     for(let row=0;row<31;row++){
+      const y=((row*11+shift+(col*17)%77)%341)-11;
+      const ch=chars[(col*7+row*13)%chars.length];
+      ctx.globalAlpha=.3+((row+col)%8)*.08;
+      ctx.fillStyle=(row+col)%8===7?'#baffcf':'#39f477';ctx.fillText(ch,x,y);
+     }
+    }
+   }else{
+    if(skin===5||skin===10){
+     for(let band=0;band<7;band++){
+      ctx.beginPath();
+      for(let x=0;x<=320;x+=5){const y=(band+.5)*320/7+Math.sin(x/40+t*.55+band)*9;if(x)ctx.lineTo(x,y);else ctx.moveTo(x,y)}
+      ctx.strokeStyle=theme[1];ctx.globalAlpha=.35;ctx.lineWidth=4;ctx.stroke();
+     }
+    }
+    for(const p of particles){
+     const x=p.x+Math.sin(t*.6+p.phase)*5;
+     const y=((p.y+(skin===4||skin===12?1:-1)*t*p.speed)%340+340)%340-10;
+     ctx.globalAlpha=.7;ctx.drawImage(sprites[p.size%2],x,y,p.size*2.8,p.size*2.8);
+    }
+   }
+   ctx.globalAlpha=1;
+  }
+  if(!reduced)previewAnimation=requestAnimationFrame(paint);
+ }
+ previewAnimation=requestAnimationFrame(paint);
+}
 const previewThemes=[
  ['#152b22','#52e788'],['#55263d','#ff98c9'],['#173443','#59e5cb'],
  ['#492715','#ffbd42'],['#132a4f','#50bfff'],['#302050','#b595ff']
@@ -1656,11 +1795,11 @@ function openSkinPreview(type,index,trigger){
  }
  const pieces=document.querySelector('#previewPieces');pieces.replaceChildren();
  palette.forEach(color=>{const tile=document.createElement('i');tile.style.setProperty('--tile',color);pieces.append(tile)});
- previewReturn=trigger;panel.hidden=false;document.querySelector('#previewClose').focus();
+ previewReturn=trigger;panel.hidden=false;startPreviewAnimation(type==='product'?index+3:index+9,theme);document.querySelector('#previewClose').focus();
 }
 function closeSkinPreview(){
  const panel=document.querySelector('#skinPreview');if(panel.hidden)return false;
- panel.hidden=true;if(previewReturn?.isConnected)previewReturn.focus();previewReturn=null;return true;
+ panel.hidden=true;stopPreviewAnimation();if(previewReturn?.isConnected)previewReturn.focus();previewReturn=null;return true;
 }
 
 function openMarket(){
@@ -1898,6 +2037,7 @@ function initMobileNavigation(){
  window.addEventListener('pointerdown',arm,{once:true,capture:true});
  window.addEventListener('popstate',()=>{
   arm();
+  if(closeMusicConfirm())return;
   if(reviewingMove){endMoveReview();return}
   if(closeTop()){lastBack=0;return}
   const now=Date.now();
