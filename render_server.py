@@ -1,0 +1,73 @@
+import json
+import os
+from http.server import ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+import psycopg
+from server import Handler, COUNTRIES, name_key
+
+DATABASE_URL = os.environ['DATABASE_URL']
+
+
+def initialize():
+    with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+        db.execute('''CREATE TABLE IF NOT EXISTS leaderboard (
+            name_key TEXT PRIMARY KEY, name TEXT NOT NULL, score BIGINT NOT NULL,
+            max_combo INTEGER NOT NULL, country TEXT NOT NULL)''')
+
+
+class RenderHandler(Handler):
+    def do_GET(self):
+        url = urlsplit(self.path)
+        if url.path != '/api/leaderboard':
+            return super().do_GET()
+        query = parse_qs(url.query)
+        country = query.get('country', [None])[0]
+        try:
+            offset = int(query.get('offset', ['0'])[0])
+            if not 0 <= offset <= 1000000000 or (country is not None and country not in COUNTRIES):
+                raise ValueError()
+        except ValueError:
+            return self.send_json(400, {'error': 'Invalid query'})
+        try:
+            with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+                sql = 'SELECT name,score,max_combo,country FROM leaderboard'
+                args = []
+                if country:
+                    sql += ' WHERE country=%s'
+                    args.append(country)
+                rows = db.execute(sql + ' ORDER BY score DESC,max_combo DESC,name ASC,name_key ASC LIMIT 50 OFFSET %s', args + [offset]).fetchall()
+            self.send_json(200, [{'name': n, 'score': s, 'maxCombo': c, 'country': k} for n, s, c, k in rows])
+        except psycopg.Error:
+            self.send_json(503, {'error': 'Database unavailable'})
+
+    def do_POST(self):
+        if urlsplit(self.path).path != '/api/score':
+            return self.send_json(404, {'error': 'Not found'})
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= 2048:
+                raise ValueError()
+            data = json.loads(self.rfile.read(length))
+            name = str(data['name']).strip()[:16]
+            country = data.get('country', '')
+            score, combo = data['score'], data.get('maxCombo', 0)
+            if not name or (country != '' and country not in COUNTRIES) or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= 1000000:
+                raise ValueError()
+        except (ValueError, TypeError, KeyError):
+            return self.send_json(400, {'error': 'Invalid score'})
+        try:
+            with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+                db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country)
+                    VALUES(%s,%s,%s,%s,%s) ON CONFLICT(name_key) DO UPDATE SET
+                    name=EXCLUDED.name, score=GREATEST(leaderboard.score,EXCLUDED.score),
+                    max_combo=GREATEST(leaderboard.max_combo,EXCLUDED.max_combo)''',
+                    (country + ':' + name_key(name), name, score, combo, country))
+            self.send_json(200, {'ok': True})
+        except psycopg.Error:
+            self.send_json(503, {'error': 'Database unavailable'})
+
+
+if __name__ == '__main__':
+    initialize()
+    ThreadingHTTPServer(('0.0.0.0', int(os.environ.get('PORT', '10000'))), RenderHandler).serve_forever()

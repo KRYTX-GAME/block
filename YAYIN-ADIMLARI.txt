@@ -1,0 +1,15 @@
+Ücretsiz Render + Neon
+
+1. https://neon.com/ üzerinde ücretsiz hesap aç ve proje oluştur.
+2. Projenin bağlantı adresini (connection string) kopyala. Bu adresi kimseyle
+   paylaşma. Şifre içerir.
+3. Bu paketteki oyun dosyalarını GitHub'daki block deposuna yükle.
+   render.yaml eski ücretli sürümün üzerine yazılmalı.
+4. Render'da Blueprints > New Blueprint ile depoyu seç.
+5. DATABASE_URL sorulunca Neon bağlantı adresini bu alana yapıştır.
+6. Planın Free olduğunu kontrol et. Ücret gösterilirse işlemi durdur.
+7. Yayın tamamlanınca onrender.com adresini paylaş.
+
+Render ücretsiz servis boşta kalınca uyuyabilir. İlk açılış gecikebilir.
+Ücretsiz planların kullanım sınırları vardır. Neon veritabanı skorları saklar.
+Bu paket eski SQLite skorlarını otomatik taşımaz.
