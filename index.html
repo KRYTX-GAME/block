@@ -94,7 +94,7 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 .music-track{display:flex;gap:5px}.track-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .music-track.active .track-name{border-color:#5ee7e2;color:#8ef7ed}
 .track-remove{color:#ffadc7}.music-empty,.music-message{font-size:12px;color:#aeb9d6;margin:4px 0}
-</style><style>.bass-wave{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:4}</style></head><body>
+</style><style>.bass-wave{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);pointer-events:none;z-index:7}</style></head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div><div class="subtitle" data-i18n="subtitle">Sakin ol · Yerleştir · Temizle</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
 <button data-block-choice="0"><i class="swatch" style="--swatch:linear-gradient(135deg,#5ee7e2,#ff6e9f,#ffd166)"></i><span data-i18n="neon">Neon</span></button>
@@ -251,17 +251,17 @@ function getAudioContext(){
 function sfxOutput(ctx){
  if(!sfxMaster){
   sfxMaster=ctx.createGain();sfxCompressor=ctx.createDynamicsCompressor();
-  sfxCompressor.threshold.value=-12;sfxCompressor.knee.value=18;
-  sfxCompressor.ratio.value=3;sfxCompressor.attack.value=.008;sfxCompressor.release.value=.18;
+  sfxCompressor.threshold.value=-10;sfxCompressor.knee.value=18;
+  sfxCompressor.ratio.value=2.8;sfxCompressor.attack.value=.008;sfxCompressor.release.value=.18;
   sfxMaster.connect(sfxCompressor);
   sfxAnalyser=ctx.createAnalyser();sfxAnalyser.fftSize=1024;sfxAnalyser.smoothingTimeConstant=.55;
   sfxSpectrum=new Uint8Array(sfxAnalyser.frequencyBinCount);
   sfxCompressor.connect(sfxAnalyser);sfxAnalyser.connect(ctx.destination);
  }
- sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*2.1:0,ctx.currentTime,.025);
+ sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*2.7:0,ctx.currentTime,.025);
  return sfxMaster;
 }
-function updateSfxGain(){if(audio&&sfxMaster)sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*2.1:0,audio.currentTime,.025)}
+function updateSfxGain(){if(audio&&sfxMaster)sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*2.7:0,audio.currentTime,.025)}
 function audioWords(tr,en){return language==='tr'?tr:en}
 function updateAudioLabels(){
  document.querySelector('#audioTitle').textContent=audioWords('Ses ve müzik','Sound and music');
@@ -343,8 +343,8 @@ function playTrack(i){
   player.pause();releaseMusicUrl();musicIndex=i;
   musicObjectUrl=URL.createObjectURL(musicTracks[i].blob);player.src=musicObjectUrl;
  }
- player.volume=musicVolume/100;
- const promise=player.play();if(promise)promise.catch(()=>musicMessage(audioWords('Çalmak için Çal düğmesine tekrar bas.','Press Play again to start audio.')));
+ setMusicLevel(player);
+ prepareMusicAnalysis(player);const promise=player.play();if(promise)promise.catch(()=>musicMessage(audioWords('Çalmak için Çal düğmesine tekrar bas.','Press Play again to start audio.')));
  renderTracks();updateAudioLabels();
 }
 function toggleMusic(){
@@ -366,19 +366,20 @@ function closeAudioSettings(){document.querySelector('#audioOverlay').classList.
 function initAudioSettings(){
  readAudioPrefs();
  const player=document.querySelector('#musicPlayer');
- player.volume=musicVolume/100;
+ setMusicLevel(player);
  document.querySelector('#audioOpen').onclick=openAudioSettings;
  document.querySelector('#audioClose').onclick=closeAudioSettings;
  document.querySelector('#audioOverlay').onclick=e=>{if(e.target.id==='audioOverlay')closeAudioSettings()};
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAudioSettings()});
  document.querySelector('#sfxRange').oninput=e=>{sfxVolume=Number(e.target.value);sound=sfxVolume>0;updateSfxGain();saveAudioPrefs();updateAudioLabels()};
- document.querySelector('#musicRange').oninput=e=>{musicVolume=Number(e.target.value);player.volume=musicVolume/100;saveAudioPrefs();updateAudioLabels()};
+ document.querySelector('#musicRange').oninput=e=>{musicVolume=Number(e.target.value);setMusicLevel(player);saveAudioPrefs();updateAudioLabels()};
  document.querySelector('#musicFiles').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';addMusicFiles(files)};
  document.querySelector('#musicPlay').onclick=toggleMusic;
  document.querySelector('#musicPrev').onclick=()=>playTrack(musicIndex<0?0:musicIndex-1);
  document.querySelector('#musicNext').onclick=()=>playTrack(musicIndex<0?0:musicIndex+1);
  player.onended=()=>playTrack(musicIndex+1);
- player.onplay=updateAudioLabels;player.onpause=updateAudioLabels;
+ player.onplay=()=>{updateAudioLabels();startMusicVisual()};
+ player.onpause=()=>{updateAudioLabels();stopMusicVisual()};
  player.onerror=()=>musicMessage(audioWords('Bu ses biçimi tarayıcıda çalınamıyor.','This audio format cannot be played in this browser.'));
  musicReady=musicDbRequest('readonly',store=>store.getAll()).then(rows=>{
   if(Array.isArray(rows)){musicTracks=rows;renderTracks()}
@@ -387,14 +388,42 @@ function initAudioSettings(){
 }
 
 let sfxAnalyser=null,sfxSpectrum=null,bassFrame=0,bassStart=0,bassStrength=0,bassDuration=0,bassLastDraw=0;
+let musicSource=null,musicGain=null,musicAnalyser=null,musicSpectrum=null,musicVisualActive=false;
+let musicBass=0,musicAverage=.12,musicPhase=0;
+function prepareMusicAnalysis(player){
+ if(musicSource){setMusicLevel(player);return}
+ let ctx;
+ try{
+  ctx=getAudioContext();
+  const gain=ctx.createGain(),analyser=ctx.createAnalyser();
+  analyser.fftSize=2048;analyser.smoothingTimeConstant=.65;
+  gain.connect(analyser);analyser.connect(ctx.destination);
+  musicSource=ctx.createMediaElementSource(player);
+  musicSource.connect(gain);musicGain=gain;musicAnalyser=analyser;
+  musicSpectrum=new Uint8Array(analyser.frequencyBinCount);
+ }catch{
+  // Keep playback working on browsers without media-element analysis.
+  if(musicSource&&ctx){try{musicSource.connect(ctx.destination)}catch{}}
+  musicMessage(audioWords('Bu tarayıcıda müzik bası ölçülemiyor.','Music bass analysis is unavailable in this browser.'));
+ }
+ setMusicLevel(player);
+}
+function setMusicLevel(player){
+ if(musicGain&&audio){
+  player.volume=1;
+  musicGain.gain.setTargetAtTime(musicVolume/100,audio.currentTime,.035);
+ }else player.volume = musicVolume/100;
+}
+function requestBassFrame(){if(!bassFrame){bassLastDraw=0;bassFrame=requestAnimationFrame(drawBassWave)}}
+function startMusicVisual(){musicVisualActive=true;requestBassFrame()}
+function stopMusicVisual(){musicVisualActive=false;musicBass=0;musicAverage=.12}
 function triggerBassWave(lines,streak){
- bassStrength=Math.min(1,.48+Math.max(0,lines-1)*.15+Math.max(0,streak-1)*.09);
- bassDuration=480+Math.min(260,lines*35+streak*25);
- bassStart=performance.now();bassLastDraw=0;
- if(!bassFrame)bassFrame=requestAnimationFrame(drawBassWave);
+ bassStrength=Math.min(1,.58+Math.max(0,lines-1)*.13+Math.max(0,streak-1)*.07);
+ bassDuration=520+Math.min(260,lines*35+streak*25);
+ bassStart=performance.now();requestBassFrame();
 }
 function bassPerimeter(t,w,h,inset){
- const r=Math.min(19,(w-2*inset)/2,(h-2*inset)/2),a=w-2*(inset+r),b=h-2*(inset+r),q=Math.PI*r/2;
+ const r=Math.min(22,(w-2*inset)/2,(h-2*inset)/2),a=w-2*(inset+r),b=h-2*(inset+r),q=Math.PI*r/2;
  const lengths=[a,q,b,q,a,q,b,q],total=2*a+2*b+4*q;
  let d=(t%1)*total,part=0;
  while(part<7&&d>lengths[part]){d-=lengths[part];part++}
@@ -403,50 +432,73 @@ function bassPerimeter(t,w,h,inset){
  if(part===2)return [w-inset,inset+r+f*b,-1,0];
  if(part===4)return [w-inset-r-f*a,h-inset,0,-1];
  if(part===6)return [inset,h-inset-r-f*b,1,0];
- const corner=(part-1)/2,angle=(-Math.PI/2+corner*Math.PI/2)+f*Math.PI/2;
+ const corner=(part-1)/2,angle=-Math.PI/2+corner*Math.PI/2+f*Math.PI/2;
  const cx=corner<2?w-inset-r:inset+r,cy=(corner===0||corner===3)?inset+r:h-inset-r;
  return [cx+r*Math.cos(angle),cy+r*Math.sin(angle),-Math.cos(angle),-Math.sin(angle)];
 }
+function readMusicBass(){
+ if(!musicAnalyser||!musicSpectrum||!audio)return null;
+ musicAnalyser.getByteFrequencyData(musicSpectrum);
+ const bin=audio.sampleRate/musicAnalyser.fftSize;
+ const low=Math.max(1,Math.floor(40/bin)),high=Math.min(musicSpectrum.length-1,Math.ceil(200/bin));
+ let sum=0,peak=0;
+ for(let i=low;i<=high;i++){sum+=musicSpectrum[i];peak=Math.max(peak,musicSpectrum[i])}
+ return Math.min(1,(sum/(high-low+1)*.65+peak*.35)/155);
+}
 function drawBassWave(now){
- const canvas=document.querySelector('#bassWave'),wrap=document.querySelector('.board-wrap');
- const elapsed=now-bassStart,ctx=canvas.getContext('2d');
- if(!ctx||elapsed>=bassDuration){
+ const canvas=document.querySelector('#bassWave'),wrap=document.querySelector('.board-wrap'),ctx=canvas.getContext('2d');
+ const elapsed=now-bassStart,burst=bassStart>0&&elapsed<bassDuration;
+ if(!ctx||(!musicVisualActive&&!burst)){
   if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);
   bassFrame=0;return;
  }
  bassFrame=requestAnimationFrame(drawBassWave);
  if(bassLastDraw&&now-bassLastDraw<30)return;
  bassLastDraw=now;
- const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  const dpr=Math.min(window.devicePixelRatio||1,1.5);
  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
  }
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- const progress=Math.max(0,elapsed/bassDuration),envelope=Math.pow(1-progress,1.6);
- let bass=0;
- if(sound&&sfxAnalyser&&sfxSpectrum){
-  sfxAnalyser.getByteFrequencyData(sfxSpectrum);
-  for(let i=1;i<=6;i++)bass+=sfxSpectrum[i];
-  bass=Math.min(1,bass/(6*145));
- }
+ const measured=musicVisualActive?readMusicBass():0;
+ const raw=measured===null?(.13+.07*Math.sin(now*.006)):measured;
+ musicAverage=musicAverage*.94+raw*.06;
+ const kick=Math.max(0,raw-musicAverage*.7);
+ const target=musicVisualActive?Math.min(1,raw*.55+kick*.8):0;
+ musicBass+=(target-musicBass)*(target>musicBass?.65:.24);
+ const burstLevel=burst?bassStrength*Math.pow(Math.max(0,1-elapsed/bassDuration),1.5):0;
+ const level=Math.min(1,Math.max(musicBass,burstLevel));
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const amplitude=(2.8+3.8*bass)*bassStrength*envelope;
- const phase=reduced?0:elapsed*.018;
+ musicPhase+=reduced?0:.12+level*.16;
  const colors=['#65e8ff','#c6a1ff','#74d99f','#48ff83','#ff9ac7','#69f5d1','#ffb23f','#3abaff','#ba87ff'];
- const color=colors[frameSkin]||colors[0];
- ctx.save();ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=5;ctx.lineCap='round';ctx.lineJoin='round';
- for(let layer=0;layer<2;layer++){
-  ctx.globalAlpha=envelope*(layer===0?.8:.36);
-  ctx.lineWidth=layer===0?2:1.2;
-  ctx.beginPath();
-  const inset=3+layer*3;
-  const steps=Math.max(80,Math.ceil((w+h)*2/5));
-  for(let j=0;j<steps;j++){
-   const t=j/steps,[x,y,nx,ny]=bassPerimeter(t,w,h,inset);
-   const wave=Math.sin(t*Math.PI*24-phase+layer*.8)*.72+Math.sin(t*Math.PI*38-phase*1.3)*.28;
-   const a=wave*amplitude*(layer===0?1:.7);
-   if(j===0)ctx.moveTo(x+nx*a,y+ny*a);else ctx.lineTo(x+nx*a,y+ny*a);
+ const color=colors[frameSkin]||colors[0],inset=10;
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.shadowColor=color;
+ // Short equalizer strokes radiate around every edge of the frame.
+ if(!reduced){
+  ctx.shadowBlur=8;ctx.lineWidth=2;ctx.globalAlpha=.6+level*.4;ctx.beginPath();
+  const bars=96;
+  for(let i=0;i<bars;i++){
+   const t=i/bars,[x,y,nx,ny]=bassPerimeter(t,w,h,inset);
+   const shape=.4+.6*Math.abs(Math.sin(i*1.77+musicPhase));
+   const length=2+level*9*shape;
+   ctx.moveTo(x,y);ctx.lineTo(x-nx*length,y-ny*length);
+  }
+  ctx.stroke();
+ }
+ // A bright outline remains visible even on small phone screens.
+ for(let layer=0;layer<3;layer++){
+  ctx.globalAlpha=(.4+level*.6)*[.62,.85,1][layer];
+  ctx.shadowBlur=layer===0?14:layer===1?7:0;
+  ctx.lineWidth=layer===0?6+level*3:layer===1?3:1.5;
+  ctx.strokeStyle=layer===2?'#e5ffff':color;ctx.beginPath();
+  const steps=Math.max(100,Math.ceil((w+h)*2/5));
+  for(let i=0;i<steps;i++){
+   const t=i/steps,[x,y,nx,ny]=bassPerimeter(t,w,h,inset+layer*1.5);
+   const wave=Math.sin(t*Math.PI*24-musicPhase+layer*.6)*.68+
+    Math.sin(t*Math.PI*38-musicPhase*1.4)*.32;
+   const a=reduced?0:wave*(1.5+level*10)*(1-layer*.13);
+   if(i===0)ctx.moveTo(x+nx*a,y+ny*a);else ctx.lineTo(x+nx*a,y+ny*a);
   }
   ctx.closePath();ctx.stroke();
  }
