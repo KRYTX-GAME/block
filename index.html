@@ -837,12 +837,18 @@ function naturalBuffer(ctx,kind,level=1){
    const attack=Math.min(1,t/.0012),tail=Math.exp(-t*52);
    v=attack*tail*(.38*(n-mid)+.32*mid+.32*Math.sin(2*Math.PI*185*t)+.12*Math.sin(2*Math.PI*470*t));
   }else if(kind==='clear'){
-   const attack=Math.min(1,t/.0025),thump=Math.exp(-t*21);
-   const phase=2*Math.PI*(92*t+60*(1-Math.exp(-t*32))/32);
-   v=attack*(.46*Math.sin(phase)*thump+.36*low*Math.exp(-t*13)+.22*(n-mid)*Math.exp(-t*27));
-   for(let k=0;k<5;k++){
-    const dt=t-(.018+k*.025+(k%2)*.009);
-    if(dt>0)v+=.12*(n-mid)*Math.exp(-dt*65);
+   // Dry fracture layers with short, irregular chip impacts.
+   const attack=Math.min(1,t/.0015);
+   const crack=(n-mid)*.52*Math.exp(-t*46);
+   const body=(Math.sin(2*Math.PI*173*t)*.12+Math.sin(2*Math.PI*297*t)*.08)*Math.exp(-t*32);
+   v=attack*(crack+body+.22*(mid-low)*Math.exp(-t*23));
+   const chips=[.009,.021,.034,.052,.073,.096,.123,.157,.188];
+   for(let k=0;k<chips.length;k++){
+    const dt=t-chips[k]*(1+Math.min(level,6)*.025);
+    if(dt>0){
+     const env=Math.min(1,dt/.0008)*Math.exp(-dt*(75+k*3));
+     v+=env*((n-mid)*(.20-k*.009)+.045*Math.sin(2*Math.PI*(710+k*137)*dt));
+    }
    }
   }else{
    const attack=Math.min(1,t/.009);
@@ -1637,33 +1643,39 @@ function grantBoxOriginal(kind){
 
 let safeArtId=0;
 
+
+let chestPaintId=0;
 function chestArt(kind){
- const palettes={
-  standard:['#90603d','#c99763','#50331f','#d6b578'],
-  medium:['#236d61','#53b69a','#16433c','#e5c07b'],
-  high:['#435ca5','#7e9be8','#27386e','#e3c584'],
-  vip:['#8d461c','#d88727','#552b18','#ffdc70']
+ const colors={
+  standard:['#b87942','#e8b87c','#674127','#a9b9cb','#edf4ff'],
+  medium:['#218b78','#65dec0','#105449','#e5b45a','#fff0a9'],
+  high:['#4e55b8','#9eaeff','#292e78','#a9c5f7','#edf8ff'],
+  vip:['#bd6520','#ffb83e','#73320f','#f3bf51','#fff3aa']
  };
- const [base,light,dark,metal]=palettes[kind]||palettes.standard;
+ const [body,shine,shade,metal,glint]=colors[kind]||colors.standard;
+ const id='chestPaint'+(++chestPaintId);
  return `<svg class="box-art treasure-art" viewBox="0 0 160 126" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
- <ellipse cx="80" cy="113" rx="59" ry="8" fill="#080e1c" opacity=".55"/>
- <path d="M24 64 L108 70 L137 53 L137 91 Q136 99 127 103 L108 115 L30 105 Q24 104 24 97Z" fill="${dark}" stroke="#241b1c" stroke-width="2.5" stroke-linejoin="round"/>
- <path d="M24 64 L108 74 L108 112 L30 102 Q24 101 24 95Z" fill="${base}"/>
- <path d="M108 74 L137 55 L137 91 L108 112Z" fill="${dark}"/>
- <path d="M28 81 L104 90 M28 92 L104 102 M114 85 L133 73 M114 98 L133 85" stroke="${dark}" stroke-width="2" opacity=".75"/>
- <g class="lid">
- <path d="M24 65 L24 48 Q27 24 45 21 L112 26 Q132 28 137 50 L108 72Z" fill="${base}" stroke="#241b1c" stroke-width="2.5" stroke-linejoin="round"/>
- <path d="M24 48 Q27 24 45 21 L112 26 Q130 28 137 50 L108 59 Q103 32 84 31 L43 27 Q30 31 24 48Z" fill="${light}"/>
- <path d="M108 59 Q106 39 94 34 Q110 28 123 34 Q134 39 137 50 L108 72Z" fill="${dark}"/>
- <path d="M24 48 Q28 29 43 27 L84 31 Q103 32 108 59 L108 72 L24 65Z" fill="${base}"/>
- <path d="M30 49 Q36 33 46 33 L83 37 Q96 39 101 56" fill="none" stroke="${light}" stroke-width="3" opacity=".8"/>
- <path d="M41 22 Q31 31 32 51 L32 66 L42 67 L42 50 Q40 31 51 22Z M84 25 Q96 36 96 57 L96 70 L106 72 L106 56 Q104 35 94 26Z" fill="${metal}" stroke="${dark}" stroke-width="1.5"/>
- <path d="M24 61 L108 70 L137 50 L137 57 L108 78 L24 69Z" fill="${metal}" stroke="${dark}" stroke-width="1.5"/>
+ <defs>
+  <linearGradient id="${id}wood" x2="0" y2="1"><stop stop-color="${shine}"/><stop offset=".45" stop-color="${body}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
+  <linearGradient id="${id}metal" x2=".7" y2="1"><stop stop-color="${glint}"/><stop offset=".48" stop-color="${metal}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
+ </defs>
+ <ellipse cx="80" cy="112" rx="64" ry="8" fill="#050a16" opacity=".55"/>
+ <path d="M23 95 H40 L38 113 H26Z M120 95 H137 L134 113 H122Z" fill="${shade}" stroke="#211e2a" stroke-width="2"/>
+ <path d="M18 65 Q18 58 26 56 H134 Q142 58 142 65 V100 Q142 107 134 108 H26 Q18 107 18 100Z" fill="url(#${id}wood)" stroke="#211e2a" stroke-width="2.5"/>
+ <path d="M25 80 H135 M25 94 H135" stroke="${shade}" stroke-width="2.5"/>
+ <path d="M21 62 Q20 31 39 24 Q80 13 121 24 Q140 31 139 62Z" fill="url(#${id}wood)" stroke="#211e2a" stroke-width="2.5" class="lid"/>
+ <path d="M30 47 Q35 28 48 26 Q80 20 112 26 Q126 29 131 44" fill="none" stroke="${shine}" stroke-width="3" opacity=".9"/>
+ <path d="M37 24 Q28 36 28 61 V101 L39 104 V61 Q39 36 49 22Z M111 22 Q122 36 121 61 V104 L132 101 V61 Q132 36 123 24Z" fill="url(#${id}metal)" stroke="${shade}" stroke-width="1.5"/>
+ <path d="M18 58 Q80 63 142 58 V69 Q80 75 18 69Z" fill="url(#${id}metal)" stroke="${shade}" stroke-width="2"/>
+ <path d="M22 101 Q80 105 138 101 V106 Q80 112 22 106Z" fill="url(#${id}metal)"/>
+ <path d="M80 57 L93 66 L90 80 L80 87 L70 80 L67 66Z" fill="url(#${id}metal)" stroke="${shade}" stroke-width="2"/>
+ <path d="M80 64 L87 70 L80 79 L73 70Z" fill="${shade}" stroke="${glint}" stroke-width="1.2"/>
+ <path d="M80 65 L84 70 L80 75 L76 70Z" fill="${shine}"/>
+ <g fill="${glint}" stroke="${shade}" stroke-width="1">
+ <circle cx="33" cy="65" r="2.2"/><circle cx="126" cy="65" r="2.2"/>
+ <circle cx="33" cy="96" r="2.2"/><circle cx="126" cy="96" r="2.2"/>
  </g>
- <path d="M32 70 L42 71 L42 103 L32 102Z M96 77 L106 78 L106 111 L96 110Z" fill="${metal}" stroke="${dark}" stroke-width="1.5"/>
- <path d="M59 65 L75 67 L75 81 Q74 85 67 88 Q59 83 59 79Z" fill="${metal}" stroke="${dark}" stroke-width="2"/>
- <path d="M67 72 a3 3 0 1 0 .1 0 M66 76 L68 76 L69 81 L65 81Z" fill="${dark}"/>
- <g fill="${dark}"><circle cx="37" cy="77" r="1.6"/><circle cx="37" cy="96" r="1.6"/><circle cx="101" cy="84" r="1.6"/><circle cx="101" cy="104" r="1.6"/></g>
+ <path d="M52 42 L55 48 L62 50 L55 52 L52 59 L50 52 L44 50 L50 48Z" fill="${glint}" opacity=".85"/>
  </svg>`;
 }
 function showBoxReveal(kind,prize){
