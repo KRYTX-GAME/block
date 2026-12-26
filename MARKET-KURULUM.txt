@@ -1,0 +1,19 @@
+BLOCKER MARKET
+
+Market özellikleri
+- 5 VIP seti cevherle açılır. Fiyatlar sırasıyla 25, 35, 45, 60 ve 75 cevherdir.
+- Her VIP setin normal mağazada satılmayan bir Kasa Serisi sürümü vardır.
+- Standart kutu günde 1 reklamla alınır. Ayrı reklam ödülü günde 3 kez 50 oyun parasıdır.
+- Orta kutu 20 cevher veya 600 oyun parasıdır. Yüksek kutu 50 cevher veya 1200 oyun parasıdır.
+- VIP kutu 87 cevher veya 2350 oyun parasıdır. Kalan kasa serilerinden birini garanti eder.
+- Standart, orta ve yüksek kutularda kasa serisi olasılıkları %5, %20 ve %55'tir.
+- Diğer kutu ödülleri oyun parası veya cevher olabilir.
+- Satır/sütun temizlemede %0,35 olasılıkla 1 cevher düşer.
+- Oyun içi para ve sahiplik bu tarayıcının yerel kaydında tutulur.
+
+Canlı reklam ve ödeme
+Bu ZIP gerçek reklam veya ödeme sağlayıcısına bağlı değildir. Fiyatlar gösterilir, ancak sağlayıcı yokken ödeme alınmaz ve reklam ödülü verilmez.
+
+Canlıya geçmek için reklam sağlayıcısının web/PWA ödüllü reklam desteği ve TL ile ödeme sağlayıcısının işletme hesabı gerekir. Ödeme ürünleri, sunucu tarafında doğrulanan işlemler, oyuncu hesapları ve cihazlar arası bakiye eşitlemesi ayrıca kurulmalıdır. Yerel oyun kayıtları gerçek para bakiyesi için tek başına uygun değildir.
+
+İstemcide entegrasyon noktaları window.BlockerServices.showRewardedAd({placement}) ve window.BlockerServices.checkout({sku}) olarak ayrıldı. Reklam işlevi yalnızca tamamlanan reklamda {completed:true} döndürmelidir. Ödeme işlevi tek başına bakiye yüklemez. Ürün kodları gems5, gems50, gems100, coins100, coins500, coins1300 olarak tanımlıdır.
