@@ -77,6 +77,23 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 .board-wrap[data-frame-skin="8"]{border-color:#ba87ff;box-shadow:0 0 18px #ab65ff55}
 .board-wrap[data-frame-skin="4"] .matrix-rain,.board-wrap[data-frame-skin="5"] .matrix-rain,.board-wrap[data-frame-skin="6"] .matrix-rain,.board-wrap[data-frame-skin="7"] .matrix-rain,.board-wrap[data-frame-skin="8"] .matrix-rain{display:block}
 @media(prefers-reduced-motion:reduce){.premium-art:before,.premium-symbol,.premium-spark{animation:none}}
+</style><style>
+.wallet-bar{flex-wrap:wrap}.wallet-bar .shop-open{white-space:nowrap}
+.audio-modal{text-align:left;max-height:88svh;overflow:auto;width:min(100%,390px);padding:20px}
+.audio-modal .shop-heading{margin-bottom:14px}.audio-modal .shop-heading h2{font-size:22px}
+.audio-slider{display:grid;grid-template-columns:1fr auto;gap:7px;margin:12px 0;font-size:14px;font-weight:750;color:#dce5ff}
+.audio-slider strong{color:#ffd166;font-variant-numeric:tabular-nums}
+.audio-slider input{grid-column:1/-1;width:100%;accent-color:#5ee7e2;cursor:pointer}
+.music-section{border-top:1px solid #475479;margin-top:16px;padding-top:12px}
+.music-section h3{font-size:16px;margin:0 0 9px}
+.music-picker{display:inline-flex;align-items:center;gap:6px;background:#263657;border:1px solid #52688d;border-radius:10px;padding:9px 12px;font-weight:750;font-size:13px;cursor:pointer;position:relative}
+.music-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.music-controls{display:flex;gap:7px;margin:12px 0}.music-controls button,.track-remove,.track-name{border:1px solid #46577d;background:#202c4d;color:#f4f5ff;border-radius:9px;padding:8px;font:700 13px system-ui;cursor:pointer}
+.music-controls #musicPlay{flex:1;background:#31526a}
+.music-tracks{display:grid;gap:5px;max-height:155px;overflow:auto}
+.music-track{display:flex;gap:5px}.track-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.music-track.active .track-name{border-color:#5ee7e2;color:#8ef7ed}
+.track-remove{color:#ffadc7}.music-empty,.music-message{font-size:12px;color:#aeb9d6;margin:4px 0}
 </style></head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div><div class="subtitle" data-i18n="subtitle">Sakin ol · Yerleştir · Temizle</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
@@ -90,7 +107,7 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 <button data-frame-choice="1"><i class="swatch" style="--swatch:#bf8cff"></i><span data-i18n="purple">Mor</span></button>
 <button data-frame-choice="2"><i class="swatch" style="--swatch:#66d7a5"></i><span data-i18n="green">Yeşil</span></button>
 </div></div></div>
-<div class="player-badge"><span aria-hidden="true">👤</span><span data-i18n="playerLabel">Oyuncu adı</span><strong id="activePlayer"></strong></div><div class="wallet-bar"><span class="wallet-total">🪙 <strong id="goldCount">0</strong></span><button id="shopOpen" class="shop-open" type="button">🛍 <span id="shopOpenLabel">Mağaza</span></button><span id="goldGain" class="gold-gain" aria-live="polite"></span></div><section class="score-row"><div class="stat"><div class="stat-label" data-i18n="score">Skor</div><div class="stat-value" id="score">0</div></div><div class="stat best"><div class="stat-label" data-i18n="best">En iyi</div><div class="stat-value" id="best">0</div></div><div class="stat combo"><div class="stat-label" data-i18n="combo">Combo</div><div class="stat-value" id="combo">×0</div></div><div class="stat max-stat"><div class="stat-label" data-i18n="maxComboLabel">En iyi combo</div><div class="stat-value" id="maxCombo">×0</div></div></section>
+<div class="player-badge"><span aria-hidden="true">👤</span><span data-i18n="playerLabel">Oyuncu adı</span><strong id="activePlayer"></strong></div><div class="wallet-bar"><span class="wallet-total">🪙 <strong id="goldCount">0</strong></span><button id="shopOpen" class="shop-open" type="button">🛍 <span id="shopOpenLabel">Mağaza</span></button><button id="audioOpen" class="shop-open" type="button">🎚 <span id="audioOpenLabel">Ses / Müzik</span></button><span id="goldGain" class="gold-gain" aria-live="polite"></span></div><section class="score-row"><div class="stat"><div class="stat-label" data-i18n="score">Skor</div><div class="stat-value" id="score">0</div></div><div class="stat best"><div class="stat-label" data-i18n="best">En iyi</div><div class="stat-value" id="best">0</div></div><div class="stat combo"><div class="stat-label" data-i18n="combo">Combo</div><div class="stat-value" id="combo">×0</div></div><div class="stat max-stat"><div class="stat-label" data-i18n="maxComboLabel">En iyi combo</div><div class="stat-value" id="maxCombo">×0</div></div></section>
 <div class="game-actions"><button id="restart" class="action-restart" data-i18n="restart">↻ Yeniden başla</button><button id="rankOpen" class="action-rank" data-i18n="rank">🏆 Sıralama</button></div>
 <div class="board-wrap"><canvas id="matrixRain" class="matrix-rain" aria-hidden="true"></canvas><div class="board" id="board" aria-label="8'e 8 oyun tahtası"></div><div class="clear-hint" id="clearHint" aria-live="polite"></div></div><div class="hint" id="hint"></div><section class="pieces" id="pieces" aria-label="Blok parçaları"></section><div class="bottom"><span data-i18n="tip">✨ Satır ve sütunları tamamla</span></div></main>
 <div class="overlay" id="shopOverlay"><div class="modal shop-modal premium-modal" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
@@ -114,7 +131,17 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
     <div class="premium-action"><strong id="productStatus4">950 🪙</strong><button class="premium-buy" id="productBuy4" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="nebula">
     <div class="premium-art"><span class="premium-symbol" aria-hidden="true">✶</span><div class="premium-tiles"><i style="--tile:#b388ff"></i><i style="--tile:#f28dff"></i><i style="--tile:#637bff"></i><i style="--tile:#6b3fc4"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
     <div class="premium-info"><h3 id="productName5">Bulutsu</h3><p id="productDesc5"></p>
-    <div class="premium-action"><strong id="productStatus5">1100 🪙</strong><button class="premium-buy" id="productBuy5" type="button">Satın al</button></div></div></article></div><p class="gold-help" id="goldHelp"></p></div></div><section class="start-screen" id="intro"><button class="lang" id="introLang" aria-label="Change language">EN</button><div class="modal"><img class="blocker-intro-logo" src="icon-192.png" alt="" width="76" height="76"><h2 data-i18n="welcome">Blocker</h2><p data-i18n="tagline">Rahatla, yerleştir, zincirleme temizle!</p><label class="player-label"><span data-i18n="playerLabel">Oyuncu adı</span><input id="playerName" type="text" maxlength="16" autocomplete="nickname" data-i18n-placeholder="playerPlaceholder" placeholder="Adını yaz"></label><p class="auto-country" id="autoCountry" aria-live="polite"></p><button class="play" id="play" type="button" data-i18n="play">Başla</button><p class="language-note" data-i18n="languageHint">Dil: Türkçe · Sağ üstten English seçebilirsin</p></div></section><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal"><div class="modal-emoji">🌙</div><h2 data-i18n="gameover">Güzel oynadın!</h2><p data-i18n="roundScore">Bu turdaki skorun</p><div class="modal-score" id="finalScore">0</div><div class="end-actions"><button class="play secondary-play" id="showRank" data-i18n="rank">🏆 Sıralama</button><button class="play" id="again" data-i18n="again">Tekrar oyna</button></div></div></div>
+    <div class="premium-action"><strong id="productStatus5">1100 🪙</strong><button class="premium-buy" id="productBuy5" type="button">Satın al</button></div></div></article></div><p class="gold-help" id="goldHelp"></p></div></div><div class="overlay" id="audioOverlay"><div class="modal audio-modal" role="dialog" aria-modal="true" aria-labelledby="audioTitle">
+<div class="shop-heading"><h2 id="audioTitle">Ses ve müzik</h2><button class="rank-close" id="audioClose" type="button" aria-label="Close">×</button></div>
+<label class="audio-slider"><span id="sfxLabel">Oyun efektleri</span><strong id="sfxPercent">85%</strong>
+<input id="sfxRange" type="range" min="0" max="100" step="1" value="85"></label>
+<label class="audio-slider"><span id="musicLabel">Müzik sesi</span><strong id="musicPercent">45%</strong>
+<input id="musicRange" type="range" min="0" max="100" step="1" value="45"></label>
+<div class="music-section"><h3 id="musicHeading">Cihazımdaki müzikler</h3>
+<label class="music-picker">＋ <span id="musicChooseLabel">Müzik seç</span><input id="musicFiles" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.opus" multiple></label>
+<audio id="musicPlayer" preload="metadata"></audio>
+<div class="music-controls"><button id="musicPrev" type="button" aria-label="Previous">⏮</button><button id="musicPlay" type="button">▶ Çal</button><button id="musicNext" type="button" aria-label="Next">⏭</button></div>
+<div id="musicTracks" class="music-tracks"></div><p id="musicMessage" class="music-message" aria-live="polite"></p></div></div></div><section class="start-screen" id="intro"><button class="lang" id="introLang" aria-label="Change language">EN</button><div class="modal"><img class="blocker-intro-logo" src="icon-192.png" alt="" width="76" height="76"><h2 data-i18n="welcome">Blocker</h2><p data-i18n="tagline">Rahatla, yerleştir, zincirleme temizle!</p><label class="player-label"><span data-i18n="playerLabel">Oyuncu adı</span><input id="playerName" type="text" maxlength="16" autocomplete="nickname" data-i18n-placeholder="playerPlaceholder" placeholder="Adını yaz"></label><p class="auto-country" id="autoCountry" aria-live="polite"></p><button class="play" id="play" type="button" data-i18n="play">Başla</button><p class="language-note" data-i18n="languageHint">Dil: Türkçe · Sağ üstten English seçebilirsin</p></div></section><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal"><div class="modal-emoji">🌙</div><h2 data-i18n="gameover">Güzel oynadın!</h2><p data-i18n="roundScore">Bu turdaki skorun</p><div class="modal-score" id="finalScore">0</div><div class="end-actions"><button class="play secondary-play" id="showRank" data-i18n="rank">🏆 Sıralama</button><button class="play" id="again" data-i18n="again">Tekrar oyna</button></div></div></div>
 <div class="overlay" id="rankOverlay"><div class="modal rank-modal"><div class="rank-head"><h2 data-i18n="rank">Sıralama</h2><button class="rank-close" id="rankClose" aria-label="Close">×</button></div><div class="rank-tabs"><button class="rank-tab active" data-board="local" data-i18n="local">Yerel</button><button class="rank-tab" data-board="world" data-i18n="world">Dünya</button></div><p class="rank-country" id="rankCountry"></p><div class="rank-list" id="rankList"></div><button class="rank-tab" id="rankMore" data-i18n="moreRanks" hidden>Daha fazla</button><p class="world-note" id="worldNote" data-i18n="worldNeedsServer" hidden>Dünya sıralaması için çevrim içi ortak sunucu gerekiyor.</p></div></div><div class="overlay" id="restartConfirm" role="dialog" aria-modal="true" aria-labelledby="restartTitle"><div class="modal confirm-modal"><h2 id="restartTitle" data-i18n="restartQuestion">Emin misiniz?</h2><p data-i18n="restartWarning">Bu tur sıfırlanacak.</p><div class="confirm-actions"><button class="confirm-cancel" id="restartCancel" data-i18n="cancel">Vazgeç</button><button class="confirm-restart" id="restartAccept" data-i18n="restartConfirm">Yeniden başla</button></div></div></div><script>
 (()=>{const N=8;const blockPalettes=[['#5ee7e2','#ff6e9f','#a78bfa','#ffd166','#74d99f','#72a7ff'],['#ff7b72','#ffb86c','#f9f871','#f7a8ff','#f472b6','#fb7185'],['#7dd3fc','#818cf8','#c4b5fd','#f0abfc','#67e8f9','#93c5fd'],['#a3e635','#34d399','#2dd4bf','#facc15','#86efac','#bef264'],['#f8fafc','#cbd5e1','#94a3b8','#e2e8f0','#64748b','#ffffff']];blockPalettes.push(["#65ef9a", "#f4fff6", "#a1b1aa", "#21b967", "#151a1c", "#72847a"],["#ff99c8", "#ffe4ef", "#e85c9c", "#b96a91", "#91c9a4", "#fff3dd"],["#46f4cd", "#6bb9ff", "#aa8aff", "#4c78d9", "#89ffd3", "#e2bcff"],["#ffb139", "#ff6b32", "#ffdc78", "#c73e27", "#fff0bd", "#9d4826"],["#27dce5", "#2686ed", "#65baff", "#2255a7", "#78f4df", "#8d91f0"],["#b388ff", "#f28dff", "#637bff", "#6b3fc4", "#fbc0f1", "#9cacf9"]);const framePalettes=['#344064','#bf8cff','#66d7a5'];let blockSkin=Number(localStorage.getItem('blokBahcesiBlockSkin')||0),frameSkin=Number(localStorage.getItem('blokBahcesiFrameSkin')||0),colors=blockPalettes[blockSkin]||blockPalettes[0],blastStyle=-1,soundStyle=-1;
 const shapes=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[0,1],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,0]]];
@@ -204,8 +231,158 @@ function place(i,rr,cc){let p=pieces[i];if(!p||!canFit(p,rr,cc))return;const pri
  document.querySelector('#maxCombo').textContent='×'+bestCombo;explosion(full,combo);full.forEach(([type,n])=>{if(type==='r')for(let c=0;c<N;c++)grid[n][c]=null;else for(let r=0;r<N;r++)grid[r][n]=null});const base=full.length*N+full.length*4,bonus=(combo-1)*10;score+=base+bonus;toast(combo>1?(language==='tr'?'COMBO ×':'COMBO ×')+combo+'  +'+(base+bonus):(full.length>1?(language==='tr'?'Muhteşem! ✨':'Amazing! ✨'):(language==='tr'?'Harika! +':'Great! +')+(N+4)));blastSound(full.length,combo)}else{combo=0;beep(400,.045)}awardGold(priorScore,full.length>0,combo);document.querySelector('#combo').textContent='×'+combo;if(score>best){best=score;localStorage.setItem('blokBahcesiBest',best)}document.querySelector('#score').textContent=score;queueWorldScore();document.querySelector('#best').textContent=best;renderBoard();if(pieces.every(x=>!x))newSet();else{selected=-1;renderPieces();checkMoves()}}
 const words={tr:{brand:'BLOCKER',subtitle:'Sakin ol · Yerleştir · Temizle',score:'Skor',best:'En iyi',combo:'Combo',welcome:'Blocker',tagline:'Rahatla, yerleştir, zincirleme temizle!',play:'Başla',languageHint:'Dil: Türkçe · Sağ üstten English seçebilirsin',tip:'✨ Satır ve sütunları tamamla',restart:'Yeniden başla',rank:'🏆 Sıralama',skins:'Görünümler',playerLabel:'Oyuncu adı',playerPlaceholder:'Adını yaz',blockSkins:'Blok rengi',frameSkins:'Çerçeve rengi',local:'Yerel',world:'Dünya',worldNeedsServer:'Dünya sıralaması için çevrim içi ortak sunucu gerekiyor.',gameover:'Güzel oynadın!',roundScore:'Bu turdaki skorun',again:'Tekrar oyna',hint:'Bir parça seç ve tahtaya yerleştir',noMoves:'Yer kalmadı'},en:{brand:'BLOCKER',subtitle:'Relax · Place · Clear',score:'Score',best:'Best',combo:'Combo',welcome:'Blocker',tagline:'Relax, place, and clear in a chain!',play:'Play',languageHint:'Language: English · Tap TR above to switch',tip:'✨ Complete rows and columns',restart:'Restart',rank:'🏆 Leaderboard',skins:'Skins',playerLabel:'Player name',playerPlaceholder:'Enter your name',blockSkins:'Block color',frameSkins:'Frame color',local:'Local',world:'World',worldNeedsServer:'A shared online server is needed for a world leaderboard.',gameover:'Nice playing!',roundScore:'Your score this round',again:'Play again',hint:'Choose a piece and place it',noMoves:'No moves left'}};
 Object.assign(words.tr,{restart:'↻ Yeniden başla',neon:'Neon',warm:'Sıcak',ice:'Buz',forest:'Orman',silver:'Gümüş',navy:'Lacivert',purple:'Mor',green:'Yeşil'});Object.assign(words.en,{restart:'↻ Restart',neon:'Neon',warm:'Warm',ice:'Ice',forest:'Forest',silver:'Silver',navy:'Navy',purple:'Purple',green:'Green'});
-Object.assign(words.tr,{moreRanks:'Daha fazla',countryLabel:'Ülke',countryChoose:'Ülkeni seç',local:'Ülkem',maxComboLabel:'En iyi combo',restartQuestion:'Emin misiniz?',restartWarning:'Bu tur sıfırlanacak.',cancel:'Vazgeç',restartConfirm:'Yeniden başla'});Object.assign(words.en,{moreRanks:'Load more',countryLabel:'Country',countryChoose:'Choose your country',local:'My country',maxComboLabel:'Best combo',restartQuestion:'Are you sure?',restartWarning:'This round will reset.',cancel:'Cancel',restartConfirm:'Restart'});function setLanguage(lang){language=lang;showAutoCountry();document.documentElement.lang=lang;document.querySelector('#lang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(words[lang][key])el.placeholder=words[lang][key]});document.querySelector('#introLang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(words[lang][key])el.textContent=words[lang][key]});updateShopUI();checkMoves()}function checkMoves(){let movable=pieces.some(p=>p&&grid.some((row,r)=>row.some((_,c)=>canFit(p,r,c))));if(!movable){document.querySelector('#finalScore').textContent=score;const panel=document.querySelector('#overlay');panel.classList.add('show','defeat');if(!gameEnded){gameEnded=true;saveLocalScore();loseSound()}}hint.textContent=movable?words[language].hint:words[language].noMoves;}function toast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),850)}function beep(f,d){if(!sound)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.05,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
-let cachedNoise=null;function getNoiseBuffer(ctx){if(cachedNoise&&cachedNoise.sampleRate===ctx.sampleRate)return cachedNoise;cachedNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.75),ctx.sampleRate);const data=cachedNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;return cachedNoise}function blastSound(lines,streak){if(!sound)return;try{audio??=new AudioContext();const ctx=audio,now=ctx.currentTime,level=Math.min(lines,6);soundStyle=(soundStyle+1)%10;const profiles=[{cut:900,pitch:72,wave:'sine',hits:1,dur:.25},{cut:3200,pitch:108,wave:'triangle',hits:1,dur:.19},{cut:1500,pitch:84,wave:'sine',hits:2,dur:.28},{cut:4200,pitch:138,wave:'triangle',hits:1,dur:.32},{cut:750,pitch:62,wave:'sine',hits:2,dur:.36},{cut:2600,pitch:96,wave:'triangle',hits:3,dur:.23},{cut:1900,pitch:118,wave:'sine',hits:1,dur:.17},{cut:5000,pitch:154,wave:'triangle',hits:2,dur:.21},{cut:1100,pitch:78,wave:'sine',hits:3,dur:.4},{cut:3600,pitch:128,wave:'triangle',hits:2,dur:.3}],profile=profiles[soundStyle],duration=profile.dur+level*.025,buffer=getNoiseBuffer(ctx);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buffer;filter.type=soundStyle%3===1?'bandpass':'lowpass';filter.frequency.setValueAtTime(profile.cut+level*240,now);filter.frequency.exponentialRampToValueAtTime(180,now+duration);ng.gain.setValueAtTime(.001,now);ng.gain.linearRampToValueAtTime(Math.min(.19,.09+level*.015),now+.009);ng.gain.exponentialRampToValueAtTime(.001,now+duration);noise.connect(filter);filter.connect(ng);ng.connect(ctx.destination);noise.start(now);noise.stop(now+duration);const hits=profile.hits+Math.floor((level-1)/3);for(let i=0;i<hits;i++){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*(soundStyle%2 ? .042 : .065);osc.type=profile.wave;osc.frequency.setValueAtTime(profile.pitch+level*4,at);osc.frequency.exponentialRampToValueAtTime(36+soundStyle*2,at+.24+level*.025);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(Math.min(.22,.11+level*.016),at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.32+level*.035);osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.36+level*.04)}if(streak>1){const base=330+Math.min(streak,8)*52;for(let i=0;i<3;i++){const ping=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*.075;ping.type='sine';ping.frequency.setValueAtTime(base+i*92,at);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.028,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.17);ping.connect(gain);gain.connect(ctx.destination);ping.start(at);ping.stop(at+.19)}}}catch{}}function loseSound(){if(!sound)return;try{audio??=new AudioContext();const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();osc.type='sawtooth';osc.frequency.setValueAtTime(260,now);osc.frequency.exponentialRampToValueAtTime(72,now+.72);filter.type='lowpass';filter.frequency.value=650;gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.14,now+.06);gain.gain.exponentialRampToValueAtTime(.001,now+.8);osc.connect(filter);filter.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.82)}catch{}}function applySkins(){document.querySelector('.board-wrap').dataset.frameSkin=String(frameSkin);colors=blockPalettes[blockSkin]||blockPalettes[0];document.querySelectorAll('[data-block-choice]').forEach(b=>{const on=Number(b.dataset.blockChoice)===blockSkin;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});document.querySelectorAll('[data-frame-choice]').forEach(b=>{const on=Number(b.dataset.frameChoice)===frameSkin;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});syncMatrixFrame();updateShopUI()}
+Object.assign(words.tr,{moreRanks:'Daha fazla',countryLabel:'Ülke',countryChoose:'Ülkeni seç',local:'Ülkem',maxComboLabel:'En iyi combo',restartQuestion:'Emin misiniz?',restartWarning:'Bu tur sıfırlanacak.',cancel:'Vazgeç',restartConfirm:'Yeniden başla'});Object.assign(words.en,{moreRanks:'Load more',countryLabel:'Country',countryChoose:'Choose your country',local:'My country',maxComboLabel:'Best combo',restartQuestion:'Are you sure?',restartWarning:'This round will reset.',cancel:'Cancel',restartConfirm:'Restart'});function setLanguage(lang){language=lang;showAutoCountry();document.documentElement.lang=lang;document.querySelector('#lang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(words[lang][key])el.placeholder=words[lang][key]});document.querySelector('#introLang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(words[lang][key])el.textContent=words[lang][key]});updateAudioLabels();renderTracks();updateShopUI();checkMoves()}function checkMoves(){let movable=pieces.some(p=>p&&grid.some((row,r)=>row.some((_,c)=>canFit(p,r,c))));if(!movable){document.querySelector('#finalScore').textContent=score;const panel=document.querySelector('#overlay');panel.classList.add('show','defeat');if(!gameEnded){gameEnded=true;saveLocalScore();loseSound()}}hint.textContent=movable?words[language].hint:words[language].noMoves;}function toast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),850)}function beep(f,d){if(!sound)return;try{audio=getAudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.05,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(sfxOutput(audio));o.start();o.stop(audio.currentTime+d)}catch{}}
+let cachedNoise=null;function getNoiseBuffer(ctx){if(cachedNoise&&cachedNoise.sampleRate===ctx.sampleRate)return cachedNoise;cachedNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.75),ctx.sampleRate);const data=cachedNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;return cachedNoise}function blastSound(lines,streak){if(!sound)return;try{audio=getAudioContext();const ctx=audio,now=ctx.currentTime,level=Math.min(lines,6);soundStyle=(soundStyle+1)%10;const profiles=[{cut:900,pitch:72,wave:'sine',hits:1,dur:.25},{cut:3200,pitch:108,wave:'triangle',hits:1,dur:.19},{cut:1500,pitch:84,wave:'sine',hits:2,dur:.28},{cut:4200,pitch:138,wave:'triangle',hits:1,dur:.32},{cut:750,pitch:62,wave:'sine',hits:2,dur:.36},{cut:2600,pitch:96,wave:'triangle',hits:3,dur:.23},{cut:1900,pitch:118,wave:'sine',hits:1,dur:.17},{cut:5000,pitch:154,wave:'triangle',hits:2,dur:.21},{cut:1100,pitch:78,wave:'sine',hits:3,dur:.4},{cut:3600,pitch:128,wave:'triangle',hits:2,dur:.3}],profile=profiles[soundStyle],duration=profile.dur+level*.025,buffer=getNoiseBuffer(ctx);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buffer;filter.type=soundStyle%3===1?'bandpass':'lowpass';filter.frequency.setValueAtTime(profile.cut+level*240,now);filter.frequency.exponentialRampToValueAtTime(180,now+duration);ng.gain.setValueAtTime(.001,now);ng.gain.linearRampToValueAtTime(Math.min(.19,.09+level*.015),now+.009);ng.gain.exponentialRampToValueAtTime(.001,now+duration);noise.connect(filter);filter.connect(ng);ng.connect(sfxOutput(ctx));noise.start(now);noise.stop(now+duration);const hits=profile.hits+Math.floor((level-1)/3);for(let i=0;i<hits;i++){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*(soundStyle%2 ? .042 : .065);osc.type=profile.wave;osc.frequency.setValueAtTime(profile.pitch+level*4,at);osc.frequency.exponentialRampToValueAtTime(36+soundStyle*2,at+.24+level*.025);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(Math.min(.22,.11+level*.016),at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.32+level*.035);osc.connect(gain);gain.connect(sfxOutput(ctx));osc.start(at);osc.stop(at+.36+level*.04)}if(streak>1){const base=330+Math.min(streak,8)*52;for(let i=0;i<3;i++){const ping=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*.075;ping.type='sine';ping.frequency.setValueAtTime(base+i*92,at);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.028,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.17);ping.connect(gain);gain.connect(sfxOutput(ctx));ping.start(at);ping.stop(at+.19)}}}catch{}}function loseSound(){if(!sound)return;try{audio=getAudioContext();const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();osc.type='sawtooth';osc.frequency.setValueAtTime(260,now);osc.frequency.exponentialRampToValueAtTime(72,now+.72);filter.type='lowpass';filter.frequency.value=650;gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.14,now+.06);gain.gain.exponentialRampToValueAtTime(.001,now+.8);osc.connect(filter);filter.connect(gain);gain.connect(sfxOutput(audio));osc.start(now);osc.stop(now+.82)}catch{}}function applySkins(){document.querySelector('.board-wrap').dataset.frameSkin=String(frameSkin);colors=blockPalettes[blockSkin]||blockPalettes[0];document.querySelectorAll('[data-block-choice]').forEach(b=>{const on=Number(b.dataset.blockChoice)===blockSkin;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});document.querySelectorAll('[data-frame-choice]').forEach(b=>{const on=Number(b.dataset.frameChoice)===frameSkin;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});syncMatrixFrame();updateShopUI()}
+let sfxVolume=85,musicVolume=45,sfxMaster=null,sfxCompressor=null;
+let musicTracks=[],musicIndex=-1,musicObjectUrl='',musicDbPromise=null,musicReady=Promise.resolve();
+function readAudioPrefs(){
+ try{const p=JSON.parse(localStorage.getItem('blockerAudioPrefs')||'{}');
+  if(Number.isFinite(p.sfx))sfxVolume=Math.max(0,Math.min(100,p.sfx));
+  if(Number.isFinite(p.music))musicVolume=Math.max(0,Math.min(100,p.music));
+  if(typeof p.enabled==='boolean')sound=p.enabled;
+ }catch{}
+}
+function saveAudioPrefs(){try{localStorage.setItem('blockerAudioPrefs',JSON.stringify({sfx:sfxVolume,music:musicVolume,enabled:sound}))}catch{}}
+function getAudioContext(){
+ if(!audio){const Context=window.AudioContext||window.webkitAudioContext;audio=new Context()}
+ if(audio.state==='suspended')audio.resume().catch(()=>{});
+ return audio;
+}
+function sfxOutput(ctx){
+ if(!sfxMaster){
+  sfxMaster=ctx.createGain();sfxCompressor=ctx.createDynamicsCompressor();
+  sfxCompressor.threshold.value=-14;sfxCompressor.knee.value=18;
+  sfxCompressor.ratio.value=3.5;sfxCompressor.attack.value=.008;sfxCompressor.release.value=.18;
+  sfxMaster.connect(sfxCompressor);sfxCompressor.connect(ctx.destination);
+ }
+ sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*1.8:0,ctx.currentTime,.025);
+ return sfxMaster;
+}
+function updateSfxGain(){if(audio&&sfxMaster)sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*1.8:0,audio.currentTime,.025)}
+function audioWords(tr,en){return language==='tr'?tr:en}
+function updateAudioLabels(){
+ document.querySelector('#audioTitle').textContent=audioWords('Ses ve müzik','Sound and music');
+ document.querySelector('#audioOpenLabel').textContent=audioWords('Ses / Müzik','Sound / Music');
+ document.querySelector('#sfxLabel').textContent=audioWords('Oyun efektleri','Game effects');
+ document.querySelector('#musicLabel').textContent=audioWords('Müzik sesi','Music volume');
+ document.querySelector('#musicHeading').textContent=audioWords('Cihazımdaki müzikler','My device music');
+ document.querySelector('#musicChooseLabel').textContent=audioWords('Müzik seç','Choose music');
+ document.querySelector('#musicPrev').textContent='⏮';
+ document.querySelector('#musicNext').textContent='⏭';
+ document.querySelector('#musicPlay').textContent=document.querySelector('#musicPlayer').paused?audioWords('▶ Çal','▶ Play'):audioWords('Ⅱ Duraklat','Ⅱ Pause');
+ document.querySelector('#sfxRange').value=String(sfxVolume);
+ document.querySelector('#musicRange').value=String(musicVolume);
+ document.querySelector('#sfxPercent').textContent=sfxVolume+'%';
+ document.querySelector('#musicPercent').textContent=musicVolume+'%';
+ const mute=document.querySelector('#sound');
+ mute.textContent=sound?'♪':'♫';mute.style.opacity=sound?'1':'.5';
+ mute.setAttribute('aria-pressed',String(sound));
+}
+function toggleSfx(){
+ sound=!sound;if(sound&&sfxVolume===0)sfxVolume=85;
+ updateSfxGain();saveAudioPrefs();updateAudioLabels();
+}
+function openAudioDb(){
+ if(musicDbPromise)return musicDbPromise;
+ musicDbPromise=new Promise(resolve=>{
+  if(!('indexedDB' in window)){resolve(null);return}
+  let req;try{req=indexedDB.open('blocker-local-music',1)}catch{resolve(null);return}
+  req.onupgradeneeded=()=>req.result.createObjectStore('tracks',{keyPath:'id'});
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null);req.onblocked=()=>resolve(null);
+ });
+ return musicDbPromise;
+}
+async function musicDbRequest(mode,action){
+ const db=await openAudioDb();if(!db)return null;
+ return new Promise(resolve=>{
+  try{const tx=db.transaction('tracks',mode),req=action(tx.objectStore('tracks'));let result=null;
+   req.onsuccess=()=>{result=req.result};tx.oncomplete=()=>resolve(result);
+   tx.onerror=tx.onabort=()=>resolve(null);
+  }catch{resolve(null)}
+ });
+}
+function musicMessage(text){document.querySelector('#musicMessage').textContent=text}
+function renderTracks(){
+ const list=document.querySelector('#musicTracks');list.replaceChildren();
+ if(!musicTracks.length){
+  const empty=document.createElement('p');empty.className='music-empty';
+  empty.textContent=audioWords('Henüz müzik seçilmedi.','No music selected yet.');list.append(empty);return;
+ }
+ musicTracks.forEach((track,i)=>{
+  const row=document.createElement('div');row.className='music-track'+(i===musicIndex?' active':'');
+  const play=document.createElement('button');play.type='button';play.className='track-name';play.textContent='♫ '+track.name;
+  play.onclick=()=>playTrack(i);
+  const remove=document.createElement('button');remove.type='button';remove.className='track-remove';remove.textContent='×';
+  remove.setAttribute('aria-label',audioWords('Listeden kaldır','Remove from playlist'));remove.onclick=()=>removeTrack(i);
+  row.append(play,remove);list.append(row);
+ });
+}
+async function addMusicFiles(files){
+ await musicReady;
+ let saved=true;
+ for(const file of Array.from(files)){
+  if(!file.type.startsWith('audio/')&&!/\.(mp3|m4a|aac|wav|ogg|flac|opus|webm)$/i.test(file.name))continue;
+  const id=file.name+'|'+file.size+'|'+file.lastModified;
+  if(musicTracks.some(t=>t.id===id))continue;
+  const track={id,name:file.name,blob:file};musicTracks.push(track);
+  if(await musicDbRequest('readwrite',store=>store.put(track))===null)saved=false;
+ }
+ renderTracks();
+ musicMessage(saved?audioWords('Çalmak için bir parça seç.','Select a track to play.'):
+  audioWords('Bazı parçalar yalnızca bu oturumda saklanabilir.','Some tracks may only be available this session.'));
+}
+function releaseMusicUrl(){if(musicObjectUrl){URL.revokeObjectURL(musicObjectUrl);musicObjectUrl=''}}
+function playTrack(i){
+ if(!musicTracks.length)return;
+ i=(i+musicTracks.length)%musicTracks.length;
+ const player=document.querySelector('#musicPlayer');
+ if(i!==musicIndex||!musicObjectUrl){
+  player.pause();releaseMusicUrl();musicIndex=i;
+  musicObjectUrl=URL.createObjectURL(musicTracks[i].blob);player.src=musicObjectUrl;
+ }
+ player.volume=musicVolume/100;
+ const promise=player.play();if(promise)promise.catch(()=>musicMessage(audioWords('Çalmak için Çal düğmesine tekrar bas.','Press Play again to start audio.')));
+ renderTracks();updateAudioLabels();
+}
+function toggleMusic(){
+ const player=document.querySelector('#musicPlayer');
+ if(!player.paused){player.pause();return}
+ if(!musicTracks.length){musicMessage(audioWords('Önce cihazından müzik seç.','Choose a music file first.'));return}
+ playTrack(musicIndex<0?0:musicIndex);
+}
+async function removeTrack(i){
+ const track=musicTracks[i];if(!track)return;
+ if(i===musicIndex){
+  const player=document.querySelector('#musicPlayer');player.pause();player.removeAttribute('src');player.load();
+  releaseMusicUrl();musicIndex=-1;
+ }else if(i<musicIndex)musicIndex--;
+ musicTracks.splice(i,1);renderTracks();await musicDbRequest('readwrite',store=>store.delete(track.id));
+}
+function openAudioSettings(){document.querySelector('#audioOverlay').classList.add('show');document.querySelector('#audioClose').focus()}
+function closeAudioSettings(){document.querySelector('#audioOverlay').classList.remove('show')}
+function initAudioSettings(){
+ readAudioPrefs();
+ const player=document.querySelector('#musicPlayer');
+ player.volume=musicVolume/100;
+ document.querySelector('#audioOpen').onclick=openAudioSettings;
+ document.querySelector('#audioClose').onclick=closeAudioSettings;
+ document.querySelector('#audioOverlay').onclick=e=>{if(e.target.id==='audioOverlay')closeAudioSettings()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAudioSettings()});
+ document.querySelector('#sfxRange').oninput=e=>{sfxVolume=Number(e.target.value);sound=sfxVolume>0;updateSfxGain();saveAudioPrefs();updateAudioLabels()};
+ document.querySelector('#musicRange').oninput=e=>{musicVolume=Number(e.target.value);player.volume=musicVolume/100;saveAudioPrefs();updateAudioLabels()};
+ document.querySelector('#musicFiles').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';addMusicFiles(files)};
+ document.querySelector('#musicPlay').onclick=toggleMusic;
+ document.querySelector('#musicPrev').onclick=()=>playTrack(musicIndex<0?0:musicIndex-1);
+ document.querySelector('#musicNext').onclick=()=>playTrack(musicIndex<0?0:musicIndex+1);
+ player.onended=()=>playTrack(musicIndex+1);
+ player.onplay=updateAudioLabels;player.onpause=updateAudioLabels;
+ player.onerror=()=>musicMessage(audioWords('Bu ses biçimi tarayıcıda çalınamıyor.','This audio format cannot be played in this browser.'));
+ musicReady=musicDbRequest('readonly',store=>store.getAll()).then(rows=>{
+  if(Array.isArray(rows)){musicTracks=rows;renderTracks()}
+ });
+ renderTracks();updateAudioLabels();
+}
+
 const products=[
  {id:'matrix',tr:'Matrix',en:'Matrix',price:500,descTr:'Yeşil kod yağmuru ve siyah, beyaz, gri bloklar.',descEn:'Green code rain with black, white and gray blocks.'},
  {id:'sakura',tr:'Sakura',en:'Sakura',price:650,descTr:'Pembe sakura çiçekleri ve süzülen yapraklar.',descEn:'Pink cherry blossoms and drifting petals.'},
@@ -399,7 +576,7 @@ async function loadRankPage(mode,request){
 function startGame(){
  playerCountry=detectCountry();showAutoCountry();
  playerName=document.querySelector('#playerName').value.trim().slice(0,16);if(!playerName)playerName=language==='tr'?'Oyuncu':'Player';localStorage.setItem('blokBahcesiPlayerName',playerName);document.querySelector('#activePlayer').textContent=playerName;document.body.classList.add('playing');syncMatrixFrame();document.querySelector('#intro').setAttribute('aria-hidden','true')}function restart(){if(score>0&&!gameEnded)saveLocalScore();grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;gameEnded=false;lastLargeSet=false;setsMade=0;document.querySelector('#combo').textContent='×0';maxCombo=0;document.querySelector('#maxCombo').textContent='×'+bestCombo;document.querySelector('#score').textContent=0;document.querySelector('#overlay').classList.remove('show','defeat');renderBoard();newSet()}
-window.addEventListener('pagehide',()=>{if(score>0&&location.protocol!=='file:'){try{navigator.sendBeacon('/api/score',new Blob([JSON.stringify({id:getPlayerId(),name:playerName,country:playerCountry,score,maxCombo})],{type:'application/json'}))}catch{}}});document.querySelector('#play').onclick=startGame;document.querySelector('#skinOpen').onclick=()=>{const panel=document.querySelector('#skinPanel');panel.hidden=!panel.hidden;document.querySelector('#skinOpen').setAttribute('aria-expanded',String(!panel.hidden))};document.querySelectorAll('[data-block-choice]').forEach(b=>b.onclick=()=>chooseBlockSkin(Number(b.dataset.blockChoice)));document.querySelectorAll('[data-frame-choice]').forEach(b=>b.onclick=()=>{frameSkin=Number(b.dataset.frameChoice);localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));applySkins()});document.querySelector('#rankOpen').onclick=openRanking;document.querySelector('#showRank').onclick=openRanking;document.querySelector('#rankClose').onclick=closeRanking;document.querySelector('#rankMore').onclick=()=>loadRankPage(rankMode,rankRequest);document.querySelectorAll('.rank-tab').forEach(x=>x.onclick=()=>renderRanking(x.dataset.board));document.querySelector('#rankOverlay').onclick=e=>{if(e.target.id==='rankOverlay')closeRanking()};document.querySelector('#lang').onclick=()=>setLanguage(language==='tr'?'en':'tr');document.querySelector('#introLang').onclick=()=>setLanguage(language==='tr'?'en':'tr');const restartConfirm=document.querySelector('#restartConfirm');document.querySelector('#restart').onclick=()=>{restartConfirm.classList.add('show');document.querySelector('#restartCancel').focus()};document.querySelector('#restartCancel').onclick=()=>restartConfirm.classList.remove('show');document.querySelector('#restartAccept').onclick=()=>{restartConfirm.classList.remove('show');restart()};restartConfirm.onclick=e=>{if(e.target===restartConfirm)restartConfirm.classList.remove('show')};document.addEventListener('keydown',e=>{if(e.key==='Escape')restartConfirm.classList.remove('show')});document.querySelector('#again').onclick=restart;document.querySelector('#sound').onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?'♪':'♫';e.currentTarget.style.opacity=sound?'1':'.5'};showAutoCountry();initShop();applySkins();renderBoard();newSet();
+window.addEventListener('pagehide',()=>{if(score>0&&location.protocol!=='file:'){try{navigator.sendBeacon('/api/score',new Blob([JSON.stringify({id:getPlayerId(),name:playerName,country:playerCountry,score,maxCombo})],{type:'application/json'}))}catch{}}});document.querySelector('#play').onclick=startGame;document.querySelector('#skinOpen').onclick=()=>{const panel=document.querySelector('#skinPanel');panel.hidden=!panel.hidden;document.querySelector('#skinOpen').setAttribute('aria-expanded',String(!panel.hidden))};document.querySelectorAll('[data-block-choice]').forEach(b=>b.onclick=()=>chooseBlockSkin(Number(b.dataset.blockChoice)));document.querySelectorAll('[data-frame-choice]').forEach(b=>b.onclick=()=>{frameSkin=Number(b.dataset.frameChoice);localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));applySkins()});document.querySelector('#rankOpen').onclick=openRanking;document.querySelector('#showRank').onclick=openRanking;document.querySelector('#rankClose').onclick=closeRanking;document.querySelector('#rankMore').onclick=()=>loadRankPage(rankMode,rankRequest);document.querySelectorAll('.rank-tab').forEach(x=>x.onclick=()=>renderRanking(x.dataset.board));document.querySelector('#rankOverlay').onclick=e=>{if(e.target.id==='rankOverlay')closeRanking()};document.querySelector('#lang').onclick=()=>setLanguage(language==='tr'?'en':'tr');document.querySelector('#introLang').onclick=()=>setLanguage(language==='tr'?'en':'tr');const restartConfirm=document.querySelector('#restartConfirm');document.querySelector('#restart').onclick=()=>{restartConfirm.classList.add('show');document.querySelector('#restartCancel').focus()};document.querySelector('#restartCancel').onclick=()=>restartConfirm.classList.remove('show');document.querySelector('#restartAccept').onclick=()=>{restartConfirm.classList.remove('show');restart()};restartConfirm.onclick=e=>{if(e.target===restartConfirm)restartConfirm.classList.remove('show')};document.addEventListener('keydown',e=>{if(e.key==='Escape')restartConfirm.classList.remove('show')});document.querySelector('#again').onclick=restart;document.querySelector('#sound').onclick=toggleSfx;showAutoCountry();initAudioSettings();initShop();applySkins();renderBoard();newSet();
 })();
 if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 </script></body></html>
