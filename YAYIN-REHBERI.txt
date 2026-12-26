@@ -1,0 +1,10 @@
+BLOCKER ÜCRETSİZ STATİK YAYIN
+1. ZIP'i çıkar. İçindekileri GitHub block reposunun köküne yükle. static klasörü de yüklenmeli. Mevcut render.yaml ve DATABASE_URL ayarını silme.
+2. Mevcut blok-bahcesi Web Service son commit'e güncellensin. rank.html ve server.py güncellemesi bu hizmette gereklidir.
+3. Render Dashboard > New > Static Site seç. Aynı GitHub reposunu ve main dalını bağla.
+4. Build Command: echo ready
+   Publish Directory: static
+   Deploy Static Site seç.
+5. Oluşan yeni onrender.com adresini oyuncularla paylaş. Eski blok-bahcesi adresi Web Service olarak kalır ve uyku ekranı gösterebilir.
+6. Sıralama düğmesi ayrı sekmede mevcut sıralama sunucusunu açar. Skor o düğmeye basıldığında gönderilir. Sunucu uyuyorsa sıralama açılışı gecikebilir. Oyun bu sırada oynanabilir.
+7. Ücretsiz statik yayın da Render çalışma alanının kullanım sınırlarına tabidir.
