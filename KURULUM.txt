@@ -1,0 +1,18 @@
+Blok Bahçesi
+
+Windows'ta Python 3 kuruluysa ZIP'i çıkartıp BASLAT.bat dosyasını aç.
+PC'de oyun otomatik açılır. Pencerede aynı Wi-Fi için telefon adresleri görünür.
+Herkes aynı sunucu adresinden açmalı. Pencere açık kalmalı.
+
+Ülke cihazın saat diliminden otomatik tahmin edilir. Saat dilimi bulunamazsa
+cihazın dilindeki ülke bilgisi kullanılır. Ülkem tablosu tüm şehirleri kapsar.
+Seyahat veya farklı cihaz ayarlarında tahmin yanlış olabilir. Ülke bulunamazsa
+skor Dünya tablosuna gider. Konum izni veya dış konum hizmeti kullanılmaz.
+Dünya tablosu tüm ülkeleri kapsar. Daha fazla düğmesi sonraki kayıtları açar.
+Ülke oyuncunun kendi seçimidir. Aynı ülkedeki aynı isim tek kayıtta güncellenir.
+Eski veritabanını korumak için scores.sqlite3 dosyasını server.py yanına kopyala.
+Eski ülkesiz kayıtlar oyuncu ülkesini seçip skor gönderince eşleştirilebilir.
+
+Farklı internetlerden ortak oyun için Python çalıştıran herkese açık bir
+sunucuda yayımlamak gerekir. Başlatma komutu python server.py. PORT desteklenir.
+Kalıcı scores.sqlite3 dosyasını sunucuda sakla. Telefon ve PC aynı adresi açmalı.
