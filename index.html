@@ -597,10 +597,64 @@ function openShop(){document.querySelector('#skinPanel').hidden=true;
  document.querySelector('#shopClose').focus();
 }
 function closeShop(){document.querySelector('#shopOverlay').classList.remove('show')}
-let matrixTimer=0,matrixTick=0;
-function stopMatrix(){clearTimeout(matrixTimer);matrixTimer=0}
+let matrixTimer=0,matrixTick=0,matrixAnim=0,matrixTexture=null,matrixBackdrop=null,matrixSize='',matrixEpoch=0,matrixDrawTime=0;
+function stopMatrix(){
+ clearTimeout(matrixTimer);matrixTimer=0;
+ if(matrixAnim)cancelAnimationFrame(matrixAnim);
+ matrixAnim=0;matrixEpoch=0;matrixDrawTime=0;
+}
+function makeMatrixLayers(w,h,l,t,r,b){
+ const texture=document.createElement('canvas'),back=document.createElement('canvas');
+ texture.width=back.width=w;texture.height=Math.ceil((h+88)/88)*88;back.height=h;
+ const c=texture.getContext('2d'),bg=back.getContext('2d');
+ bg.save();bg.beginPath();bg.rect(0,0,w,h);bg.rect(l,t,r-l,b-t);bg.clip('evenodd');
+ bg.fillStyle='#061b10';bg.fillRect(0,0,w,h);bg.restore();
+ const chars='01アイウエカキサシスナ';
+ let seed=3791;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ c.font='bold 10px monospace';c.textAlign='center';c.textBaseline='middle';
+ for(let col=0,x=4;x<w;x+=9,col++){
+  const phase=Math.floor(random()*8);
+  for(let row=0,y=5;y<texture.height;y+=11,row++){
+   const tail=(row+phase)%8;
+   c.globalAlpha=tail===0?.98:Math.max(.3,.85-tail*.075);
+   c.fillStyle=tail===0?'#baffcb':'#42f477';
+   c.fillText(chars[Math.floor(random()*chars.length)],x,y);
+  }
+ }
+ matrixTexture=texture;matrixBackdrop=back;
+}
+function drawSmoothMatrix(now){
+ matrixAnim=0;
+ if(document.hidden||frameSkin!==3){stopMatrix();return}
+ const canvas=document.querySelector('#matrixRain'),wrap=document.querySelector('.board-wrap'),board=document.querySelector('#board');
+ const w=wrap.clientWidth,h=wrap.clientHeight;
+ if(!w||!h){matrixTimer=setTimeout(drawMatrix,200);return}
+ const l=board.offsetLeft-2,t=board.offsetTop-2,r=l+board.offsetWidth+4,b=t+board.offsetHeight+4;
+ const size=[w,h,l,t,r,b].join('|');
+ if(size!==matrixSize||!matrixTexture){
+  matrixSize=size;makeMatrixLayers(w,h,l,t,r,b);
+  canvas.width=w;canvas.height=h;
+ }
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ if(!matrixEpoch)matrixEpoch=now;
+ if(!matrixDrawTime||now-matrixDrawTime>=30||reduced){
+  matrixDrawTime=now;
+  const th=matrixTexture.height;
+  // Constant slow motion driven by elapsed time, independent of frame rate.
+  const shift=reduced?0:((now-matrixEpoch)*.012)%th;
+  ctx.clearRect(0,0,w,h);ctx.drawImage(matrixBackdrop,0,0);
+  ctx.globalAlpha=.85;
+  ctx.drawImage(matrixTexture,0,shift-th);
+  ctx.drawImage(matrixTexture,0,shift);
+  ctx.globalAlpha=1;
+ }
+ if(!reduced)matrixAnim=requestAnimationFrame(drawSmoothMatrix);
+}
+
 function drawMatrix(){
  if(frameSkin<3||frameSkin>8||document.hidden){stopMatrix();return}
+ if(frameSkin===3){if(!matrixAnim)matrixAnim=requestAnimationFrame(drawSmoothMatrix);return}
  const canvas=document.querySelector('#matrixRain'),wrap=document.querySelector('.board-wrap'),board=document.querySelector('#board');
  const w=wrap.clientWidth,h=wrap.clientHeight;
  if(!w||!h){matrixTimer=setTimeout(drawMatrix,200);return}
@@ -608,26 +662,6 @@ function drawMatrix(){
  const ctx=canvas.getContext('2d');if(!ctx)return;
  const l=board.offsetLeft-2,t=board.offsetTop-2,r=l+board.offsetWidth+4,b=t+board.offsetHeight+4;
  ctx.clearRect(0,0,w,h);
- if(frameSkin===3){
-  // Paint the frame background only outside the board. The code itself
-  // also passes behind the translucent empty cells and the grid gaps.
-  ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(l,t,r-l,b-t);ctx.clip('evenodd');
-  ctx.fillStyle='#061b10';ctx.fillRect(0,0,w,h);ctx.restore();
-  ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-  const chars='01アイウエカキ',cycle=h+66;
-  for(let col=0,x=6;x<w;x+=15,col++){
-   const head=((col*53+matrixTick*(3+col%2))%cycle)-3;
-   for(let tail=0;tail<5;tail++){
-    const y=head-tail*11;if(y<0||y>=h)continue;
-    const inside=x>=l&&x<=r&&y>=t&&y<=b;
-    ctx.globalAlpha=(inside?.42:.88)*(1-tail*.15);
-    ctx.fillStyle=tail===0?'#b1ffc6':'#43ed78';
-    ctx.fillText(chars[(col*5+tail*3+Math.floor(matrixTick/4))%chars.length],x,y);
-   }
-  }
-  ctx.globalAlpha=1;matrixTick++;
-  matrixTimer=setTimeout(drawMatrix,360);return;
- }
  ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(l,t,r-l,b-t);ctx.clip('evenodd');
  const bg=['#061b10','#341a30','#082637','#321607','#062a42','#1e103d'];
  const fg=['#46fa79','#ff9bc7','#54ffcc','#ffba45','#40dfff','#ca9cff'];
