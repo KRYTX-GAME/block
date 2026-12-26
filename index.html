@@ -444,6 +444,29 @@ body.playing .studio-splash{display:none}
 @media(max-width:360px){#marketOverlay .market-content{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.reveal-rays,.reveal-chest,.reveal-chest .lid,.reveal-content h2,.reveal-content p,.reveal-content button{animation:none!important;opacity:1}}
 </style>
+
+<style>
+body{background-color:#10152a}
+.wallet-bar{display:grid;grid-template-columns:max-content max-content minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;padding:9px 10px}
+.wallet-bar .shop-open{width:100%;min-width:0;padding:8px 5px;white-space:nowrap}
+.wallet-bar .wallet-total{font-size:15px}
+@media(max-width:420px){.wallet-bar{grid-template-columns:1fr 1fr}.wallet-bar .wallet-total{justify-content:center}.wallet-bar .shop-open{min-height:36px}}
+#marketOverlay .market-modal{max-width:640px;padding-left:18px;padding-right:18px;overscroll-behavior:contain}
+#marketOverlay .market-balance{background:linear-gradient(110deg,#283953,#17243a);border-color:#526784}
+#marketOverlay .market-tabs{position:sticky;top:0;z-index:2;background:#19243a;padding:8px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#marketOverlay .market-tabs button{padding:10px 3px;font-size:13px}
+#marketOverlay .box-card{background:radial-gradient(ellipse at 50% 22%,#384d68,#202d48 68%);border-color:#4a5e7a;align-items:stretch}
+#marketOverlay .ad-card{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#marketOverlay .ad-card h3,#marketOverlay .ad-card p{margin:0}
+#marketOverlay .ad-card button{margin-left:auto}
+#marketOverlay .box-card h3{text-align:center}
+#marketOverlay .box-card p{text-align:center}
+#marketOverlay .box-card .market-actions{justify-content:center}
+.safe-art{max-width:170px;filter:drop-shadow(0 8px 8px #070c1980)}
+.reveal-chest .lid{transform-origin:25% 50%;animation:safe-door .55s .65s both}
+@keyframes safe-door{to{transform:translateX(-12px) skewY(-6deg);opacity:.8}}
+#marketOverlay .vip-card p{line-height:1.35}
+</style>
 </head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
@@ -528,13 +551,14 @@ body.playing .studio-splash{display:none}
   <div class="shop-heading"><h2 id="marketTitle">Market</h2><button class="rank-close" id="marketClose" type="button" aria-label="Geri">‹</button></div>
   <div id="marketBalance" class="market-balance"></div>
   <div class="market-tabs" role="group" aria-label="Market bölümleri">
-   <button type="button" data-market-tab="boxes">Kutular</button>
+   <button type="button" data-market-tab="boxes">Kasalar</button>
+   <button type="button" data-market-tab="skins">Skinler</button>
    <button type="button" data-market-tab="vip">VIP</button>
    <button type="button" data-market-tab="cash">Para al</button>
   </div>
   <div id="marketContent" class="market-content"></div>
   <p id="marketMessage" class="market-message" role="status" aria-live="polite"></p>
-  <button class="market-classic" id="classicShopOpen" type="button">Diğer skinler</button>
+  
  </div>
 </div>
 
@@ -1401,31 +1425,40 @@ function grantBoxOriginal(kind){
  wallet.gold+=amount;marketMessage('+'+amount+' 🪙');
 }
 
+
+let safeArtId=0;
 function chestArt(kind){
- const palette={standard:['#9caaae','#d9e3e7','#566b77'],medium:['#42b99c','#a2f3d6','#22735d'],high:['#6889ef','#b4c8ff','#364eae'],vip:['#eab444','#fff0a1','#a36a20']};
- const [base,light,dark]=palette[kind]||palette.standard;
- return `<svg class="box-art" viewBox="0 0 150 112" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
- <ellipse cx="75" cy="101" rx="53" ry="7" fill="#091020" opacity=".55"/>
- <path d="M22 52 L75 65 L128 52 L128 84 L75 101 L22 84Z" fill="${dark}" stroke="#17213a" stroke-width="2" stroke-linejoin="round"/>
- <path d="M22 55 L75 68 L75 98 L22 82Z" fill="${base}"/>
- <path d="M75 68 L128 55 L128 82 L75 98Z" fill="${dark}"/>
- <path d="M34 59 L44 62 L44 89 L34 86Z M92 64 L102 61 L102 90 L92 93Z" fill="#eed28b" opacity=".85"/>
+ const palettes={standard:['#839aa8','#d9e5ed','#344957'],medium:['#37ad98','#a1efce','#185d58'],high:['#6389e8','#b5c9ff','#304b98'],vip:['#d9a53f','#fff0ac','#87591c']};
+ const [base,light,dark]=palettes[kind]||palettes.standard;
+ const id='safePaint'+(++safeArtId);
+ return `<svg class="box-art safe-art" viewBox="0 0 160 126" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="${id}" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="${light}"/><stop offset=".38" stop-color="${base}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
+ <ellipse cx="80" cy="115" rx="61" ry="8" fill="#080e1c" opacity=".55"/>
+ <path d="M29 32 L44 18 L122 18 L139 29 L139 99 L126 112 L32 109Z" fill="${dark}" stroke="#172235" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M29 32 L44 18 L122 18 L139 29 L119 36Z" fill="${light}"/>
+ <path d="M119 36 L139 29 L139 99 L126 112 L119 104Z" fill="${dark}"/>
+ <rect x="27" y="30" width="96" height="79" rx="8" fill="url(#${id})" stroke="#172235" stroke-width="2"/>
+ <rect x="34" y="37" width="82" height="65" rx="5" fill="${dark}" stroke="${light}" stroke-width="1.5"/>
  <g class="lid">
- <path d="M22 51 L27 30 Q31 20 43 18 L92 10 Q105 9 113 17 L128 34 L128 52 L75 67Z" fill="${base}" stroke="#17213a" stroke-width="2" stroke-linejoin="round"/>
- <path d="M27 30 Q31 20 43 18 L92 10 Q105 9 113 17 L76 35Z" fill="${light}"/>
- <path d="M76 35 L113 17 L128 34 L128 52 L75 67Z" fill="${dark}"/>
- <path d="M38 23 L47 20 L98 34 L90 39Z" fill="#f7d888"/>
- <path d="M92 12 L102 13 L123 30 L113 33Z" fill="#f7d888"/>
- <path d="M22 51 L75 64 L128 49 L128 55 L75 70 L22 57Z" fill="#eac16a"/>
+ <rect x="39" y="41" width="72" height="57" rx="4" fill="url(#${id})" stroke="#243143" stroke-width="2"/>
+ <path d="M44 46 H105" stroke="${light}" stroke-width="2" opacity=".8"/>
+ <circle cx="78" cy="69" r="16" fill="${dark}" stroke="${light}" stroke-width="2.5"/>
+ <circle cx="78" cy="69" r="10" fill="${base}" stroke="#263544" stroke-width="1.5"/>
+ <path d="M78 57 V81 M66 69 H90 M69 60 L87 78 M87 60 L69 78" stroke="${light}" stroke-width="2.5" stroke-linecap="round"/>
+ <circle cx="78" cy="69" r="4" fill="${dark}" stroke="${light}"/>
  </g>
- <path d="M60 55 L74 58 L74 75 L60 71Z" fill="#ffd77d" stroke="#8c5d25" stroke-width="1.5"/>
- <path d="M65 62 L69 63 L69 69 L65 68Z" fill="#73501e"/>
+ <g fill="${light}" stroke="${dark}" stroke-width="1.5">
+ <rect x="34" y="47" width="8" height="13" rx="2"/><rect x="34" y="79" width="8" height="13" rx="2"/>
+ <circle cx="32" cy="35" r="2"/><circle cx="118" cy="35" r="2"/><circle cx="32" cy="104" r="2"/><circle cx="118" cy="104" r="2"/>
+ </g>
+ <path d="M130 48 L135 45 M130 54 L135 51 M130 60 L135 57" stroke="${base}" stroke-width="2" stroke-linecap="round"/>
+ <path d="M35 110 H48 M103 110 H116" stroke="#263143" stroke-width="5" stroke-linecap="round"/>
  </svg>`;
 }
 function showBoxReveal(kind,prize){
  const panel=document.querySelector('#boxReveal');
  document.querySelector('#revealChest').innerHTML=chestArt(kind);
- document.querySelector('#revealTitle').textContent=marketText('Kutu açıldı','Box opened');
+ document.querySelector('#revealTitle').textContent=marketText('Kasa açıldı','Safe opened');
  document.querySelector('#revealPrize').textContent=prize;
  document.querySelector('#revealClose').textContent=marketText('Devam','Continue');
  panel.hidden=false;
@@ -1477,9 +1510,9 @@ async function checkoutPack(sku){
 function renderMarket(){
  refreshMarketDay();
  const tr=language==='tr',t=marketText;
- document.querySelector('#marketTitle').textContent='Market';
+ document.querySelector('#marketTitle').textContent=t('Mağaza','Shop');
  document.querySelector('#marketBalance').textContent='🪙 '+wallet.gold.toLocaleString(language)+'   ·   💎 '+wallet.gems.toLocaleString(language);
- const tabs={boxes:t('Kutular','Boxes'),vip:'VIP',cash:t('Para al','Buy currency')};
+ const tabs={boxes:t('Kasalar','Safes'),skins:t('Skinler','Skins'),vip:'VIP',cash:t('Para al','Buy currency')};
  document.querySelectorAll('[data-market-tab]').forEach(el=>{
   el.textContent=tabs[el.dataset.marketTab];el.setAttribute('aria-pressed',String(el.dataset.marketTab===marketTab));
  });
@@ -1487,8 +1520,8 @@ function renderMarket(){
  let html='';
  const btn=(action,value,label,disabled=false)=>'<button type="button" data-market-action="'+action+'" data-value="'+value+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
  if(marketTab==='boxes'){
-  const entries=[['standard',t('Standart kutu','Standard box')],['medium',t('Orta kutu','Medium box')],['high',t('Yüksek kutu','High box')],['vip',t('VIP kutu','VIP box')]];
-  html+= '<div class="market-card"><h3>'+t('Reklam ödülü','Ad reward')+'</h3><p>'+t('50 oyun parası · günde 3 kez','50 coins · 3 times daily')+' ('+wallet.daily.adGold+'/3)</p>'+btn('ad','gold',t('Reklam izle','Watch ad'),marketBusy||wallet.daily.adGold>=3)+'</div>';
+  const entries=[['standard',t('Standart kasa','Standard safe')],['medium',t('Orta kasa','Medium safe')],['high',t('Yüksek kasa','High safe')],['vip',t('VIP kasa','VIP safe')]];
+  html+= '<div class="market-card ad-card"><h3>'+t('Reklam ödülü','Ad reward')+'</h3><p>'+t('50 oyun parası · günde 3 kez','50 coins · 3 times daily')+' ('+wallet.daily.adGold+'/3)</p>'+btn('ad','gold',t('Reklam izle','Watch ad'),marketBusy||wallet.daily.adGold>=3)+'</div>';
   for(const [kind,name] of entries){
    const rule=boxRules[kind],chance=Math.round(rule.chance*100);
    html+='<div class="market-card box-card">'+chestArt(kind)+'<h3>'+name+'</h3><p>'+t('Kasa serisi şansı','Vault edition chance')+' %'+chance+'</p><div class="market-actions">';
@@ -1501,12 +1534,24 @@ function renderMarket(){
    html+='</div></div>';
   }
   html+='<p class="market-note">'+t('Kasa serileri normal mağazada satılmaz. Diğer ödüller oyun parası ve cevherdir.','Vault editions are not sold in the regular shop. Other rewards are coins and gems.')+'</p>';
+ }else if(marketTab==='skins'){
+  html+='<p class="market-note">'+t('Blok ve çerçeve setleri. Sahip olduklarını buradan kuşan.','Block and frame sets. Equip owned sets here.')+'</p>';
+  products.forEach((v,i)=>{
+   const owned=ownsProduct(i),equipped=productEquipped(i);
+   const artColors=[['#52e788','#152b22'],['#ff96c8','#76395b'],['#59e5cb','#6c55c2'],['#ffbd42','#843519'],['#50bfff','#183b81'],['#b595ff','#4a2a88']][i];
+   html+='<div class="market-card vip-card" style="--vip-a:'+artColors[0]+';--vip-b:'+artColors[1]+'"><div class="vip-sample"><i></i><i></i><i></i></div><div><h3>'+t(v.tr,v.en)+'</h3><p>'+t(v.descTr,v.descEn)+'</p><p>'+(owned?t('Sahipsin','Owned'):v.price+' 🪙')+'</p></div>'+
+    btn('product',String(i),equipped?t('Kullanılıyor','Equipped'):owned?t('Kuşan','Equip'):t('Al','Buy'),equipped||(!owned&&wallet.gold<v.price))+'</div>';
+  });
+  html+='<div class="market-card"><h3>'+t('Temel renkler','Basic colors')+'</h3><p>'+t('Ücretsiz blok ve çerçeve renkleri','Free block and frame colors')+'</p><div class="market-actions">';
+  ['Neon','Sıcak','Buz','Orman','Gümüş'].forEach((n,i)=>{html+=btn('basicBlock',String(i),language==='tr'?n:['Neon','Warm','Ice','Forest','Silver'][i])});
+  ['Lacivert','Mor','Yeşil'].forEach((n,i)=>{html+=btn('basicFrame',String(i),language==='tr'?n:['Navy','Purple','Green'][i])});
+  html+='</div></div>';
  }else if(marketTab==='vip'){
-  html+='<p class="market-note">'+t('VIP setleri cevherle açılır. Kasa serileri yalnızca kutulardan çıkar.','VIP sets cost gems. Vault editions come only from boxes.')+'</p>';
+  html+='<p class="market-note">'+t('VIP setleri cevherle açılır. Kasa serileri yalnızca kasalardan çıkar.','VIP sets cost gems. Vault editions come only from safes.')+'</p>';
   ALL_VIP.forEach((v,i)=>{
    const owned=wallet.vipOwned.includes(v.id),direct=i<VIP_ITEMS.length,equipped=frameSkin===9+i&&blockSkin===11+i;
    html+='<div class="market-card vip-card" style="--vip-a:'+v.mid+';--vip-b:'+v.base+'"><div class="vip-sample"><i></i><i></i><i></i></div><div><h3>'+t(v.tr,v.en)+'</h3><p>'+
-    (owned?t('Sahipsin','Owned'):direct?'💎 '+VIP_PRICES[i]:t('Yalnızca kutudan','Box exclusive'))+'</p></div>'+
+    (owned?t('Sahipsin','Owned'):direct?'💎 '+VIP_PRICES[i]:t('Yalnızca kasadan','Safe exclusive'))+'</p></div>'+
     (owned?btn('vip',String(i),equipped?t('Kullanılıyor','Equipped'):t('Kullan','Equip'),equipped):direct?btn('buyVip',String(i),t('Aç','Unlock'),wallet.gems<VIP_PRICES[i]):'')+'</div>';
   });
  }else{
@@ -1533,7 +1578,7 @@ function initMarket(){
 
  document.querySelector('#marketClose').onclick=closeMarket;
  document.querySelector('#marketOverlay').onclick=e=>{if(e.target.id==='marketOverlay')closeMarket()};
- document.querySelector('#classicShopOpen').onclick=()=>{closeMarket();openClassicShop()};
+ 
  document.querySelectorAll('[data-market-tab]').forEach(el=>el.onclick=()=>{marketTab=el.dataset.marketTab;marketMessage('');renderMarket()});
  document.querySelector('#marketContent').onclick=e=>{
   const button=e.target.closest('[data-market-action]');if(!button||button.disabled)return;
@@ -1543,6 +1588,9 @@ function initMarket(){
   else if(action==='vip')equipVip(Number(value));
   else if(action==='buyVip')buyVip(Number(value));
   else if(action==='checkout')checkoutPack(value);
+  else if(action==='product'){buyProduct(Number(value));renderMarket();updateShopUI()}
+  else if(action==='basicBlock'){chooseBlockSkin(Number(value));renderMarket();updateShopUI()}
+  else if(action==='basicFrame'){frameSkin=Number(value);localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));applySkins();renderMarket()}
   if(action==='vip'){saveWallet();renderMarket();updateShopUI()}
  };
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){
@@ -1716,36 +1764,46 @@ function tryPortraitLock(){
   }
  }catch{}
 }
+
 function initMobileNavigation(){
  const mobile=(navigator.maxTouchPoints||0)>0||window.matchMedia?.('(pointer: coarse)').matches;
  if(!mobile)return;
- let lastBack=0,leaving=false,previous=history.length>1;
+ let lastBack=0;
  function arm(){
   try{
-   if(history.state&&history.state.blockerBackGuard){
-    previous=!!history.state.blockerPrevious;return;
-   }
-   history.pushState({blockerBackGuard:true,blockerPrevious:previous},'',location.href);
+   if(!history.state?.blockerBackGuard)history.pushState({blockerBackGuard:true},'',location.href);
   }catch{}
  }
- arm();
- window.addEventListener('popstate',e=>{
-  if(leaving)return;
-  if(e.state&&e.state.blockerBackGuard)return;
+ function closeTop(){
+  const reveal=document.querySelector('#boxReveal');
+  if(!reveal.hidden){reveal.hidden=true;return true}
+  if(document.querySelector('#marketOverlay').classList.contains('show')){closeMarket();return true}
+  const open=[...document.querySelectorAll('.overlay.show')];
+  if(open.length){
+   const top=open[open.length-1];
+   if(top.id==='overlay')return false;
+   top.classList.remove('show','defeat');return true;
+  }
+  const skins=document.querySelector('#skinPanel');
+  if(!skins.hidden){skins.hidden=true;return true}
+  return false;
+ }
+ window.addEventListener('pointerdown',arm,{once:true,capture:true});
+ window.addEventListener('popstate',()=>{
+  arm();
+  if(closeTop()){lastBack=0;return}
   const now=Date.now();
   if(lastBack&&now-lastBack<1800){
-   leaving=true;saveSession(true);sleepGameAudio();
-   if(previous){
-    history.back();
-   }else{
-    try{window.close()}catch{}
-    setTimeout(()=>{leaving=false;arm();if(document.body.classList.contains('playing'))returnToMenu(false)},300);
-   }
-   lastBack=0;return;
+   lastBack=0;
+   if(document.body.classList.contains('playing')){returnToMenu(false);return}
+   saveSession(true);sleepGameAudio();
+   // Let the user leave the installed app when the browser permits it.
+   try{window.close()}catch{}
+   return;
   }
-  lastBack=now;arm();
+  lastBack=now;
  });
- window.addEventListener('pageshow',()=>{leaving=false;lastBack=0;arm()});
+ window.addEventListener('pageshow',()=>{lastBack=0;if(navigator.userActivation?.hasBeenActive)arm()});
  window.addEventListener('pointerdown',tryPortraitLock,{once:true,capture:true});
 }
 function startGame(){
