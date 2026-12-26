@@ -94,7 +94,7 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 .music-track{display:flex;gap:5px}.track-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .music-track.active .track-name{border-color:#5ee7e2;color:#8ef7ed}
 .track-remove{color:#ffadc7}.music-empty,.music-message{font-size:12px;color:#aeb9d6;margin:4px 0}
-</style></head><body>
+</style><style>.bass-wave{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:4}</style></head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div><div class="subtitle" data-i18n="subtitle">Sakin ol · Yerleştir · Temizle</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
 <button data-block-choice="0"><i class="swatch" style="--swatch:linear-gradient(135deg,#5ee7e2,#ff6e9f,#ffd166)"></i><span data-i18n="neon">Neon</span></button>
@@ -109,7 +109,7 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 </div></div></div>
 <div class="player-badge"><span aria-hidden="true">👤</span><span data-i18n="playerLabel">Oyuncu adı</span><strong id="activePlayer"></strong></div><div class="wallet-bar"><span class="wallet-total">🪙 <strong id="goldCount">0</strong></span><button id="shopOpen" class="shop-open" type="button">🛍 <span id="shopOpenLabel">Mağaza</span></button><button id="audioOpen" class="shop-open" type="button">🎚 <span id="audioOpenLabel">Ses / Müzik</span></button><span id="goldGain" class="gold-gain" aria-live="polite"></span></div><section class="score-row"><div class="stat"><div class="stat-label" data-i18n="score">Skor</div><div class="stat-value" id="score">0</div></div><div class="stat best"><div class="stat-label" data-i18n="best">En iyi</div><div class="stat-value" id="best">0</div></div><div class="stat combo"><div class="stat-label" data-i18n="combo">Combo</div><div class="stat-value" id="combo">×0</div></div><div class="stat max-stat"><div class="stat-label" data-i18n="maxComboLabel">En iyi combo</div><div class="stat-value" id="maxCombo">×0</div></div></section>
 <div class="game-actions"><button id="restart" class="action-restart" data-i18n="restart">↻ Yeniden başla</button><button id="rankOpen" class="action-rank" data-i18n="rank">🏆 Sıralama</button></div>
-<div class="board-wrap"><canvas id="matrixRain" class="matrix-rain" aria-hidden="true"></canvas><div class="board" id="board" aria-label="8'e 8 oyun tahtası"></div><div class="clear-hint" id="clearHint" aria-live="polite"></div></div><div class="hint" id="hint"></div><section class="pieces" id="pieces" aria-label="Blok parçaları"></section><div class="bottom"><span data-i18n="tip">✨ Satır ve sütunları tamamla</span></div></main>
+<div class="board-wrap"><canvas id="matrixRain" class="matrix-rain" aria-hidden="true"></canvas><canvas id="bassWave" class="bass-wave" aria-hidden="true"></canvas><div class="board" id="board" aria-label="8'e 8 oyun tahtası"></div><div class="clear-hint" id="clearHint" aria-live="polite"></div></div><div class="hint" id="hint"></div><section class="pieces" id="pieces" aria-label="Blok parçaları"></section><div class="bottom"><span data-i18n="tip">✨ Satır ve sütunları tamamla</span></div></main>
 <div class="overlay" id="shopOverlay"><div class="modal shop-modal premium-modal" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
 <div class="shop-heading"><h2 id="shopTitle">Premium mağaza</h2><button class="rank-close" id="shopClose" type="button" aria-label="Close">×</button></div>
 <div class="shop-balance">🪙 <strong id="shopGold">0</strong></div>
@@ -232,7 +232,7 @@ function place(i,rr,cc){let p=pieces[i];if(!p||!canFit(p,rr,cc))return;const pri
 const words={tr:{brand:'BLOCKER',subtitle:'Sakin ol · Yerleştir · Temizle',score:'Skor',best:'En iyi',combo:'Combo',welcome:'Blocker',tagline:'Rahatla, yerleştir, zincirleme temizle!',play:'Başla',languageHint:'Dil: Türkçe · Sağ üstten English seçebilirsin',tip:'✨ Satır ve sütunları tamamla',restart:'Yeniden başla',rank:'🏆 Sıralama',skins:'Görünümler',playerLabel:'Oyuncu adı',playerPlaceholder:'Adını yaz',blockSkins:'Blok rengi',frameSkins:'Çerçeve rengi',local:'Yerel',world:'Dünya',worldNeedsServer:'Dünya sıralaması için çevrim içi ortak sunucu gerekiyor.',gameover:'Güzel oynadın!',roundScore:'Bu turdaki skorun',again:'Tekrar oyna',hint:'Bir parça seç ve tahtaya yerleştir',noMoves:'Yer kalmadı'},en:{brand:'BLOCKER',subtitle:'Relax · Place · Clear',score:'Score',best:'Best',combo:'Combo',welcome:'Blocker',tagline:'Relax, place, and clear in a chain!',play:'Play',languageHint:'Language: English · Tap TR above to switch',tip:'✨ Complete rows and columns',restart:'Restart',rank:'🏆 Leaderboard',skins:'Skins',playerLabel:'Player name',playerPlaceholder:'Enter your name',blockSkins:'Block color',frameSkins:'Frame color',local:'Local',world:'World',worldNeedsServer:'A shared online server is needed for a world leaderboard.',gameover:'Nice playing!',roundScore:'Your score this round',again:'Play again',hint:'Choose a piece and place it',noMoves:'No moves left'}};
 Object.assign(words.tr,{restart:'↻ Yeniden başla',neon:'Neon',warm:'Sıcak',ice:'Buz',forest:'Orman',silver:'Gümüş',navy:'Lacivert',purple:'Mor',green:'Yeşil'});Object.assign(words.en,{restart:'↻ Restart',neon:'Neon',warm:'Warm',ice:'Ice',forest:'Forest',silver:'Silver',navy:'Navy',purple:'Purple',green:'Green'});
 Object.assign(words.tr,{moreRanks:'Daha fazla',countryLabel:'Ülke',countryChoose:'Ülkeni seç',local:'Ülkem',maxComboLabel:'En iyi combo',restartQuestion:'Emin misiniz?',restartWarning:'Bu tur sıfırlanacak.',cancel:'Vazgeç',restartConfirm:'Yeniden başla'});Object.assign(words.en,{moreRanks:'Load more',countryLabel:'Country',countryChoose:'Choose your country',local:'My country',maxComboLabel:'Best combo',restartQuestion:'Are you sure?',restartWarning:'This round will reset.',cancel:'Cancel',restartConfirm:'Restart'});function setLanguage(lang){language=lang;showAutoCountry();document.documentElement.lang=lang;document.querySelector('#lang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(words[lang][key])el.placeholder=words[lang][key]});document.querySelector('#introLang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(words[lang][key])el.textContent=words[lang][key]});updateAudioLabels();renderTracks();updateShopUI();checkMoves()}function checkMoves(){let movable=pieces.some(p=>p&&grid.some((row,r)=>row.some((_,c)=>canFit(p,r,c))));if(!movable){document.querySelector('#finalScore').textContent=score;const panel=document.querySelector('#overlay');panel.classList.add('show','defeat');if(!gameEnded){gameEnded=true;saveLocalScore();loseSound()}}hint.textContent=movable?words[language].hint:words[language].noMoves;}function toast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),850)}function beep(f,d){if(!sound)return;try{audio=getAudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.05,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(sfxOutput(audio));o.start();o.stop(audio.currentTime+d)}catch{}}
-let cachedNoise=null;function getNoiseBuffer(ctx){if(cachedNoise&&cachedNoise.sampleRate===ctx.sampleRate)return cachedNoise;cachedNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.75),ctx.sampleRate);const data=cachedNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;return cachedNoise}function blastSound(lines,streak){if(!sound)return;try{audio=getAudioContext();const ctx=audio,now=ctx.currentTime,level=Math.min(lines,6);soundStyle=(soundStyle+1)%10;const profiles=[{cut:900,pitch:72,wave:'sine',hits:1,dur:.25},{cut:3200,pitch:108,wave:'triangle',hits:1,dur:.19},{cut:1500,pitch:84,wave:'sine',hits:2,dur:.28},{cut:4200,pitch:138,wave:'triangle',hits:1,dur:.32},{cut:750,pitch:62,wave:'sine',hits:2,dur:.36},{cut:2600,pitch:96,wave:'triangle',hits:3,dur:.23},{cut:1900,pitch:118,wave:'sine',hits:1,dur:.17},{cut:5000,pitch:154,wave:'triangle',hits:2,dur:.21},{cut:1100,pitch:78,wave:'sine',hits:3,dur:.4},{cut:3600,pitch:128,wave:'triangle',hits:2,dur:.3}],profile=profiles[soundStyle],duration=profile.dur+level*.025,buffer=getNoiseBuffer(ctx);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buffer;filter.type=soundStyle%3===1?'bandpass':'lowpass';filter.frequency.setValueAtTime(profile.cut+level*240,now);filter.frequency.exponentialRampToValueAtTime(180,now+duration);ng.gain.setValueAtTime(.001,now);ng.gain.linearRampToValueAtTime(Math.min(.19,.09+level*.015),now+.009);ng.gain.exponentialRampToValueAtTime(.001,now+duration);noise.connect(filter);filter.connect(ng);ng.connect(sfxOutput(ctx));noise.start(now);noise.stop(now+duration);const hits=profile.hits+Math.floor((level-1)/3);for(let i=0;i<hits;i++){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*(soundStyle%2 ? .042 : .065);osc.type=profile.wave;osc.frequency.setValueAtTime(profile.pitch+level*4,at);osc.frequency.exponentialRampToValueAtTime(36+soundStyle*2,at+.24+level*.025);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(Math.min(.22,.11+level*.016),at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.32+level*.035);osc.connect(gain);gain.connect(sfxOutput(ctx));osc.start(at);osc.stop(at+.36+level*.04)}if(streak>1){const base=330+Math.min(streak,8)*52;for(let i=0;i<3;i++){const ping=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*.075;ping.type='sine';ping.frequency.setValueAtTime(base+i*92,at);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.028,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.17);ping.connect(gain);gain.connect(sfxOutput(ctx));ping.start(at);ping.stop(at+.19)}}}catch{}}function loseSound(){if(!sound)return;try{audio=getAudioContext();const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();osc.type='sawtooth';osc.frequency.setValueAtTime(260,now);osc.frequency.exponentialRampToValueAtTime(72,now+.72);filter.type='lowpass';filter.frequency.value=650;gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.14,now+.06);gain.gain.exponentialRampToValueAtTime(.001,now+.8);osc.connect(filter);filter.connect(gain);gain.connect(sfxOutput(audio));osc.start(now);osc.stop(now+.82)}catch{}}function applySkins(){document.querySelector('.board-wrap').dataset.frameSkin=String(frameSkin);colors=blockPalettes[blockSkin]||blockPalettes[0];document.querySelectorAll('[data-block-choice]').forEach(b=>{const on=Number(b.dataset.blockChoice)===blockSkin;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});document.querySelectorAll('[data-frame-choice]').forEach(b=>{const on=Number(b.dataset.frameChoice)===frameSkin;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});syncMatrixFrame();updateShopUI()}
+let cachedNoise=null;function getNoiseBuffer(ctx){if(cachedNoise&&cachedNoise.sampleRate===ctx.sampleRate)return cachedNoise;cachedNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.75),ctx.sampleRate);const data=cachedNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;return cachedNoise}function blastSound(lines,streak){triggerBassWave(lines,streak);if(!sound)return;try{audio=getAudioContext();const ctx=audio,now=ctx.currentTime,level=Math.min(lines,6);soundStyle=(soundStyle+1)%10;const profiles=[{cut:900,pitch:72,wave:'sine',hits:1,dur:.25},{cut:3200,pitch:108,wave:'triangle',hits:1,dur:.19},{cut:1500,pitch:84,wave:'sine',hits:2,dur:.28},{cut:4200,pitch:138,wave:'triangle',hits:1,dur:.32},{cut:750,pitch:62,wave:'sine',hits:2,dur:.36},{cut:2600,pitch:96,wave:'triangle',hits:3,dur:.23},{cut:1900,pitch:118,wave:'sine',hits:1,dur:.17},{cut:5000,pitch:154,wave:'triangle',hits:2,dur:.21},{cut:1100,pitch:78,wave:'sine',hits:3,dur:.4},{cut:3600,pitch:128,wave:'triangle',hits:2,dur:.3}],profile=profiles[soundStyle],duration=profile.dur+level*.025,buffer=getNoiseBuffer(ctx);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buffer;filter.type=soundStyle%3===1?'bandpass':'lowpass';filter.frequency.setValueAtTime(profile.cut+level*240,now);filter.frequency.exponentialRampToValueAtTime(180,now+duration);ng.gain.setValueAtTime(.001,now);ng.gain.linearRampToValueAtTime(Math.min(.19,.09+level*.015),now+.009);ng.gain.exponentialRampToValueAtTime(.001,now+duration);noise.connect(filter);filter.connect(ng);ng.connect(sfxOutput(ctx));noise.start(now);noise.stop(now+duration);const hits=profile.hits+Math.floor((level-1)/3);for(let i=0;i<hits;i++){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*(soundStyle%2 ? .042 : .065);osc.type=profile.wave;osc.frequency.setValueAtTime(profile.pitch+level*4,at);osc.frequency.exponentialRampToValueAtTime(36+soundStyle*2,at+.24+level*.025);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(Math.min(.22,.11+level*.016),at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.32+level*.035);osc.connect(gain);gain.connect(sfxOutput(ctx));osc.start(at);osc.stop(at+.36+level*.04)}if(streak>1){const base=330+Math.min(streak,8)*52;for(let i=0;i<3;i++){const ping=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*.075;ping.type='sine';ping.frequency.setValueAtTime(base+i*92,at);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.028,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.17);ping.connect(gain);gain.connect(sfxOutput(ctx));ping.start(at);ping.stop(at+.19)}}}catch{}}function loseSound(){if(!sound)return;try{audio=getAudioContext();const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();osc.type='sawtooth';osc.frequency.setValueAtTime(260,now);osc.frequency.exponentialRampToValueAtTime(72,now+.72);filter.type='lowpass';filter.frequency.value=650;gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.14,now+.06);gain.gain.exponentialRampToValueAtTime(.001,now+.8);osc.connect(filter);filter.connect(gain);gain.connect(sfxOutput(audio));osc.start(now);osc.stop(now+.82)}catch{}}function applySkins(){document.querySelector('.board-wrap').dataset.frameSkin=String(frameSkin);colors=blockPalettes[blockSkin]||blockPalettes[0];document.querySelectorAll('[data-block-choice]').forEach(b=>{const on=Number(b.dataset.blockChoice)===blockSkin;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});document.querySelectorAll('[data-frame-choice]').forEach(b=>{const on=Number(b.dataset.frameChoice)===frameSkin;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});syncMatrixFrame();updateShopUI()}
 let sfxVolume=85,musicVolume=45,sfxMaster=null,sfxCompressor=null;
 let musicTracks=[],musicIndex=-1,musicObjectUrl='',musicDbPromise=null,musicReady=Promise.resolve();
 function readAudioPrefs(){
@@ -251,14 +251,17 @@ function getAudioContext(){
 function sfxOutput(ctx){
  if(!sfxMaster){
   sfxMaster=ctx.createGain();sfxCompressor=ctx.createDynamicsCompressor();
-  sfxCompressor.threshold.value=-14;sfxCompressor.knee.value=18;
-  sfxCompressor.ratio.value=3.5;sfxCompressor.attack.value=.008;sfxCompressor.release.value=.18;
-  sfxMaster.connect(sfxCompressor);sfxCompressor.connect(ctx.destination);
+  sfxCompressor.threshold.value=-12;sfxCompressor.knee.value=18;
+  sfxCompressor.ratio.value=3;sfxCompressor.attack.value=.008;sfxCompressor.release.value=.18;
+  sfxMaster.connect(sfxCompressor);
+  sfxAnalyser=ctx.createAnalyser();sfxAnalyser.fftSize=1024;sfxAnalyser.smoothingTimeConstant=.55;
+  sfxSpectrum=new Uint8Array(sfxAnalyser.frequencyBinCount);
+  sfxCompressor.connect(sfxAnalyser);sfxAnalyser.connect(ctx.destination);
  }
- sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*1.8:0,ctx.currentTime,.025);
+ sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*2.1:0,ctx.currentTime,.025);
  return sfxMaster;
 }
-function updateSfxGain(){if(audio&&sfxMaster)sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*1.8:0,audio.currentTime,.025)}
+function updateSfxGain(){if(audio&&sfxMaster)sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*2.1:0,audio.currentTime,.025)}
 function audioWords(tr,en){return language==='tr'?tr:en}
 function updateAudioLabels(){
  document.querySelector('#audioTitle').textContent=audioWords('Ses ve müzik','Sound and music');
@@ -381,6 +384,73 @@ function initAudioSettings(){
   if(Array.isArray(rows)){musicTracks=rows;renderTracks()}
  });
  renderTracks();updateAudioLabels();
+}
+
+let sfxAnalyser=null,sfxSpectrum=null,bassFrame=0,bassStart=0,bassStrength=0,bassDuration=0,bassLastDraw=0;
+function triggerBassWave(lines,streak){
+ bassStrength=Math.min(1,.48+Math.max(0,lines-1)*.15+Math.max(0,streak-1)*.09);
+ bassDuration=480+Math.min(260,lines*35+streak*25);
+ bassStart=performance.now();bassLastDraw=0;
+ if(!bassFrame)bassFrame=requestAnimationFrame(drawBassWave);
+}
+function bassPerimeter(t,w,h,inset){
+ const r=Math.min(19,(w-2*inset)/2,(h-2*inset)/2),a=w-2*(inset+r),b=h-2*(inset+r),q=Math.PI*r/2;
+ const lengths=[a,q,b,q,a,q,b,q],total=2*a+2*b+4*q;
+ let d=(t%1)*total,part=0;
+ while(part<7&&d>lengths[part]){d-=lengths[part];part++}
+ const f=lengths[part]?d/lengths[part]:0;
+ if(part===0)return [inset+r+f*a,inset,0,1];
+ if(part===2)return [w-inset,inset+r+f*b,-1,0];
+ if(part===4)return [w-inset-r-f*a,h-inset,0,-1];
+ if(part===6)return [inset,h-inset-r-f*b,1,0];
+ const corner=(part-1)/2,angle=(-Math.PI/2+corner*Math.PI/2)+f*Math.PI/2;
+ const cx=corner<2?w-inset-r:inset+r,cy=(corner===0||corner===3)?inset+r:h-inset-r;
+ return [cx+r*Math.cos(angle),cy+r*Math.sin(angle),-Math.cos(angle),-Math.sin(angle)];
+}
+function drawBassWave(now){
+ const canvas=document.querySelector('#bassWave'),wrap=document.querySelector('.board-wrap');
+ const elapsed=now-bassStart,ctx=canvas.getContext('2d');
+ if(!ctx||elapsed>=bassDuration){
+  if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);
+  bassFrame=0;return;
+ }
+ bassFrame=requestAnimationFrame(drawBassWave);
+ if(bassLastDraw&&now-bassLastDraw<30)return;
+ bassLastDraw=now;
+ const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;
+ const dpr=Math.min(window.devicePixelRatio||1,1.5);
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ }
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const progress=Math.max(0,elapsed/bassDuration),envelope=Math.pow(1-progress,1.6);
+ let bass=0;
+ if(sound&&sfxAnalyser&&sfxSpectrum){
+  sfxAnalyser.getByteFrequencyData(sfxSpectrum);
+  for(let i=1;i<=6;i++)bass+=sfxSpectrum[i];
+  bass=Math.min(1,bass/(6*145));
+ }
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const amplitude=(2.8+3.8*bass)*bassStrength*envelope;
+ const phase=reduced?0:elapsed*.018;
+ const colors=['#65e8ff','#c6a1ff','#74d99f','#48ff83','#ff9ac7','#69f5d1','#ffb23f','#3abaff','#ba87ff'];
+ const color=colors[frameSkin]||colors[0];
+ ctx.save();ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=5;ctx.lineCap='round';ctx.lineJoin='round';
+ for(let layer=0;layer<2;layer++){
+  ctx.globalAlpha=envelope*(layer===0?.8:.36);
+  ctx.lineWidth=layer===0?2:1.2;
+  ctx.beginPath();
+  const inset=3+layer*3;
+  const steps=Math.max(80,Math.ceil((w+h)*2/5));
+  for(let j=0;j<steps;j++){
+   const t=j/steps,[x,y,nx,ny]=bassPerimeter(t,w,h,inset);
+   const wave=Math.sin(t*Math.PI*24-phase+layer*.8)*.72+Math.sin(t*Math.PI*38-phase*1.3)*.28;
+   const a=wave*amplitude*(layer===0?1:.7);
+   if(j===0)ctx.moveTo(x+nx*a,y+ny*a);else ctx.lineTo(x+nx*a,y+ny*a);
+  }
+  ctx.closePath();ctx.stroke();
+ }
+ ctx.restore();
 }
 
 const products=[
