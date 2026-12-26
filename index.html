@@ -846,9 +846,9 @@ function renderTracks(){
   const play=document.createElement('button');play.type='button';play.className='track-name';play.textContent='♫ '+track.name;
   play.onclick=()=>{playTrack(i);resetShuffleBag()};
   const remove=document.createElement('button');remove.type='button';remove.className='track-remove';
-  remove.textContent=audioWords('Kaldır','Remove');remove.disabled=removingTracks.has(track.id);
+  remove.textContent=audioWords('Sil','Delete');remove.disabled=removingTracks.has(track.id);
   remove.setAttribute('aria-label',audioWords('Listeden sil','Remove from playlist')+': '+track.name);
-  remove.onclick=()=>removeTrack(i);
+  remove.onclick=()=>removeTrack(track.id);
   row.append(play,remove);list.append(row);
  });
 }
@@ -860,6 +860,7 @@ async function addMusicFiles(files){
   if(!file.type.startsWith('audio/')&&!/\.(mp3|m4a|aac|wav|ogg|flac|opus|webm)$/i.test(file.name))continue;
   const id=file.name+'|'+file.size+'|'+file.lastModified;
   if(musicTracks.some(t=>t.id===id))continue;
+  removedMusic.delete(id);saveRemovedMusic();
   const track={id,name:file.name,blob:file,order:Date.now()+musicTracks.length,_saved:false};musicTracks.push(track);
   if(await musicDbRequest('readwrite',store=>store.put(track))===null)saved=false;
   else track._saved=true;
@@ -922,32 +923,55 @@ function toggleMusic(){
  if(musicIndex<0&&playOrder==='shuffle'){nextTrack(true);return}
  playTrack(musicIndex<0?0:musicIndex);
 }
+
+const removedMusicKey='blockerRemovedMusicV1';
+function readRemovedMusic(){
+ try{const list=JSON.parse(localStorage.getItem(removedMusicKey)||'[]');return new Set(Array.isArray(list)?list.filter(x=>typeof x==='string'):[])}catch{return new Set()}
+}
+const removedMusic=readRemovedMusic();
+function saveRemovedMusic(){
+ try{localStorage.setItem(removedMusicKey,JSON.stringify([...removedMusic]));return true}catch{return false}
+}
 async function deleteStoredTrack(id){
  const db=await openAudioDb();if(!db)return false;
  return new Promise(resolve=>{
+  let done=false;
+  const finish=value=>{if(!done){done=true;clearTimeout(timer);resolve(value)}};
+  const timer=setTimeout(()=>finish(false),2500);
   try{
    const tx=db.transaction('tracks','readwrite');
    tx.objectStore('tracks').delete(id);
-   tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false);
-  }catch{resolve(false)}
+   tx.oncomplete=()=>finish(true);tx.onerror=tx.onabort=()=>finish(false);
+  }catch{finish(false)}
  });
 }
-async function removeTrack(i){
- const track=musicTracks[i];if(!track||removingTracks.has(track.id))return;
- removingTracks.add(track.id);renderTracks();
- // Delete the game's stored copy first. The original device file is untouched.
- const ok=!track._saved||await deleteStoredTrack(track.id);
- removingTracks.delete(track.id);
- if(!ok){
-  renderTracks();musicMessage(audioWords('Kaldırılamadı. Tekrar dene.','Could not remove the track. Try again.'));return;
- }
- const index=musicTracks.findIndex(t=>t.id===track.id);if(index<0)return;
+async function removeTrack(id){
+ const index=musicTracks.findIndex(t=>t.id===id);
+ if(index<0||removingTracks.has(id))return;
+ const track=musicTracks[index];
+ removingTracks.add(id);removedMusic.add(id);
+ const remembered=saveRemovedMusic();
+ const oldIndex=musicIndex;
  if(index===musicIndex){
-  const player=document.querySelector('#musicPlayer');player.pause();player.removeAttribute('src');player.load();
+  const player=document.querySelector('#musicPlayer');
+  player.pause();player.removeAttribute('src');player.load();
   releaseMusicUrl();musicIndex=-1;
  }else if(index<musicIndex)musicIndex--;
  musicTracks.splice(index,1);resetShuffleBag();renderTracks();updateAudioLabels();
- musicMessage(audioWords('Şarkı oyun listesinden kaldırıldı.','Track removed from the game playlist.'));
+ musicMessage(audioWords('Şarkı listeden kaldırıldı.','Track removed from the playlist.'));
+ const deleted=await deleteStoredTrack(id);
+ removingTracks.delete(id);
+ if(deleted){
+  removedMusic.delete(id);saveRemovedMusic();
+ }else if(!remembered){
+  removedMusic.delete(id);
+  if(!musicTracks.some(t=>t.id===id)){
+   musicTracks.splice(Math.min(index,musicTracks.length),0,track);
+   if(oldIndex>=index&&oldIndex!==index&&musicIndex>=index)musicIndex++;
+  }
+  renderTracks();updateAudioLabels();
+  musicMessage(audioWords('Silme kaydedilemedi. Tekrar dene.','Removal could not be saved. Try again.'));
+ }
 }
 function openAudioSettings(){document.querySelector('#audioOverlay').classList.add('show');document.querySelector('#audioClose').focus()}
 function closeAudioSettings(){document.querySelector('#audioOverlay').classList.remove('show')}
@@ -974,7 +998,7 @@ function initAudioSettings(){
  player.onpause=()=>{updateAudioLabels();stopMusicVisual()};
  player.onerror=()=>musicMessage(audioWords('Bu ses biçimi tarayıcıda çalınamıyor.','This audio format cannot be played in this browser.'));
  musicReady=musicDbRequest('readonly',store=>store.getAll()).then(rows=>{
-  if(Array.isArray(rows)){musicTracks=rows.sort((a,b)=>(a.order||0)-(b.order||0));musicTracks.forEach(t=>t._saved=true);resetShuffleBag();renderTracks()}
+  if(Array.isArray(rows)){musicTracks=rows.filter(t=>!removedMusic.has(t.id)).sort((a,b)=>(a.order||0)-(b.order||0));musicTracks.forEach(t=>t._saved=true);resetShuffleBag();renderTracks()}
  });
  renderTracks();updateAudioLabels();
 }
