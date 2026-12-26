@@ -411,7 +411,40 @@ body.playing .studio-splash{display:none}
 .board-wrap[data-vip-frame="true"] .cell.will-clear{background:linear-gradient(145deg,var(--vip-light),var(--vip-mid))!important}
 @media(max-height:700px){.board-wrap[data-vip-frame="true"]{padding:8px}}
 
-</style></head><body>
+</style>
+<style>
+.wallet-bar{justify-content:flex-start;flex-wrap:wrap;gap:8px}
+.wallet-total{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.gem-total{color:#83deff}
+.menu-shop-link{display:block;margin:12px auto 0;border:1px solid #53627f;background:#263453;color:#ecf4ff;border-radius:14px;padding:10px 22px;font:750 15px system-ui;cursor:pointer}
+#marketOverlay{position:fixed;inset:0;z-index:100;background:#10172a;align-items:stretch;justify-content:center;padding:0}
+#marketOverlay .market-modal{width:min(100%,720px);height:100%;max-height:none;border:0;border-radius:0;padding:max(18px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));background:linear-gradient(160deg,#263553,#111a30 65%);overflow:auto}
+#marketOverlay .shop-heading{justify-content:flex-start;gap:12px}
+#marketClose{order:-1;font-size:30px;line-height:1}
+#marketOverlay .market-content{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#marketOverlay .market-content>p,#marketOverlay .market-content>.vip-card{grid-column:1/-1}
+#marketOverlay .market-card{min-width:0;background:#202d48}
+#marketOverlay .box-card{display:flex;flex-direction:column;align-items:flex-start}
+.box-art{width:100%;max-width:150px;aspect-ratio:1.35;margin:0 auto 8px;display:block;filter:drop-shadow(0 6px 6px #0005)}
+.box-card .market-actions{margin-top:auto}
+.box-reveal[hidden]{display:none!important}
+.box-reveal{position:fixed;inset:0;z-index:150;background:#0d1428f5;display:grid;place-items:center;overflow:hidden;text-align:center}
+.reveal-rays{position:absolute;width:140vmax;height:140vmax;background:repeating-conic-gradient(from 0deg,#ffd36a16 0deg 12deg,transparent 12deg 25deg);border-radius:50%;animation:ray-spin 16s linear infinite;pointer-events:none}
+.reveal-content{position:relative;width:min(90%,380px);padding:20px}
+.reveal-chest{width:210px;height:165px;margin:auto;position:relative;animation:chest-shake .6s both}
+.reveal-chest .box-art{width:100%;max-width:none}
+.reveal-chest .lid{transform-origin:20% 55%;animation:lid-open .48s .65s both}
+.reveal-content h2,.reveal-content p,.reveal-content button{opacity:0;animation:prize-in .3s 1.02s both}
+#revealPrize{font-size:23px;font-weight:850;color:#ffe09a}
+#revealClose{border:0;border-radius:14px;padding:12px 30px;background:#ffd166;color:#21190b;font:800 16px system-ui;cursor:pointer}
+@keyframes ray-spin{to{transform:rotate(360deg)}}
+@keyframes chest-shake{0%,100%{transform:rotate(0)}15%,45%{transform:rotate(-5deg)}30%,60%{transform:rotate(5deg)}}
+@keyframes lid-open{to{transform:translate(-5px,-12px) rotate(-12deg)}}
+@keyframes prize-in{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+@media(max-width:360px){#marketOverlay .market-content{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.reveal-rays,.reveal-chest,.reveal-chest .lid,.reveal-content h2,.reveal-content p,.reveal-content button{animation:none!important;opacity:1}}
+</style>
+</head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
 <button data-block-choice="0"><i class="swatch" style="--swatch:linear-gradient(135deg,#5ee7e2,#ff6e9f,#ffd166)"></i><span data-i18n="neon">Neon</span></button>
@@ -424,7 +457,7 @@ body.playing .studio-splash{display:none}
 <button data-frame-choice="1"><i class="swatch" style="--swatch:#bf8cff"></i><span data-i18n="purple">Mor</span></button>
 <button data-frame-choice="2"><i class="swatch" style="--swatch:#66d7a5"></i><span data-i18n="green">Yeşil</span></button>
 </div></div></div>
-<div class="player-badge"><span aria-hidden="true">👤</span><span data-i18n="playerLabel">Oyuncu adı</span><strong id="activePlayer"></strong></div><div class="wallet-bar"><span class="wallet-total">🪙 <strong id="goldCount">0</strong></span><button id="shopOpen" class="shop-open" type="button">🛍 <span id="shopOpenLabel">Mağaza</span></button><button id="audioOpen" class="shop-open" type="button">🎚 <span id="audioOpenLabel">Ses / Müzik</span></button><span id="goldGain" class="gold-gain" aria-live="polite"></span></div><section class="score-row"><div class="stat"><div class="stat-label" data-i18n="score">Skor</div><div class="stat-value" id="score">0</div></div><div class="stat best"><div class="stat-label" data-i18n="best">En iyi</div><div class="stat-value" id="best">0</div></div><div class="stat combo"><div class="stat-label" data-i18n="combo">Combo</div><div class="stat-value" id="combo">×0</div></div><div class="stat max-stat"><div class="stat-label" data-i18n="maxComboLabel">En iyi combo</div><div class="stat-value" id="maxCombo">×0</div></div></section>
+<div class="player-badge"><span aria-hidden="true">👤</span><span data-i18n="playerLabel">Oyuncu adı</span><strong id="activePlayer"></strong></div><div class="wallet-bar"><span class="wallet-total">🪙 <strong id="goldCount">0</strong></span><span class="wallet-total gem-total" aria-label="Cevher">💎 <strong id="gemCount">0</strong></span><button id="shopOpen" class="shop-open" type="button">🛍 <span id="shopOpenLabel">Mağaza</span></button><button id="audioOpen" class="shop-open" type="button">🎚 <span id="audioOpenLabel">Ses / Müzik</span></button><span id="goldGain" class="gold-gain" aria-live="polite"></span></div><section class="score-row"><div class="stat"><div class="stat-label" data-i18n="score">Skor</div><div class="stat-value" id="score">0</div></div><div class="stat best"><div class="stat-label" data-i18n="best">En iyi</div><div class="stat-value" id="best">0</div></div><div class="stat combo"><div class="stat-label" data-i18n="combo">Combo</div><div class="stat-value" id="combo">×0</div></div><div class="stat max-stat"><div class="stat-label" data-i18n="maxComboLabel">En iyi combo</div><div class="stat-value" id="maxCombo">×0</div></div></section>
 <div class="game-actions"><button id="restart" class="action-restart" data-i18n="restart">↻ Yeniden başla</button><button id="rankOpen" class="action-rank" data-i18n="rank">🏆 Sıralama</button><button id="toMenu" class="action-menu" type="button" data-i18n="mainMenu">Ana menü</button></div>
 <div class="board-wrap"><canvas id="matrixRain" class="matrix-rain" aria-hidden="true"></canvas><canvas id="bassWave" class="bass-wave" aria-hidden="true"></canvas><div class="board" id="board" aria-label="8'e 8 oyun tahtası"></div><div class="clear-hint" id="clearHint" aria-live="polite"></div></div><div class="hint" id="hint"></div><section class="pieces" id="pieces" aria-label="Blok parçaları"></section></main>
 <div class="overlay" id="shopOverlay"><div class="modal shop-modal premium-modal" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
@@ -486,12 +519,13 @@ body.playing .studio-splash{display:none}
  <div class="modal menu-controls">
   <label class="player-label"><span data-i18n="playerLabel">Oyuncu adı</span><input id="playerName" type="text" maxlength="16" autocomplete="nickname" data-i18n-placeholder="playerPlaceholder" placeholder="Adını yaz"></label>
   <p class="auto-country" id="autoCountry" aria-live="polite"></p>
+  <button class="menu-shop-link" id="menuShop" type="button">🛍 <span id="menuShopLabel">Mağaza</span></button>
   <button class="play" id="play" type="button" data-i18n="play">Başla</button>
   <p class="language-note" data-i18n="languageHint">Dil: Türkçe</p>
  </div>
 </section><div class="overlay" id="marketOverlay">
  <div class="modal market-modal" role="dialog" aria-modal="true" aria-labelledby="marketTitle">
-  <div class="shop-heading"><h2 id="marketTitle">Market</h2><button class="rank-close" id="marketClose" type="button" aria-label="Kapat">×</button></div>
+  <div class="shop-heading"><h2 id="marketTitle">Market</h2><button class="rank-close" id="marketClose" type="button" aria-label="Geri">‹</button></div>
   <div id="marketBalance" class="market-balance"></div>
   <div class="market-tabs" role="group" aria-label="Market bölümleri">
    <button type="button" data-market-tab="boxes">Kutular</button>
@@ -504,6 +538,13 @@ body.playing .studio-splash{display:none}
  </div>
 </div>
 
+<div id="boxReveal" class="box-reveal" hidden role="dialog" aria-modal="true" aria-labelledby="revealTitle">
+ <div class="reveal-rays"></div><div class="reveal-content">
+  <div id="revealChest" class="reveal-chest"></div>
+  <h2 id="revealTitle"></h2><p id="revealPrize" aria-live="polite"></p>
+  <button id="revealClose" type="button"></button>
+ </div>
+</div>
 <div class="overlay" id="menuSettingsOverlay">
  <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="shop-heading"><h2 id="settingsTitle" data-i18n="settings">Ayarlar</h2><button class="rank-close" id="settingsClose" type="button" aria-label="Kapat">×</button></div>
@@ -1120,9 +1161,11 @@ function ownsProduct(i){return !!products[i]&&wallet.owned.includes(products[i].
 function productEquipped(i){return blockSkin===5+i&&frameSkin===3+i}
 function updateShopUI(){
  document.querySelector('#goldCount').textContent=wallet.gold.toLocaleString(language);
+ document.querySelector('#gemCount').textContent=wallet.gems.toLocaleString(language);
  document.querySelector('#shopGold').textContent=wallet.gold.toLocaleString(language);
  document.querySelector('#shopTitle').textContent=shopWords('Premium mağaza','Premium shop');
  document.querySelector('#shopOpenLabel').textContent=shopWords('Mağaza','Shop');
+ document.querySelector('#menuShopLabel').textContent=shopWords('Mağaza','Shop');
  document.querySelector('#goldHelp').textContent=shopWords('Her 10 skor için 1 altın, temizlemede kombo başına 2 altın kazan.','Earn 1 gold per 10 score and 2 gold per combo level on clears.');
  products.forEach((p,i)=>{
   document.querySelector('#productName'+i).textContent=shopWords(p.tr,p.en);
@@ -1345,7 +1388,7 @@ function openBox(kind,currency){
  if(kind==='vip'&&!availableEditions().length){marketMessage(marketText('Tüm kasa serileri sende.','You own all vault editions.'));return}
  wallet[currency]-=cost;grantBox(kind);saveWallet();updateShopUI();renderMarket();
 }
-function grantBox(kind){
+function grantBoxOriginal(kind){
  const rule=boxRules[kind],available=availableEditions();
  if(available.length&&Math.random()<rule.chance){
   const v=available[Math.floor(Math.random()*available.length)];wallet.vipOwned.push(v.id);
@@ -1357,6 +1400,42 @@ function grantBox(kind){
  const [min,max]=ranges[kind],amount=Math.floor(min+Math.random()*(max-min+1));
  wallet.gold+=amount;marketMessage('+'+amount+' 🪙');
 }
+
+function chestArt(kind){
+ const palette={standard:['#9caaae','#d9e3e7','#566b77'],medium:['#42b99c','#a2f3d6','#22735d'],high:['#6889ef','#b4c8ff','#364eae'],vip:['#eab444','#fff0a1','#a36a20']};
+ const [base,light,dark]=palette[kind]||palette.standard;
+ return `<svg class="box-art" viewBox="0 0 150 112" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <ellipse cx="75" cy="101" rx="53" ry="7" fill="#091020" opacity=".55"/>
+ <path d="M22 52 L75 65 L128 52 L128 84 L75 101 L22 84Z" fill="${dark}" stroke="#17213a" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M22 55 L75 68 L75 98 L22 82Z" fill="${base}"/>
+ <path d="M75 68 L128 55 L128 82 L75 98Z" fill="${dark}"/>
+ <path d="M34 59 L44 62 L44 89 L34 86Z M92 64 L102 61 L102 90 L92 93Z" fill="#eed28b" opacity=".85"/>
+ <g class="lid">
+ <path d="M22 51 L27 30 Q31 20 43 18 L92 10 Q105 9 113 17 L128 34 L128 52 L75 67Z" fill="${base}" stroke="#17213a" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M27 30 Q31 20 43 18 L92 10 Q105 9 113 17 L76 35Z" fill="${light}"/>
+ <path d="M76 35 L113 17 L128 34 L128 52 L75 67Z" fill="${dark}"/>
+ <path d="M38 23 L47 20 L98 34 L90 39Z" fill="#f7d888"/>
+ <path d="M92 12 L102 13 L123 30 L113 33Z" fill="#f7d888"/>
+ <path d="M22 51 L75 64 L128 49 L128 55 L75 70 L22 57Z" fill="#eac16a"/>
+ </g>
+ <path d="M60 55 L74 58 L74 75 L60 71Z" fill="#ffd77d" stroke="#8c5d25" stroke-width="1.5"/>
+ <path d="M65 62 L69 63 L69 69 L65 68Z" fill="#73501e"/>
+ </svg>`;
+}
+function showBoxReveal(kind,prize){
+ const panel=document.querySelector('#boxReveal');
+ document.querySelector('#revealChest').innerHTML=chestArt(kind);
+ document.querySelector('#revealTitle').textContent=marketText('Kutu açıldı','Box opened');
+ document.querySelector('#revealPrize').textContent=prize;
+ document.querySelector('#revealClose').textContent=marketText('Devam','Continue');
+ panel.hidden=false;
+ document.querySelector('#revealClose').focus();
+}
+function grantBox(kind){
+ grantBoxOriginal(kind);
+ showBoxReveal(kind,document.querySelector('#marketMessage').textContent);
+}
+
 function buyVip(i){
  const v=VIP_ITEMS[i],cost=VIP_PRICES[i];if(!v)return;
  if(wallet.vipOwned.includes(v.id)){equipVip(i);renderMarket();return}
@@ -1412,7 +1491,7 @@ function renderMarket(){
   html+= '<div class="market-card"><h3>'+t('Reklam ödülü','Ad reward')+'</h3><p>'+t('50 oyun parası · günde 3 kez','50 coins · 3 times daily')+' ('+wallet.daily.adGold+'/3)</p>'+btn('ad','gold',t('Reklam izle','Watch ad'),marketBusy||wallet.daily.adGold>=3)+'</div>';
   for(const [kind,name] of entries){
    const rule=boxRules[kind],chance=Math.round(rule.chance*100);
-   html+='<div class="market-card"><h3>'+name+'</h3><p>'+t('Kasa serisi şansı','Vault edition chance')+' %'+chance+'</p><div class="market-actions">';
+   html+='<div class="market-card box-card">'+chestArt(kind)+'<h3>'+name+'</h3><p>'+t('Kasa serisi şansı','Vault edition chance')+' %'+chance+'</p><div class="market-actions">';
    if(kind==='standard')html+=btn('ad','box',t('Reklam izle','Watch ad')+' ('+wallet.daily.adBox+'/1)',marketBusy||wallet.daily.adBox>=1);
    else{
     const empty=kind==='vip'&&!availableEditions().length;
@@ -1449,6 +1528,9 @@ function openMarket(){
 }
 function closeMarket(){document.querySelector('#marketOverlay').classList.remove('show')}
 function initMarket(){
+ document.querySelector('#menuShop').onclick=openMarket;
+ document.querySelector('#revealClose').onclick=()=>{document.querySelector('#boxReveal').hidden=true;document.querySelector('#marketClose').focus()};
+
  document.querySelector('#marketClose').onclick=closeMarket;
  document.querySelector('#marketOverlay').onclick=e=>{if(e.target.id==='marketOverlay')closeMarket()};
  document.querySelector('#classicShopOpen').onclick=()=>{closeMarket();openClassicShop()};
@@ -1463,7 +1545,11 @@ function initMarket(){
   else if(action==='checkout')checkoutPack(value);
   if(action==='vip'){saveWallet();renderMarket();updateShopUI()}
  };
- document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMarket()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){
+  const reveal=document.querySelector('#boxReveal');
+  if(!reveal.hidden){reveal.hidden=true;return}
+  closeMarket();
+ }});
 }
 
 function initShop(){
