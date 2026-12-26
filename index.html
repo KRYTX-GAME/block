@@ -94,7 +94,35 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 .music-track{display:flex;gap:5px}.track-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .music-track.active .track-name{border-color:#5ee7e2;color:#8ef7ed}
 .track-remove{color:#ffadc7}.music-empty,.music-message{font-size:12px;color:#aeb9d6;margin:4px 0}
-</style><style>.board-wrap.blast,.board-wrap.double-blast,.board-wrap.mega-blast{animation:none;transform:none;filter:none}.bass-wave{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);pointer-events:none;z-index:0}.board{position:relative;z-index:3}.board-wrap{isolation:isolate}.matrix-rain{z-index:1}.overlay{backdrop-filter:none}@media(prefers-reduced-motion:reduce){.bass-wave{display:none}}</style></head><body>
+</style><style>.board-wrap.blast,.board-wrap.double-blast,.board-wrap.mega-blast{animation:none;transform:none;filter:none}.bass-wave{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);pointer-events:none;z-index:0}.board{position:relative;z-index:3}.board-wrap{isolation:isolate}.matrix-rain{z-index:1}.overlay{backdrop-filter:none}@media(prefers-reduced-motion:reduce){.bass-wave{display:none}}</style>
+<style>
+/* Keep the game viewport still while allowing dialog contents to scroll. */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;min-height:0;touch-action:manipulation}
+.app{height:100vh;height:100dvh;min-height:0;max-height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.app>*{flex-shrink:0}
+.app .board-wrap{width:min(100%,var(--fit-board,100%));align-self:center;flex:none}
+.board,.piece-card{touch-action:none}
+.overlay,.start-screen{overscroll-behavior:none}
+.overlay .modal,.start-screen .modal,.rank-list,.premium-list,.music-tracks{overscroll-behavior:contain;touch-action:pan-y}
+.overlay .modal,.start-screen .modal{max-height:calc(100dvh - 32px);overflow:auto}
+.start-screen .modal input{touch-action:manipulation;user-select:text;-webkit-user-select:text}
+@media(max-height:740px){
+ .app{gap:8px;padding-top:10px;padding-bottom:10px}
+ .app .piece-card{height:clamp(52px,10dvh,74px)}
+ .app .stat{padding-top:7px;padding-bottom:7px}
+}
+@media(max-height:560px){
+ .app{gap:5px;padding-top:5px;padding-bottom:5px}
+ .app .bottom,.app .subtitle{display:none}
+ .app .piece-card{height:48px}
+ .app .stat{padding-top:4px;padding-bottom:4px}
+ .app .game-actions button{min-height:32px}
+}
+</style>
+<style>
+.board-wrap[data-frame-skin="3"] .cell:not(.filled):not(.ghost){background:rgba(17,24,49,.58)}
+</style></head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div><div class="subtitle" data-i18n="subtitle">Sakin ol · Yerleştir · Temizle</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
 <button data-block-choice="0"><i class="swatch" style="--swatch:linear-gradient(135deg,#5ee7e2,#ff6e9f,#ffd166)"></i><span data-i18n="neon">Neon</span></button>
@@ -397,7 +425,7 @@ function prepareMusicAnalysis(player){
  try{
   ctx=getAudioContext();
   const gain=ctx.createGain(),analyser=ctx.createAnalyser();
-  analyser.fftSize=1024;analyser.smoothingTimeConstant=.35;
+  analyser.fftSize=2048;analyser.smoothingTimeConstant=.15;
   gain.connect(analyser);analyser.connect(ctx.destination);
   musicSource=ctx.createMediaElementSource(player);
   musicSource.connect(gain);musicGain=gain;musicAnalyser=analyser;
@@ -415,13 +443,13 @@ function setMusicLevel(player){
  }else player.volume = musicVolume/100;
 }
 function stopBassDrawing(){
- if(bassFrame){clearTimeout(bassFrame);bassFrame=0}
+ if(bassFrame){cancelAnimationFrame(bassFrame);bassFrame=0}
  bassStart=0;bassLevel=0;bassPulse=0;bassPrev=0;bassLast=0;
  const canvas=document.querySelector('#bassWave');
  if(canvas){const ctx=canvas.getContext('2d');if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height)}
 }
 function requestBassFrame(){
- if(!bassFrame&&!document.hidden)bassFrame=setTimeout(drawBassWave,0);
+ if(!bassFrame&&!document.hidden)bassFrame=requestAnimationFrame(drawBassWave);
 }
 function startMusicVisual(){musicVisualActive=true;bassFloor=.08;bassPrev=0;requestBassFrame()}
 function stopMusicVisual(){musicVisualActive=false;bassLevel=0;bassPulse=0;bassPrev=0}
@@ -443,26 +471,32 @@ function readMusicBass(){
 function drawBassWave(){
  bassFrame=0;
  if(document.hidden){stopBassDrawing();return}
- const now=performance.now(),elapsed=now-bassStart,burst=bassStart>0&&elapsed<bassDuration;
+ const now=performance.now();
+ if(bassLast&&now-bassLast<32){bassFrame=requestAnimationFrame(drawBassWave);return}
+ const dt=bassLast?Math.min(100,now-bassLast):33; bassLast=now;
+ const elapsed=now-bassStart,burst=bassStart>0&&elapsed<bassDuration;
  if(!musicVisualActive&&!burst){stopBassDrawing();return}
  const canvas=document.querySelector('#bassWave'),ctx=canvas.getContext('2d');
  if(!ctx)return;
  const w=canvas.clientWidth,h=canvas.clientHeight;
- if(!w||!h){bassFrame=setTimeout(drawBassWave,100);return}
+ if(!w||!h){bassFrame=requestAnimationFrame(drawBassWave);return}
  // A low-resolution surface keeps the effect light on phones.
  const dpr=1;
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  const raw=musicVisualActive?readMusicBass():0;
- bassFloor=bassFloor*.94+raw*.06;
- const onset=Math.max(0,raw-bassPrev-.025);
+ // Fast attack and time-based decay follow the kick even at variable frame rates.
+ const adapt=1-Math.exp(-dt/850);
+ bassFloor+= (raw-bassFloor)*adapt;
+ const onset=Math.max(0,raw-bassPrev-.012);
  bassPrev=raw;
- const kick=raw>.10?Math.min(1,Math.max(0,raw-bassFloor*.88)*2.5+onset*2):0;
- bassPulse=Math.max(kick,bassPulse*.73);
+ const kick=raw>.055?Math.min(1,Math.max(0,raw-bassFloor*.9)*3.4+onset*3):0;
+ bassPulse=Math.max(kick,bassPulse*Math.exp(-dt/135));
  const target=musicVisualActive?bassPulse:0;
- bassLevel+=(target-bassLevel)*(target>bassLevel?.8:.4);
+ bassLevel+=(target-bassLevel)*(target>bassLevel?.95:1-Math.exp(-dt/100));
  const level=Math.min(1,Math.max(bassLevel,burst?bassStrength*Math.pow(1-elapsed/bassDuration,1.4):0));
- bassPhase+=.08+level*.12;
+ // Tie the wave shape to the audio clock during playback.
+ bassPhase=musicVisualActive&&audio?audio.currentTime*5:bassPhase+dt*.004;
  const colors=['#65e8ff','#c6a1ff','#74d99f','#48ff83','#ff9ac7','#69f5d1','#ffb23f','#3abaff','#ba87ff'];
  const color=colors[frameSkin]||colors[0];
  // The frame boundary is 14px inside this canvas. Waves travel outward only.
@@ -495,7 +529,7 @@ function drawBassWave(){
   ctx.globalAlpha=1;
  }
  if(musicVisualActive||burst||bassLevel>.045){
-  bassFrame=setTimeout(drawBassWave,level>.045?50:100);
+  bassFrame=requestAnimationFrame(drawBassWave);
  }else stopBassDrawing();
 }
 
@@ -574,6 +608,26 @@ function drawMatrix(){
  const ctx=canvas.getContext('2d');if(!ctx)return;
  const l=board.offsetLeft-2,t=board.offsetTop-2,r=l+board.offsetWidth+4,b=t+board.offsetHeight+4;
  ctx.clearRect(0,0,w,h);
+ if(frameSkin===3){
+  // Paint the frame background only outside the board. The code itself
+  // also passes behind the translucent empty cells and the grid gaps.
+  ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(l,t,r-l,b-t);ctx.clip('evenodd');
+  ctx.fillStyle='#061b10';ctx.fillRect(0,0,w,h);ctx.restore();
+  ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  const chars='01アイウエカキ',cycle=h+66;
+  for(let col=0,x=6;x<w;x+=15,col++){
+   const head=((col*53+matrixTick*(3+col%2))%cycle)-3;
+   for(let tail=0;tail<5;tail++){
+    const y=head-tail*11;if(y<0||y>=h)continue;
+    const inside=x>=l&&x<=r&&y>=t&&y<=b;
+    ctx.globalAlpha=(inside?.42:.88)*(1-tail*.15);
+    ctx.fillStyle=tail===0?'#b1ffc6':'#43ed78';
+    ctx.fillText(chars[(col*5+tail*3+Math.floor(matrixTick/4))%chars.length],x,y);
+   }
+  }
+  ctx.globalAlpha=1;matrixTick++;
+  matrixTimer=setTimeout(drawMatrix,360);return;
+ }
  ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.rect(l,t,r-l,b-t);ctx.clip('evenodd');
  const bg=['#061b10','#341a30','#082637','#321607','#062a42','#1e103d'];
  const fg=['#46fa79','#ff9bc7','#54ffcc','#ffba45','#40dfff','#ca9cff'];
@@ -615,44 +669,83 @@ let worldTimer=0;function queueWorldScore(){if(location.protocol==='file:')retur
 function showRankRows(records){const list=document.querySelector('#rankList');list.innerHTML='';if(!records.length){const empty=document.createElement('div');empty.className='rank-empty';empty.textContent=language==='tr'?'Henüz skor kaydı yok.':'No scores yet.';list.append(empty);return}records.forEach((item,i)=>{const row=document.createElement('div'),number=document.createElement('span'),name=document.createElement('span'),value=document.createElement('span');row.className='rank-entry';number.className='rank-number';name.className='rank-player';value.className='rank-score';number.textContent='#'+(i+1);name.textContent=item.name||'Player';value.textContent=item.score+' · ×'+(item.maxCombo||0);value.title='Max combo';row.append(number,name,value);list.append(row)})}
 
 let rankPageRecords=[],rankRequest=0;
+const rankCache=new Map(),rankPending=new Map(),rankTTL=20000;
+function rankKey(mode,offset){return (mode==='local'?playerCountry:'world')+'|'+offset}
+function cachedRank(mode,offset){
+ const key=rankKey(mode,offset);
+ if(rankCache.has(key))return rankCache.get(key);
+ try{
+  const item=JSON.parse(sessionStorage.getItem('blockerRank:'+key)||'null');
+  if(item&&Array.isArray(item.rows)&&Date.now()-item.at<120000){rankCache.set(key,item);return item}
+ }catch{}
+ return null;
+}
+function fetchRank(mode,offset){
+ const key=rankKey(mode,offset),cached=cachedRank(mode,offset);
+ if(cached&&Date.now()-cached.at<rankTTL)return Promise.resolve(cached.rows);
+ if(rankPending.has(key))return rankPending.get(key);
+ const params=new URLSearchParams({offset:String(offset)});
+ if(mode==='local')params.set('country',playerCountry);
+ const task=fetch('/api/leaderboard?'+params,{cache:'no-store'}).then(response=>{
+  if(!response.ok)throw Error();return response.json();
+ }).then(rows=>{
+  if(!Array.isArray(rows))throw Error();
+  const item={at:Date.now(),rows};rankCache.set(key,item);
+  try{sessionStorage.setItem('blockerRank:'+key,JSON.stringify(item))}catch{}
+  return rows;
+ }).finally(()=>rankPending.delete(key));
+ rankPending.set(key,task);return task;
+}
+function warmRankings(){
+ if(location.protocol==='file:'||location.protocol==='content:')return;
+ const warm=()=>{if(document.hidden)return;
+  fetchRank('world',0).catch(()=>{});
+  if(playerCountry)fetchRank('local',0).catch(()=>{});
+ };
+ if('requestIdleCallback'in window)window.requestIdleCallback(warm,{timeout:4000});
+ else setTimeout(warm,1500);
+}
 function openRanking(){
  document.querySelector('#rankOverlay').classList.add('show');
  renderRanking('local');
 }
 function closeRanking(){
- rankRequest++;
- document.querySelector('#rankOverlay').classList.remove('show');
+ rankRequest++;document.querySelector('#rankOverlay').classList.remove('show');
 }
 async function renderRanking(mode){
  rankMode=mode;document.querySelectorAll('.rank-tab').forEach(x=>x.classList.toggle('active',x.dataset.board===mode));
- const list=document.querySelector('#rankList'),note=document.querySelector('#worldNote'),label=document.querySelector('#rankCountry');
+ const note=document.querySelector('#worldNote'),label=document.querySelector('#rankCountry');
  const more=document.querySelector('#rankMore');more.hidden=true;rankPageRecords=[];rankRequest++;
- list.replaceChildren();note.hidden=true;label.textContent=mode==='local'&&playerCountry?countryName(playerCountry):'';
- const message=(tr,en)=>language==='tr'?tr:en;
+ document.querySelector('#rankList').replaceChildren();note.hidden=true;
+ label.textContent=mode==='local'&&playerCountry?countryName(playerCountry):'';
  if(location.protocol==='file:'||location.protocol==='content:'){
-  note.hidden=false;note.textContent=message('Ortak sıralama için oyunu sunucu adresinden aç.','Open the shared server address for rankings.');return;
+  note.hidden=false;note.textContent=language==='tr'?'Ortak sıralama için oyunu sunucu adresinden aç.':'Open the shared server address for rankings.';return;
  }
- if(mode==='local'&&!playerCountry){note.hidden=false;note.textContent=message('Ülke otomatik belirlenemedi. Dünya sıralamasını kullan.','Country could not be detected. Use the world ranking.');return}
+ if(mode==='local'&&!playerCountry){note.hidden=false;note.textContent=language==='tr'?'Ülke otomatik belirlenemedi. Dünya sıralamasını kullan.':'Country could not be detected. Use the world ranking.';return}
  await loadRankPage(mode,rankRequest);
 }
 async function loadRankPage(mode,request){
  const list=document.querySelector('#rankList'),note=document.querySelector('#worldNote'),more=document.querySelector('#rankMore');
- const offset=rankPageRecords.length;
- more.disabled=true;
- if(!offset)list.textContent=language==='tr'?'Yükleniyor…':'Loading…';
+ const offset=rankPageRecords.length,cached=cachedRank(mode,offset);
+ more.disabled=true;note.hidden=true;
+ if(cached){
+  rankPageRecords.push(...cached.rows);showRankRows(rankPageRecords);more.hidden=cached.rows.length<50;
+ }else if(!offset)list.textContent=language==='tr'?'Yükleniyor…':'Loading…';
  try{
-  const params=new URLSearchParams({offset:String(offset)});
-  if(mode==='local')params.set('country',playerCountry);
-  const url='/api/leaderboard?'+params;
-  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error();
-  const records=await response.json();if(rankRequest!==request)return;
-  rankPageRecords.push(...records);showRankRows(rankPageRecords);more.hidden=records.length<50;
- }catch{if(rankRequest===request){if(!offset)list.replaceChildren();note.hidden=false;note.textContent=language==='tr'?'Ortak sunucuya bağlanılamadı.':'Could not connect to the shared server.'}}
- finally{if(rankRequest===request)more.disabled=false}
+  const rows=await fetchRank(mode,offset);if(rankRequest!==request)return;
+  rankPageRecords.splice(offset,rankPageRecords.length-offset,...rows);
+  showRankRows(rankPageRecords);more.hidden=rows.length<50;
+ }catch{
+  if(rankRequest===request&&!cached){
+   if(!offset)list.replaceChildren();
+   note.hidden=false;note.textContent=language==='tr'?'Ortak sunucuya bağlanılamadı.':'Could not connect to the shared server.';
+  }
+ }finally{if(rankRequest===request)more.disabled=false}
 }
+
 function startGame(){
  playerCountry=detectCountry();showAutoCountry();
- playerName=document.querySelector('#playerName').value.trim().slice(0,16);if(!playerName)playerName=language==='tr'?'Oyuncu':'Player';localStorage.setItem('blokBahcesiPlayerName',playerName);document.querySelector('#activePlayer').textContent=playerName;document.body.classList.add('playing');syncMatrixFrame();document.querySelector('#intro').setAttribute('aria-hidden','true')}function restart(){if(score>0&&!gameEnded)saveLocalScore();grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;gameEnded=false;lastLargeSet=false;setsMade=0;document.querySelector('#combo').textContent='×0';maxCombo=0;document.querySelector('#maxCombo').textContent='×'+bestCombo;document.querySelector('#score').textContent=0;document.querySelector('#overlay').classList.remove('show','defeat');renderBoard();newSet()}
+ playerName=document.querySelector('#playerName').value.trim().slice(0,16);if(!playerName)playerName=language==='tr'?'Oyuncu':'Player';localStorage.setItem('blokBahcesiPlayerName',playerName);document.querySelector('#activePlayer').textContent=playerName;document.body.classList.add('playing');syncMatrixFrame();warmRankings();document.querySelector('#intro').setAttribute('aria-hidden','true')}function restart(){if(score>0&&!gameEnded)saveLocalScore();grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;gameEnded=false;lastLargeSet=false;setsMade=0;document.querySelector('#combo').textContent='×0';maxCombo=0;document.querySelector('#maxCombo').textContent='×'+bestCombo;document.querySelector('#score').textContent=0;document.querySelector('#overlay').classList.remove('show','defeat');renderBoard();newSet()}
 function sleepGameAudio(){
  const player=document.querySelector('#musicPlayer');if(player&&!player.paused)player.pause();
  stopMusicVisual();stopBassDrawing();stopMatrix();
@@ -667,4 +760,32 @@ window.addEventListener('pagehide',sleepGameAudio);
 window.addEventListener('pagehide',()=>{if(score>0&&location.protocol!=='file:'){try{navigator.sendBeacon('/api/score',new Blob([JSON.stringify({id:getPlayerId(),name:playerName,country:playerCountry,score,maxCombo})],{type:'application/json'}))}catch{}}});document.querySelector('#play').onclick=startGame;document.querySelector('#skinOpen').onclick=()=>{const panel=document.querySelector('#skinPanel');panel.hidden=!panel.hidden;document.querySelector('#skinOpen').setAttribute('aria-expanded',String(!panel.hidden))};document.querySelectorAll('[data-block-choice]').forEach(b=>b.onclick=()=>chooseBlockSkin(Number(b.dataset.blockChoice)));document.querySelectorAll('[data-frame-choice]').forEach(b=>b.onclick=()=>{frameSkin=Number(b.dataset.frameChoice);localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));applySkins()});document.querySelector('#rankOpen').onclick=openRanking;document.querySelector('#showRank').onclick=openRanking;document.querySelector('#rankClose').onclick=closeRanking;document.querySelector('#rankMore').onclick=()=>loadRankPage(rankMode,rankRequest);document.querySelectorAll('.rank-tab').forEach(x=>x.onclick=()=>renderRanking(x.dataset.board));document.querySelector('#rankOverlay').onclick=e=>{if(e.target.id==='rankOverlay')closeRanking()};document.querySelector('#lang').onclick=()=>setLanguage(language==='tr'?'en':'tr');document.querySelector('#introLang').onclick=()=>setLanguage(language==='tr'?'en':'tr');const restartConfirm=document.querySelector('#restartConfirm');document.querySelector('#restart').onclick=()=>{restartConfirm.classList.add('show');document.querySelector('#restartCancel').focus()};document.querySelector('#restartCancel').onclick=()=>restartConfirm.classList.remove('show');document.querySelector('#restartAccept').onclick=()=>{restartConfirm.classList.remove('show');restart()};restartConfirm.onclick=e=>{if(e.target===restartConfirm)restartConfirm.classList.remove('show')};document.addEventListener('keydown',e=>{if(e.key==='Escape')restartConfirm.classList.remove('show')});document.querySelector('#again').onclick=restart;document.querySelector('#sound').onclick=toggleSfx;showAutoCountry();initAudioSettings();initShop();applySkins();renderBoard();newSet();
 })();
 if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
-</script></body></html>
+</script>
+<script>
+(function(){
+ const app=document.querySelector('.app');
+ let pending=0,last='';
+ function fitBoard(){
+  pending=0;
+  if(!app||!app.clientHeight)return;
+  const board=app.querySelector('.board-wrap'),style=getComputedStyle(app);
+  const children=Array.from(app.children).filter(el=>getComputedStyle(el).display!=='none'&&getComputedStyle(el).position!=='absolute'&&getComputedStyle(el).position!=='fixed');
+  const gap=parseFloat(style.rowGap)||0;
+  const other=children.reduce((sum,el)=>sum+(el===board?0:el.getBoundingClientRect().height),0);
+  const space=Math.max(1,Math.floor(app.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-other-gap*Math.max(0,children.length-1)-2));
+  if(last!==String(space)){last=String(space);app.style.setProperty('--fit-board',space+'px')}
+ }
+ function schedule(){if(!pending)pending=requestAnimationFrame(fitBoard)}
+ window.addEventListener('resize',schedule);
+ window.addEventListener('orientationchange',schedule);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',schedule);
+ if('ResizeObserver'in window){
+  const observer=new ResizeObserver(schedule);
+  observer.observe(app);
+  for(const child of app.children)if(!child.classList.contains('board-wrap'))observer.observe(child);
+ }
+ new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
+ schedule();
+})();
+</script>
+</body></html>

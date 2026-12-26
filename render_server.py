@@ -1,5 +1,8 @@
 import json
 import os
+import time
+from functools import lru_cache
+from threading import Lock
 from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
@@ -14,6 +17,24 @@ def initialize():
         db.execute('''CREATE TABLE IF NOT EXISTS leaderboard (
             name_key TEXT PRIMARY KEY, name TEXT NOT NULL, score BIGINT NOT NULL,
             max_combo INTEGER NOT NULL, country TEXT NOT NULL)''')
+        db.execute('CREATE INDEX IF NOT EXISTS leaderboard_rank_idx ON leaderboard (score DESC, max_combo DESC, name, name_key)')
+        db.execute('CREATE INDEX IF NOT EXISTS leaderboard_country_rank_idx ON leaderboard (country, score DESC, max_combo DESC, name, name_key)')
+
+
+rank_lock = Lock()
+
+
+@lru_cache(maxsize=512)
+def cached_ranking(country, offset, time_bucket):
+    # Short-lived snapshots avoid opening a database connection on every tap.
+    with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+        sql = 'SELECT name,score,max_combo,country FROM leaderboard'
+        args = []
+        if country:
+            sql += ' WHERE country=%s'
+            args.append(country)
+        rows = db.execute(sql + ' ORDER BY score DESC,max_combo DESC,name ASC,name_key ASC LIMIT 50 OFFSET %s', args + [offset]).fetchall()
+    return [{'name': n, 'score': s, 'maxCombo': c, 'country': k} for n, s, c, k in rows]
 
 
 class RenderHandler(Handler):
@@ -30,14 +51,9 @@ class RenderHandler(Handler):
         except ValueError:
             return self.send_json(400, {'error': 'Invalid query'})
         try:
-            with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
-                sql = 'SELECT name,score,max_combo,country FROM leaderboard'
-                args = []
-                if country:
-                    sql += ' WHERE country=%s'
-                    args.append(country)
-                rows = db.execute(sql + ' ORDER BY score DESC,max_combo DESC,name ASC,name_key ASC LIMIT 50 OFFSET %s', args + [offset]).fetchall()
-            self.send_json(200, [{'name': n, 'score': s, 'maxCombo': c, 'country': k} for n, s, c, k in rows])
+            with rank_lock:
+                rows = cached_ranking(country, offset, int(time.monotonic() // 10))
+            self.send_json(200, rows)
         except psycopg.Error:
             self.send_json(503, {'error': 'Database unavailable'})
 
