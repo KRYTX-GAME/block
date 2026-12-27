@@ -63,7 +63,7 @@ def room_find(room, token):
 def new_room(code, token, name, duration):
     return {
         'code': code, 'host': token, 'status': 'lobby', 'seq': 1,
-        'duration': duration, 'endsAt': 0,
+        'mode': 'classic', 'duration': duration, 'endsAt': 0,
         'players': [{'id': token, 'name': name, 'score': 0, 'active': True}],
         'winner': None, 'updated': time.time(),
     }
@@ -132,6 +132,19 @@ def room_handle(handler, action, data):
         if action == 'state':
             if finished_now:
                 handler.room_save(code, room)
+            return {'ok': True, 'state': room, 'now': now}
+        if action == 'mode':
+            if room['host'] != token:
+                raise RoomError('Oyun türünü sadece oda sahibi seçer', 403)
+            if room['status'] != 'lobby':
+                raise RoomError('Oyun türü sadece bekleme odasında değişir')
+            mode = data.get('mode')
+            if mode not in ('classic', 'fall'):
+                raise RoomError('Geçersiz oyun türü')
+            room['mode'] = mode
+            room['seq'] += 1
+            room['updated'] = now
+            handler.room_save(code, room)
             return {'ok': True, 'state': room, 'now': now}
         if action == 'duration':
             if room['host'] != token:
@@ -215,29 +228,51 @@ def connect():
         db.close()
 
 
-def save_score(db, name, score, combo, country=''):
-    key = country + ':' + name_key(name)
-    # Associate a legacy record with the country when that player returns.
-    legacy = db.execute('SELECT score,max_combo FROM leaderboard WHERE name_key=? AND country=""', (name_key(name),)).fetchone()
-    if legacy and not country:
-        key = name_key(name)
-    if country and legacy:
+ALLOWED_MODES = ('classic', 'fall', 'timedClassic', 'timedFall')
+def save_score(db, name, score, combo, country='', mode='classic'):
+    if mode not in ALLOWED_MODES:
+        mode = 'classic'
+    key = mode + ':' + country + ':' + name_key(name)
+    # Merge with any legacy record for the same player/country.
+    legacy_key = country + ':' + name_key(name)
+    legacy = db.execute('SELECT score,max_combo FROM leaderboard WHERE name_key=?', (legacy_key,)).fetchone()
+    if legacy:
         score, combo = max(score, legacy[0]), max(combo, legacy[1])
-        db.execute('DELETE FROM leaderboard WHERE name_key=? AND country=""', (name_key(name),))
-    db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country) VALUES(?,?,?,?,?)
+        db.execute('DELETE FROM leaderboard WHERE name_key=?', (legacy_key,))
+    legacy2 = db.execute('SELECT score,max_combo FROM leaderboard WHERE name_key=?', (name_key(name),)).fetchone()
+    if legacy2:
+        score, combo = max(score, legacy2[0]), max(combo, legacy2[1])
+        db.execute('DELETE FROM leaderboard WHERE name_key=?', (name_key(name),))
+    db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode) VALUES(?,?,?,?,?,?)
         ON CONFLICT(name_key) DO UPDATE SET name=excluded.name,
         score=MAX(leaderboard.score,excluded.score),
-        max_combo=MAX(leaderboard.max_combo,excluded.max_combo)''',
-        (key, name, score, combo, country))
+        max_combo=MAX(leaderboard.max_combo,excluded.max_combo),
+        country=excluded.country, mode=excluded.mode''',
+        (key, name, score, combo, country, mode))
 
 
 def initialize():
     with connect() as db:
         exists = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='leaderboard'").fetchone()
-        db.execute('CREATE TABLE IF NOT EXISTS leaderboard (name_key TEXT PRIMARY KEY, name TEXT NOT NULL, score INTEGER NOT NULL, max_combo INTEGER NOT NULL, country TEXT NOT NULL DEFAULT "")')
+        db.execute('CREATE TABLE IF NOT EXISTS leaderboard (name_key TEXT PRIMARY KEY, name TEXT NOT NULL, score INTEGER NOT NULL, max_combo INTEGER NOT NULL, country TEXT NOT NULL DEFAULT "", mode TEXT NOT NULL DEFAULT "classic")')
         db.execute('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, state TEXT NOT NULL, updated REAL NOT NULL)')
-        if 'country' not in {row[1] for row in db.execute('PRAGMA table_info(leaderboard)')}:
+        cols = {row[1] for row in db.execute('PRAGMA table_info(leaderboard)')}
+        if 'country' not in cols:
             db.execute('ALTER TABLE leaderboard ADD COLUMN country TEXT NOT NULL DEFAULT ""')
+            cols.add('country')
+        if 'mode' not in cols:
+            db.execute('ALTER TABLE leaderboard ADD COLUMN mode TEXT NOT NULL DEFAULT "classic"')
+            cols.add('mode')
+        # Migrate old keys to include mode prefix.
+        for name_key_old, name, country, mode in db.execute('SELECT name_key,name,country,mode FROM leaderboard').fetchall():
+            m = mode or 'classic'
+            new_key = m + ':' + (country or '') + ':' + name_key(name)
+            if name_key_old == new_key:
+                continue
+            try:
+                db.execute('UPDATE leaderboard SET name_key=?, mode=? WHERE name_key=?', (new_key, m, name_key_old))
+            except Exception:
+                db.execute('DELETE FROM leaderboard WHERE name_key=?', (name_key_old,))
         if not exists and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='scores'").fetchone():
             for name, score in db.execute('SELECT name,score FROM scores').fetchall():
                 if name.strip():
@@ -285,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(503, {'error': 'Sunucu hatası'})
 
     def room_post(self, action):
-        if action not in ('create', 'join', 'start', 'score', 'duration', 'leave'):
+        if action not in ('create', 'join', 'start', 'score', 'duration', 'mode', 'leave'):
             self.send_json(404, {'error': 'Not found'})
             return
         try:
@@ -320,6 +355,9 @@ class Handler(BaseHTTPRequestHandler):
             if country is not None and country not in COUNTRIES:
                 self.send_json(400, {'error': 'Invalid country'})
                 return
+            mode = parse_qs(request.query).get('mode', ['classic'])[0]
+            if mode not in ALLOWED_MODES:
+                mode = 'classic'
             try:
                 offset = int(parse_qs(request.query).get('offset', ['0'])[0])
                 if not 0 <= offset <= 1000000000:
@@ -328,11 +366,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(400, {'error': 'Invalid offset'})
                 return
             with connect() as db:
-                query = 'SELECT name,score,max_combo,country FROM leaderboard'
-                args = ()
+                query = 'SELECT name,score,max_combo,country FROM leaderboard WHERE mode=?'
+                args = (mode,)
                 if country:
-                    query += ' WHERE country=?'
-                    args = (country,)
+                    query += ' AND country=?'
+                    args = args + (country,)
                 rows = db.execute(query + ' ORDER BY score DESC,max_combo DESC,name ASC,name_key ASC LIMIT 50 OFFSET ?', args + (offset,)).fetchall()
             self.send_json(200, [{'name': n, 'score': s, 'maxCombo': c, 'country': k} for n, s, c, k in rows])
         elif path == '/api/room/state':
@@ -359,14 +397,15 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(length))
             name = str(data['name']).strip()[:16]
             country = data.get('country', '')
+            mode = data.get('mode', 'classic')
             score, combo = data['score'], data.get('maxCombo', 0)
-            if not name or any(ord(ch) < 32 for ch in name) or (country != '' and country not in COUNTRIES) or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= min(score, 1000000):
+            if not name or any(ord(ch) < 32 for ch in name) or (country != '' and country not in COUNTRIES) or mode not in ALLOWED_MODES or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= min(score, 1000000):
                 raise ValueError()
         except (ValueError, KeyError, TypeError):
             self.send_json(400, {'error': 'Invalid score'})
             return
         with connect() as db:
-            save_score(db, name, score, combo, country)
+            save_score(db, name, score, combo, country, mode)
         self.send_json(200, {'ok': True})
 
 

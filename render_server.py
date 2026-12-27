@@ -16,9 +16,13 @@ def initialize():
     with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
         db.execute('''CREATE TABLE IF NOT EXISTS leaderboard (
             name_key TEXT PRIMARY KEY, name TEXT NOT NULL, score BIGINT NOT NULL,
-            max_combo INTEGER NOT NULL, country TEXT NOT NULL)''')
-        db.execute('CREATE INDEX IF NOT EXISTS leaderboard_rank_idx ON leaderboard (score DESC, max_combo DESC, name, name_key)')
-        db.execute('CREATE INDEX IF NOT EXISTS leaderboard_country_rank_idx ON leaderboard (country, score DESC, max_combo DESC, name, name_key)')
+            max_combo INTEGER NOT NULL, country TEXT NOT NULL, mode TEXT NOT NULL DEFAULT 'classic')''')
+        db.execute("ALTER TABLE leaderboard ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'classic'")
+        # Migrate old keys to include mode prefix.
+        db.execute("UPDATE leaderboard SET mode='classic' WHERE mode IS NULL")
+        db.execute("UPDATE leaderboard SET name_key='classic:'||name_key WHERE name_key NOT LIKE 'classic:%' AND name_key NOT LIKE 'fall:%' AND name_key NOT LIKE 'timed%'")
+        db.execute('CREATE INDEX IF NOT EXISTS leaderboard_rank_idx ON leaderboard (mode, score DESC, max_combo DESC, name, name_key)')
+        db.execute('CREATE INDEX IF NOT EXISTS leaderboard_country_rank_idx ON leaderboard (mode, country, score DESC, max_combo DESC, name, name_key)')
         db.execute('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, state TEXT NOT NULL, updated DOUBLE PRECISION NOT NULL)')
 
 
@@ -26,13 +30,15 @@ rank_lock = Lock()
 
 
 @lru_cache(maxsize=512)
-def cached_ranking(country, offset, time_bucket):
+def cached_ranking(mode, country, offset, time_bucket):
+    if mode not in ('classic', 'fall', 'timedClassic', 'timedFall'):
+        mode = 'classic'
     # Short-lived snapshots avoid opening a database connection on every tap.
     with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
-        sql = 'SELECT name,score,max_combo,country FROM leaderboard'
-        args = []
+        sql = 'SELECT name,score,max_combo,country FROM leaderboard WHERE mode=%s'
+        args = [mode]
         if country:
-            sql += ' WHERE country=%s'
+            sql += ' AND country=%s'
             args.append(country)
         rows = db.execute(sql + ' ORDER BY score DESC,max_combo DESC,name ASC,name_key ASC LIMIT 50 OFFSET %s', args + [offset]).fetchall()
     return [{'name': n, 'score': s, 'maxCombo': c, 'country': k} for n, s, c, k in rows]
@@ -72,9 +78,12 @@ class RenderHandler(Handler):
                 raise ValueError()
         except ValueError:
             return self.send_json(400, {'error': 'Invalid query'})
+        mode = query.get('mode', ['classic'])[0]
+        if mode not in ('classic', 'fall', 'timedClassic', 'timedFall'):
+            mode = 'classic'
         try:
             with rank_lock:
-                rows = cached_ranking(country, offset, int(time.monotonic() // 10))
+                rows = cached_ranking(mode, country, offset, int(time.monotonic() // 10))
             self.send_json(200, rows)
         except psycopg.Error:
             self.send_json(503, {'error': 'Database unavailable'})
@@ -92,18 +101,21 @@ class RenderHandler(Handler):
             data = json.loads(self.rfile.read(length))
             name = str(data['name']).strip()[:16]
             country = data.get('country', '')
+            mode = data.get('mode', 'classic')
             score, combo = data['score'], data.get('maxCombo', 0)
-            if not name or any(ord(ch) < 32 for ch in name) or (country != '' and country not in COUNTRIES) or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= min(score, 1000000):
+            if not name or any(ord(ch) < 32 for ch in name) or (country != '' and country not in COUNTRIES) or mode not in ('classic', 'fall', 'timedClassic', 'timedFall') or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= min(score, 1000000):
                 raise ValueError()
         except (ValueError, TypeError, KeyError):
             return self.send_json(400, {'error': 'Invalid score'})
         try:
+            key = mode + ':' + country + ':' + name_key(name)
             with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
-                db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country)
-                    VALUES(%s,%s,%s,%s,%s) ON CONFLICT(name_key) DO UPDATE SET
+                db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode)
+                    VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT(name_key) DO UPDATE SET
                     name=EXCLUDED.name, score=GREATEST(leaderboard.score,EXCLUDED.score),
-                    max_combo=GREATEST(leaderboard.max_combo,EXCLUDED.max_combo)''',
-                    (country + ':' + name_key(name), name, score, combo, country))
+                    max_combo=GREATEST(leaderboard.max_combo,EXCLUDED.max_combo),
+                    country=EXCLUDED.country, mode=EXCLUDED.mode''',
+                    (key, name, score, combo, country, mode))
             self.send_json(200, {'ok': True})
         except psycopg.Error:
             self.send_json(503, {'error': 'Database unavailable'})
