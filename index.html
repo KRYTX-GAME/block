@@ -567,7 +567,27 @@ body{background-color:#10152a}
 #marketOverlay .box-card .market-actions button{flex:1 1 auto}
 #marketOverlay [data-market-action="box"][data-value^="vip"]{background:linear-gradient(#f6bd42,#ae701c)!important;color:#24180a!important}
 </style>
-<style>.board .cell.just-placed{animation:tileIn .2s ease-out}@keyframes tileIn{from{transform:scale(.72);opacity:.5}}@media(prefers-reduced-motion:reduce){.board .cell.just-placed{animation:none}}.effects-off .board .cell.just-placed{animation:none}</style></head><body>
+<style>.board .cell.just-placed{animation:tileIn .2s ease-out}@keyframes tileIn{from{transform:scale(.72);opacity:.5}}@media(prefers-reduced-motion:reduce){.board .cell.just-placed{animation:none}}.effects-off .board .cell.just-placed{animation:none}
+/* Short screens: compact the top rows so the board keeps its full width. */
+@media(max-height:700px){
+ .app{gap:6px;padding-top:8px;padding-bottom:8px}
+ .app .player-badge{display:none}
+ .app .wallet-bar{padding:6px 8px;gap:5px}
+ .app .wallet-bar .wallet-total{font-size:14px}
+ .app .wallet-bar .shop-open{min-height:32px;padding:4px 5px;font-size:12px}
+ .app .score-row{gap:6px}
+ .app .stat{padding:6px 8px}
+ .app .stat-label{font-size:8px}
+ .app .stat-value{font-size:clamp(16px,4.6vw,22px);margin-top:1px}
+ .app .game-actions button{min-height:36px;font-size:13px}
+ .app .hint{font-size:11px;min-height:14px}
+ .app .pieces{gap:8px}
+ .app .piece-card{height:clamp(46px,9dvh,62px)}
+}
+@media(max-height:600px){
+ .app .hint{display:none}
+}
+</style></head><body>
 <main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
 <button data-block-choice="0"><i class="swatch" style="--swatch:linear-gradient(135deg,#5ee7e2,#ff6e9f,#ffd166)"></i><span data-i18n="neon">Neon</span></button>
