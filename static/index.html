@@ -149,7 +149,7 @@ body{position:fixed;inset:0;min-height:0;touch-action:manipulation}
  background:linear-gradient(145deg,var(--clear-light),var(--clear-main))!important;
 }
 </style><style>
-.studio-splash{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#263b79,#101831 65%,#090e20);animation:studioExit 1.8s both;pointer-events:auto}
+.studio-splash{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#4a5f9a,#24335a 65%,#121a34);animation:studioExit 1.8s both;pointer-events:auto}
 .studio-lockup{display:flex;flex-direction:column;align-items:center;gap:5px;color:#f4f7ff;letter-spacing:.16em}
 .studio-mark{display:grid;place-items:center;width:58px;height:58px;border-radius:17px;background:linear-gradient(145deg,#71edee,#5285ff 55%,#9f6bff);box-shadow:0 5px 0 #3549a0,0 0 30px #689bff66;color:#fff;font-size:35px;font-weight:950;letter-spacing:0}
 .studio-lockup strong{font-size:clamp(32px,9vw,52px);font-weight:950;line-height:1.1}
@@ -219,7 +219,7 @@ body.playing .studio-splash{display:none}
  .start-screen .menu-title{font-size:40px}
 }
 </style><style>
-.studio-splash{background:#303238}
+.studio-splash{background:#3a4158}
 .studio-lockup{color:#fff;gap:6px}
 .studio-lockup strong{color:#fff;font-size:clamp(30px,8vw,48px);letter-spacing:.14em;font-weight:850}
 .studio-lockup>span:last-child{color:#fff;font-size:11px;letter-spacing:.32em;font-weight:600}
@@ -956,7 +956,7 @@ body.falling #intro,body.falling #modeBar{visibility:hidden!important}
      <p id="fallOverSub"></p>
      <div class="fall-final" id="fallFinalScore" hidden></div>
      <ol id="fallRanks"></ol>
-     <div class="fall-over-btns"><button class="play" id="fallAgain" type="button">Yeni tur</button><button class="play secondary-play" id="fallMenu" type="button">Odadan çık</button></div>
+     <div class="fall-over-btns"><button class="play secondary-play" id="fallRank" type="button">Sıralama</button><button class="play" id="fallAgain" type="button">Yeni tur</button><button class="play secondary-play" id="fallMenu" type="button">Odadan çık</button></div>
     </div>
    </div>
    <div class="fall-next"><span id="fallNextLabel">Sıradaki</span><canvas id="fallNext" width="192" height="192"></canvas></div>
@@ -2857,6 +2857,7 @@ function renderFallPlayers(){
 function startSoloFall(timed){
  fallActive=true;fallOnline=false;fallIsTimed=!!timed;fallRoundOver=false;fallTimeUp=false;fallSecondsPlayed=0;
  fallEndsAt=timed?Date.now()+TIMED_SECONDS*1000:0;
+ const _fr2=document.querySelector('#fallRank');if(_fr2)_fr2.hidden=true;
  document.body.classList.add('falling');
  document.querySelector('#fallGame').hidden=false;
  document.querySelector('#fallPlayers').hidden=true;fallChips='';
@@ -2880,8 +2881,16 @@ function showSoloFallResult(title){
  const wrap=document.querySelector('#fallOver');wrap.hidden=false;
  document.querySelector('#fallOverTitle').textContent=title;
  document.querySelector('#fallOverSub').textContent=roomT('Skorun','Your score');
- document.querySelector('#fallRanks').hidden=true;
- const fin=document.querySelector('#fallFinalScore');fin.hidden=false;fin.textContent=fallGame.score();
+ const finalScore=fallGame.score();
+ const fin=document.querySelector('#fallFinalScore');fin.hidden=false;fin.textContent=finalScore;
+ score=finalScore;maxCombo=0;
+ playerName=document.querySelector('#playerName').value.trim().slice(0,16);if(!playerName)playerName=language==='tr'?'Oyuncu':'Player';
+ if(score>0)saveLocalScore();
+ const ranks=document.querySelector('#fallRanks');ranks.hidden=false;ranks.innerHTML='';
+ const local=readLocalScores(modeKey());
+ if(local.length){local.slice(0,10).forEach((item,i)=>{const li=document.createElement('li');li.innerHTML='<i>'+(i+1)+'</i><span>'+escHtml(item.name)+'</span><b>'+item.score+'</b>';ranks.append(li)})}
+ else{const li=document.createElement('li');li.textContent=language==='tr'?'Henüz skor kaydı yok.':'No scores yet.';ranks.append(li)}
+ const rankBtn=document.querySelector('#fallRank');if(rankBtn){rankBtn.hidden=false;rankBtn.textContent=roomT('Sıralama','Ranking')}
  const again=document.querySelector('#fallAgain');again.hidden=false;again.textContent=roomT('Tekrar oyna','Play again');
  document.querySelector('#fallMenu').textContent=roomT('Ana menü','Main menu');
 }
@@ -2995,6 +3004,7 @@ function showFallResult(state){
   ol.append(li);
  });
  const again=document.querySelector('#fallAgain');again.hidden=!roomHost;again.textContent=roomT('Yeni tur','New round');
+ const fr=document.querySelector('#fallRank');if(fr)fr.hidden=true;
  document.querySelector('#fallMenu').textContent=roomT('Odadan çık','Leave room');
 }
 /* ----- online classic room (own 8x8 board, timed) ----- */
@@ -3061,9 +3071,10 @@ function bindOnline(){
  const tap=(id,fn)=>on(id,'pointerdown',e=>{e.preventDefault();fn()});
  function hold(id,fn){const el=document.querySelector(id);let t=0,r=0;const end=()=>{clearTimeout(t);clearInterval(r)};el.addEventListener('pointerdown',e=>{e.preventDefault();fn();clearTimeout(t);t=setTimeout(()=>{r=setInterval(fn,95)},330)});el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('pointerleave',end)}
  on('#fallLeave','click',exitOnline);
- on('#fallMenu','click',exitOnline);
+ on('#fallMenu','click',()=>{if(fallOnline)exitOnline();else document.querySelector('#menuConfirm').classList.add('show')});
  on('#fallAgain','click',()=>{if(fallOnline)roomStart();else startSoloFall(fallIsTimed)});
- on('#overlayMenu','click',()=>returnToMenu(true));
+ on('#fallRank','click',()=>{if(fallOnline)return;openRanking()});
+ on('#overlayMenu','click',()=>document.querySelector('#menuConfirm').classList.add('show'));
  on('#roomMode','change',e=>roomModeSet(e.target.value));
  document.querySelectorAll('[data-timed-pick]').forEach(b=>b.addEventListener('click',()=>setTimedKind(b.dataset.timedPick)));
  tap('#fallRotate',()=>fallGame.rotate());
