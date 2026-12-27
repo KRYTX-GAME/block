@@ -8,6 +8,6 @@ BLOCKER ÜCRETSİZ STATİK YAYIN
    Deploy Static Site seç.
 4. Oluşan yeni onrender.com adresini oyuncularla paylaş. Oyun iki adreste de aynıdır (index.html ve static/index.html aynı dosyadır). Sıralama düğmesi oyun içinde açılır. Statik site önce kendi adresindeki /api/leaderboard yolunu dener; orada API yoksa blok-bahcesi.onrender.com sunucusuna bağlanır. Bu yüzden 2. adım statik sitedeki sıralama için şarttır.
 5. Sunucu uyku modundaysa statik sitede ilk sıralama açılışı gecikebilir. Oyun bu sırada oynanabilir; skor daha sonra tekrar gönderilir.
-6. Her yeni sürümde sw.js içindeki CACHE adını bir artır (kök sw.js: blocker-v70, static/sw.js: blocker-static-v17). Böylece eski önbellek temizlenir.
+6. Her yeni sürümde sw.js içindeki CACHE adını bir artır (kök sw.js: blocker-v74, static/sw.js: blocker-static-v21). Böylece eski önbellek temizlenir.
 7. Sunucu adresi değişirse index.html içindeki <meta name="blocker-rank-origin"> etiketini güncelle.
 8. Ücretsiz statik yayın da Render çalışma alanının kullanım sınırlarına tabidir.
