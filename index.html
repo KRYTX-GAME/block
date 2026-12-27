@@ -587,8 +587,225 @@ body{background-color:#10152a}
 @media(max-height:600px){
  .app .hint{display:none}
 }
+</style>
+<style>
+/* ---------- polish: icons, logo, splash, menu, skins, VIP, opening ---------- */
+.ico{width:1em;height:1em;display:inline-block;vertical-align:-.15em;flex:none}
+.ico-coin,.ico-gem{width:1.12em;height:1.12em;vertical-align:-.2em}
+.shop-open,.game-actions button,#menuRank,.secondary-play,.music-controls button,.track-name{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.game-actions .ico{font-size:1.15em}
+.action-rank .ico,#menuRank .ico{color:#ffd166}
+.action-restart .ico{color:#7a4d12}
+.action-menu .ico{color:#b9c5e8}
+.wallet-total .ico{color:#ffd166}
+.gem-total .ico{color:#7fe4ff}
+.player-badge .ico{color:#8fb3ff;font-size:1.2em}
+#sound .ico{width:1.25em;height:1.25em;vertical-align:0}
+#sound.is-off .ico{opacity:.45}
+.music-picker .ico,.track-name .ico{color:#8fd8ff}
+.shop-balance{display:flex;align-items:center;justify-content:center;gap:6px}
+.market-balance{display:flex;align-items:center;gap:18px;white-space:normal}
+.market-balance .bal{display:inline-flex;align-items:center;gap:6px}
+.market-balance .bal .ico{color:#ffd166}.market-balance .bal.gem .ico{color:#7fe4ff}
+.market-card button .ico,.premium-action .ico,.market-card h3 .ico{vertical-align:-.18em}
+.skin-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.modal-emoji .ico{width:1em;height:1em;vertical-align:-.09em;filter:drop-shadow(0 6px 0 #1c2450) drop-shadow(0 0 18px #9fb6ff66)}
+/* logo */
+.logo-mark{width:38px;height:38px;flex:none;filter:drop-shadow(0 3px 0 #0a1638) drop-shadow(0 0 10px #5d8cff55)}
+.name{color:#f4f6ff}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+ .name{background:linear-gradient(180deg,#ffffff 0%,#b9d2ff 52%,#6b93f5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #0a1638);letter-spacing:.1em}
+ .start-screen .menu-title span{background:linear-gradient(180deg,#ffffff 0%,var(--letter-color) 42%,var(--letter-color) 72%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #10152a) drop-shadow(0 7px 12px #0009)}
+}
+/* splash */
+.studio-splash{background:radial-gradient(ellipse at 50% 36%,#43464e 0%,#2b2d32 48%,#17181c 100%)}
+.studio-splash::before{content:"";position:absolute;width:160vmax;height:160vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffffff10 0deg 7deg,transparent 7deg 20deg);animation:splashSpin 22s linear infinite;pointer-events:none}
+.studio-splash::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 30%,#0b0c0f 92%);pointer-events:none}
+.studio-lockup{position:relative;z-index:1;gap:8px}
+.studio-lockup .studio-mark{width:64px;height:64px;font-size:38px;border-radius:19px;background:linear-gradient(145deg,#ffffff,#c7cad2);color:#26282d;box-shadow:0 4px 0 #7f838b;animation:splashMark .62s cubic-bezier(.2,1.35,.4,1) both}
+.studio-lockup strong{animation:splashUp .5s .14s both}
+.studio-lockup .studio-sub{color:#d7dae0;font-size:clamp(18px,4.6vw,28px);font-weight:800;letter-spacing:.42em;line-height:1.1;margin-left:.42em;animation:splashUp .5s .24s both}
+.studio-bar{display:block;width:138px;height:4px;margin-top:8px;border-radius:99px;background:#ffffff24;overflow:hidden;position:relative}
+.studio-bar::after{content:"";position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,#65e8ff,#a78bfa,#ff7a9c);transform-origin:left;animation:studioFill var(--studio-duration) linear both}
+@keyframes splashSpin{to{transform:rotate(360deg)}}
+@keyframes splashMark{0%{opacity:0;transform:scale(.4) rotate(-18deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes splashUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes studioFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* menu */
+.start-screen{background:radial-gradient(circle at 16% 8%,#3e4149 0,transparent 46%),radial-gradient(circle at 86% 4%,#35383f 0,transparent 40%),radial-gradient(ellipse at 50% 112%,#2a2c32 0,transparent 58%),linear-gradient(170deg,#303339 0%,#23252a 58%,#181a1e 100%)}
+.start-screen::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000 18%,transparent 78%);mask-image:radial-gradient(ellipse at 50% 42%,#000 18%,transparent 78%);pointer-events:none}
+.start-screen .menu-brand{flex-direction:column;gap:6px;top:34%}
+.start-screen .menu-icon.logo-mark{width:clamp(56px,15vw,80px);height:auto;margin:0 0 6px;border-radius:20px;box-shadow:none;filter:drop-shadow(0 6px 0 #111316) drop-shadow(0 12px 22px #0009);animation:emblemIn .55s cubic-bezier(.2,1.35,.4,1) calc(var(--studio-duration) + 40ms) both}
+.start-screen .menu-title span{display:inline-block;animation:letterPop .5s cubic-bezier(.2,1.3,.4,1) both}
+.start-screen .menu-title span:nth-child(1){animation-delay:calc(var(--studio-duration) + 90ms)}
+.start-screen .menu-title span:nth-child(2){animation-delay:calc(var(--studio-duration) + 140ms)}
+.start-screen .menu-title span:nth-child(3){animation-delay:calc(var(--studio-duration) + 190ms)}
+.start-screen .menu-title span:nth-child(4){animation-delay:calc(var(--studio-duration) + 240ms)}
+.start-screen .menu-title span:nth-child(5){animation-delay:calc(var(--studio-duration) + 290ms)}
+.start-screen .menu-title span:nth-child(6){animation-delay:calc(var(--studio-duration) + 340ms)}
+.start-screen .menu-title span:nth-child(7){animation-delay:calc(var(--studio-duration) + 390ms)}
+@keyframes emblemIn{0%{opacity:0;transform:translateY(-14px) scale(.7)}100%{opacity:1;transform:none}}
+@keyframes letterPop{0%{opacity:0;transform:translateY(-18px) scale(.55) rotate(var(--tilt))}70%{opacity:1}100%{opacity:1;transform:rotate(var(--tilt))}}
+.menu-controls.modal{background:linear-gradient(165deg,#ffffff17,#ffffff06);border:1px solid #ffffff2e;border-radius:24px;padding:20px 16px 16px;box-shadow:0 22px 46px #0007,inset 0 1px 0 #ffffff26}
+.start-screen .menu-controls input{background:#1e2126;border-color:#5f646d;box-shadow:inset 0 2px 6px #00000055}
+.start-screen .menu-controls input:focus{border-color:#ffd27a;box-shadow:0 0 0 3px #ffd27a40}
+.menu-tools button{background:#34373de6;border-color:#636871;color:#eef0f4}
+.start-screen .menu-controls .play{min-height:54px;font-size:20px;border-radius:16px;background:linear-gradient(#ffe08a,#ffb43c);border-color:#fff0c2;color:#2a1c06;box-shadow:0 5px 0 #b5761e,0 10px 20px #0007}
+.language-note{color:#a9bce6}
+/* opening animation */
+.opening .board-wrap{animation:boardIn .5s cubic-bezier(.2,.9,.3,1.05) both}
+.opening .piece-card{animation:pieceIn .42s cubic-bezier(.2,1.2,.4,1) both}
+.opening .piece-card:nth-child(1){animation-delay:90ms}
+.opening .piece-card:nth-child(2){animation-delay:160ms}
+.opening .piece-card:nth-child(3){animation-delay:230ms}
+@keyframes boardIn{0%{opacity:0;transform:translateY(16px) scale(.94)}100%{opacity:1;transform:none}}
+@keyframes pieceIn{0%{opacity:0;transform:translateY(18px) scale(.9)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.studio-splash::before,.studio-lockup .studio-mark,.studio-lockup strong,.studio-lockup .studio-sub,.studio-bar::after,.start-screen .menu-icon.logo-mark,.start-screen .menu-title span,.opening .board-wrap,.opening .piece-card{animation:none!important;opacity:1!important;transform:none!important}}
+/* VIP frames: layered ornaments */
+.board-wrap[data-vip-frame="true"]{border-width:2px;border-radius:24px;padding:clamp(11px,3vw,16px);background:radial-gradient(ellipse at 50% 0%,var(--vip-mid),var(--vip-base) 72%),var(--vip-base);box-shadow:0 0 0 1px var(--vip-light),0 0 22px color-mix(in srgb,var(--vip-mid) 55%,transparent),0 16px 34px #050912cc,inset 0 0 0 1px #ffffff26,inset 0 0 26px color-mix(in srgb,var(--vip-mid) 30%,transparent)}
+.board-wrap[data-vip-frame="true"]::before{content:"";position:absolute;inset:5px;border-radius:18px;border:1px dashed color-mix(in srgb,var(--vip-light) 55%,transparent);opacity:.8;pointer-events:none;z-index:4}
+.board-wrap[data-vip-frame="true"]::after{content:"";position:absolute;inset:-1px;border-radius:24px;pointer-events:none;z-index:7;opacity:.9;background:linear-gradient(135deg,var(--vip-light) 0 7px,transparent 7px) top left/20px 20px no-repeat,linear-gradient(225deg,var(--vip-light) 0 7px,transparent 7px) top right/20px 20px no-repeat,linear-gradient(45deg,var(--vip-light) 0 7px,transparent 7px) bottom left/20px 20px no-repeat,linear-gradient(315deg,var(--vip-light) 0 7px,transparent 7px) bottom right/20px 20px no-repeat}
+.board-wrap[data-vip-frame="true"] .cell:not(.filled):not(.ghost){background:linear-gradient(160deg,color-mix(in srgb,var(--vip-base) 80%,var(--vip-light) 20%),var(--vip-base) 72%)!important;border:1px solid color-mix(in srgb,var(--vip-mid) 60%,transparent);box-shadow:inset 0 1px 0 #ffffff1f}
+@media(max-height:700px){.board-wrap[data-vip-frame="true"]{padding:10px}}
+/* chest cards + premium art hover */
+.box-card .treasure-art{transition:transform .25s ease,filter .25s ease}
+.box-card:hover .treasure-art{transform:translateY(-3px) scale(1.04);filter:drop-shadow(0 12px 12px #0007) brightness(1.06)}
+.premium-art{background:radial-gradient(ellipse at 20% 15%,var(--a),var(--b) 75%),var(--b)}
+.vip-card{box-shadow:0 4px 14px #00000055}
+.game-actions button{padding-left:4px;padding-right:4px;gap:4px;font-size:12px;white-space:nowrap;letter-spacing:-.01em}
+.game-actions .ico{font-size:1.05em}
+</style><style>
+/* ---------- logo, entry screen, game modes ---------- */
+.blocker-mark.logo-mark{width:40px;height:40px;filter:drop-shadow(0 3px 0 #071230) drop-shadow(0 6px 12px #0008)}
+.mode-bar{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 11px;border-radius:14px;border:1px solid #3a4a7a;background:linear-gradient(160deg,#1e2b56,#162142);color:#eaf0ff;font-size:12.5px;font-weight:750}
+.mode-bar[hidden]{display:none}
+.mode-bar.timed .mode-tag{display:inline-flex;align-items:center;gap:5px;color:#a9bbe8;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+.mode-clock{font-size:20px;font-variant-numeric:tabular-nums;min-width:50px}
+.mode-track{flex:1;height:8px;border-radius:99px;background:#0a1230;overflow:hidden;min-width:40px}
+.mode-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5ee7e2,#8f8bff);transition:width .25s linear}
+.mode-bar.timed.low .mode-clock{color:#ff8fa2}
+.mode-bar.timed.low .mode-track i{background:linear-gradient(90deg,#ff9f43,#ff5c7a)}
+.mode-bar.multi{gap:7px}
+.mode-player{flex:1;display:flex;align-items:center;gap:6px;min-width:0;padding:5px 8px;border-radius:10px;background:#111a38;border:1px solid #2a3762;color:#aebbe0;font-size:11.5px;white-space:nowrap;overflow:hidden}
+.mode-player i{flex:none;display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:#2c3c6e;color:#eaf0ff;font-style:normal;font-weight:850;font-size:11px}
+.mode-player b{margin-left:auto;font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
+.mode-player.active{border-color:#73e7e6;background:linear-gradient(160deg,#26407e,#1a2d5c);color:#fff;box-shadow:0 0 0 1px #5ee7e238}
+.mode-player.active i{background:#5ee7e2;color:#0d2030}
+/* KRYTX splash */
+.studio-splash{background:radial-gradient(52% 38% at 50% 42%,#3d4150 0%,#24262d 52%,#121318 100%)}
+.studio-splash::before{background:repeating-conic-gradient(from 0deg,#ffffff0b 0deg 6deg,transparent 6deg 22deg);opacity:.75}
+.studio-splash::after{background:radial-gradient(ellipse at 50% 45%,transparent 32%,#0a0b0e 94%)}
+.studio-lockup .studio-mark{background:linear-gradient(160deg,#ffffff,#cfd3dc);color:#22242a;box-shadow:0 5px 0 #7e828b,0 0 38px #ffffff2b}
+.studio-lockup strong{font-size:clamp(42px,12vw,74px);font-weight:900;letter-spacing:.16em;color:#fff}
+.studio-lockup .studio-sub{color:#c9cdd6;letter-spacing:.46em}
+.studio-bar{width:120px;height:3px;background:#ffffff1f}
+.studio-bar::after{background:linear-gradient(90deg,#8ff5e4,#a78bfa,#ff8fb0)}
+/* entry screen */
+.start-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.6vh,24px);padding:max(64px,calc(env(safe-area-inset-top) + 56px)) 22px max(22px,env(safe-area-inset-bottom));background:radial-gradient(58% 36% at 50% 6%,#3559cf 0%,transparent 72%),radial-gradient(46% 30% at 92% 62%,#0d6d94 0%,transparent 70%),radial-gradient(46% 30% at 4% 88%,#5c2cae 0%,transparent 70%),linear-gradient(180deg,#101a48 0%,#0a1230 54%,#070b1d 100%);overflow:auto}
+.start-screen::before{display:block;content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(#ffffff1f 1.2px,transparent 1.3px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at 50% 36%,#000 0%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 36%,#000 0%,transparent 72%)}
+.menu-deco{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.menu-deco i{position:absolute;border-radius:24%;transform:rotate(18deg);opacity:.5}
+.menu-deco i:nth-child(1){width:118px;height:118px;left:-42px;top:13%;background:linear-gradient(150deg,#3ad6cf,#1d6fc4);box-shadow:0 9px 0 #0f3d7a}
+.menu-deco i:nth-child(2){width:88px;height:88px;right:-30px;top:21%;background:linear-gradient(150deg,#ff7fa8,#c23e8f);box-shadow:0 7px 0 #7a2460;transform:rotate(-14deg)}
+.menu-deco i:nth-child(3){width:150px;height:150px;right:-58px;bottom:-18px;background:linear-gradient(150deg,#8f74ff,#4b34b8);box-shadow:0 10px 0 #2c1f78;transform:rotate(-10deg);opacity:.42}
+.menu-tools{top:max(14px,env(safe-area-inset-top));left:16px;right:16px;z-index:3}
+.menu-tools button{height:42px;border:1px solid #ffffff2e;border-radius:13px;background:#ffffff14;color:#eef3ff;font:750 13px system-ui;padding:0 14px;box-shadow:0 4px 12px #0005}
+.menu-tools #menuSettings{width:42px;padding:9px}
+.menu-tools svg{width:22px;height:22px}
+.start-screen .menu-brand{position:relative;top:auto;left:auto;transform:none;width:auto;min-height:0;margin:0;padding:0;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:1;text-align:center}
+.start-screen .menu-icon.logo-mark{width:clamp(74px,21vw,104px);height:auto;margin:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 7px 0 #060e28) drop-shadow(0 16px 26px #000a);animation:emblemIn .55s cubic-bezier(.2,1.35,.4,1) calc(var(--studio-duration) + 40ms) both}
+.start-screen .menu-title{display:flex;align-items:center;justify-content:center;margin:0;font-size:clamp(46px,13.5vw,84px);line-height:1;font-weight:950;letter-spacing:-.05em;color:#f4f8ff;text-shadow:0 4px 0 #0b1a45}
+.start-screen .menu-title span:nth-child(n){transform:none}
+.menu-tagline{margin:0;font-size:12px;letter-spacing:.02em;color:#9fb4e6;font-weight:650}
+.start-screen .menu-controls.modal{position:relative;top:auto;left:auto;transform:none;width:min(100%,340px);margin:0;padding:14px;flex:0 0 auto;border-radius:26px;border:1px solid #ffffff2e;background:linear-gradient(165deg,#ffffff17,#ffffff07 55%,#ffffff05);box-shadow:0 26px 60px #00000080,inset 0 1px 0 #ffffff30;z-index:1;text-align:center}
+.mode-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border-radius:17px;background:#080e24cc;border:1px solid #ffffff14}
+.mode-picker button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border:0;border-radius:12px;background:transparent;color:#9fb0da;font:750 12px system-ui;cursor:pointer;padding:5px 3px;transition:background .15s,color .15s,transform .12s}
+.mode-picker button .ico{font-size:19px}
+.mode-picker button.active{background:linear-gradient(160deg,#3652a5,#243a7e);color:#fff;box-shadow:inset 0 1px 0 #ffffff38,0 3px 8px #0007}
+.mode-picker button:active{transform:scale(.97)}
+.mode-note{margin:7px 0 11px;font-size:11px;color:#9db0dc;min-height:14px;line-height:1.3}
+.start-screen .menu-controls .player-label{margin:0 0 11px;color:#dbe7ff;font-size:11.5px;letter-spacing:.07em}
+.start-screen .menu-controls input{height:48px;border-radius:13px;border:1.5px solid #4f6bb4;background:#0a1435;color:#f4f7ff;box-shadow:inset 0 2px 7px #030718aa;font-size:16px;font-weight:600;padding:0 14px}
+.start-screen .menu-controls input:focus{border-color:#7dffd9;box-shadow:0 0 0 3px #7dffd940}
+.menu-controls input::placeholder{color:#8194c2}
+.start-screen .menu-controls .play{min-height:56px;border-radius:16px;border:1px solid #ffe8a8;background:linear-gradient(180deg,#ffe08a,#ffb33c);color:#2a1b05;font-size:21px;font-weight:900;text-shadow:none;box-shadow:0 5px 0 #b0741c,0 12px 22px #000a}
+.start-screen .menu-controls .play:active{transform:translateY(3px);box-shadow:0 2px 0 #b0741c}
+@media(max-height:600px){.start-screen{gap:10px;padding-top:58px}.start-screen .menu-icon.logo-mark{width:60px}.start-screen .menu-title{font-size:42px}.mode-picker button{min-height:46px}}
+@media(prefers-reduced-motion:reduce){.menu-deco{display:none}}
+.room-modal{width:min(100%,340px);text-align:center}
+.room-modal .shop-heading{margin-bottom:12px}
+.room-modal h2{margin:0}
+.room-create{margin-bottom:10px}
+.room-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.room-join input{min-width:0;height:50px;border:1.5px solid #4f6bb4;border-radius:13px;background:#0a1435;color:#f4f7ff;text-align:center;font:800 20px system-ui;letter-spacing:.22em;text-transform:uppercase;outline:none}
+.room-join input:focus{border-color:#7dffd9}
+.room-join .play{width:auto;padding:0 20px;font-size:15px}
+.room-hint{margin:12px 0 0;font-size:12px;color:#9fb2dd;line-height:1.45}
+.room-msg{margin:10px 0 0;font-size:12.5px;color:#ffd98a;min-height:16px;font-weight:700}
+.room-label{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9fb2dd;font-weight:750}
+.room-code-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 14px}
+.room-code-row strong{font-size:40px;font-weight:950;letter-spacing:.16em;color:#fff;text-shadow:0 3px 0 #0b1a45}
+.room-code-row button{height:36px;padding:0 12px;border-radius:10px;border:1px solid #5b79c4;background:#1a2a58;color:#eaf1ff;font:750 12px system-ui;cursor:pointer}
+.room-players{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px;text-align:left}
+.room-players li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:#111a38;border:1px solid #2a3762;font-size:13px;font-weight:700;color:#dbe6ff}
+.room-players li i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#2c3c6e;font-style:normal;font-size:12px;font-weight:850}
+.room-players li.empty{opacity:.45;font-weight:600;background:transparent;border-style:dashed}
+.room-players li .tag{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#73e7e6}
+.room-wait{margin:10px 0 0;font-size:12.5px;color:#9fb2dd}
+.room-modal .play{box-shadow:0 4px 0 #2c6f8f}
+.room-modal .secondary-play{background:#2a3a6b;color:#eaf1ff;box-shadow:0 4px 0 #141f45}
+.mode-bar.multi{flex-wrap:wrap}
+.mode-bar.multi .mode-player{flex:1 1 30%}
+.mode-player .pname{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mode-player.left{opacity:.45}
+.room-duration{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;font-size:13px;font-weight:750;color:#dbe6ff}
+.room-duration select{height:38px;border-radius:10px;border:1px solid #5b79c4;background:#1a2a58;color:#eaf1ff;font:750 13px system-ui;padding:0 10px;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+.room-duration select:disabled{opacity:.75}
+.room-rule{margin:0 0 12px;font-size:11.5px;line-height:1.45;color:#9fb2dd}
+.fall-game{position:fixed;inset:0;z-index:40;display:flex;background:radial-gradient(ellipse at 50% 0%,#22306a,#0b1230 62%,#070b1e);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.fall-game[hidden]{display:none}
+body.falling{overflow:hidden}
+body.falling #intro,body.falling #modeBar{visibility:hidden!important}
+.fall-inner{width:min(100%,420px);margin:0 auto;display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
+.fall-top{display:flex;align-items:center;gap:8px}
+.fall-stat{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#101a3c;border:1px solid #26356a;border-radius:12px;padding:6px 10px;font-size:12px;color:#9fb2dd;font-weight:700}
+.fall-stat strong{font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.fall-stat strong.low{color:#ff8a8a}
+.fall-exit{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid #33478a;background:#16224a;color:#eaf1ff;display:grid;place-items:center;cursor:pointer}
+.fall-exit svg{width:22px;height:22px}
+.fall-players{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.fall-players::-webkit-scrollbar{display:none}
+.fall-chip{flex:none;display:flex;align-items:center;gap:5px;background:#111a38;border:1px solid #26356a;border-radius:10px;padding:4px 8px;font-size:11.5px;font-weight:750;color:#dbe6ff;white-space:nowrap}
+.fall-chip b{color:#7dffd9}
+.fall-chip.me{border-color:#5ee7e2;background:#12284a}
+.fall-chip.out{opacity:.45;text-decoration:line-through}
+.fall-stage{position:relative;display:flex;justify-content:center;align-items:flex-start;flex:1 1 auto;min-height:0}
+.fall-board-wrap{position:relative;height:100%;aspect-ratio:8/14;max-width:100%}
+#fallCanvas{width:100%;height:100%;display:block;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.fall-next{position:absolute;top:8px;right:8px;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:#9fb2dd;background:rgba(16,26,60,.92);border:1px solid #26356a;border-radius:12px;padding:5px 6px}
+#fallNext{width:48px;height:48px}
+.fall-over{position:absolute;inset:0;background:rgba(8,14,38,.95);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;z-index:2;border:1px solid #2a3a72}
+.fall-over[hidden]{display:none}
+.fall-over h2{margin:0;font-size:20px;color:#fff}
+.fall-over p{margin:0;font-size:11.5px;color:#9fb2dd;font-weight:700}
+#fallRanks{list-style:none;margin:0;padding:0;display:grid;gap:5px;width:100%;max-width:230px}
+#fallRanks li{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:10px;background:#111a38;border:1px solid #26356a;font-size:12.5px;font-weight:700;color:#dbe6ff;text-align:left}
+#fallRanks li i{flex:none;font-style:normal;width:16px;color:#9fb2dd}
+#fallRanks li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fallRanks li b{margin-left:auto;color:#fff}
+#fallRanks li.win{border-color:#ffd166;background:#2a2712}
+#fallRanks li.me{box-shadow:0 0 0 1.5px #5ee7e2 inset}
+.fall-over-btns{display:flex;gap:8px;width:100%;max-width:230px}
+.fall-over-btns .play{flex:1;width:auto;font-size:12.5px;padding:0 8px;margin:0}
+.fall-note{margin:0;min-height:16px;text-align:center;font-size:12px;font-weight:700;color:#ffd98a}
+.fall-controls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.fall-controls button{height:52px;border-radius:14px;border:1px solid #33478a;background:#16224a;color:#fff;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.fall-controls button:active{background:#22346b;transform:translateY(1px)}
+.fall-controls svg{width:24px;height:24px;fill:currentColor}
+#fallDrop{background:#1f7a8c;border-color:#2fa3b8}
 </style></head><body>
-<main class="app"><header><div class="brand"><img class="blocker-mark" src="icon-192.png" alt="" width="36" height="36"><div><div class="name" data-i18n="brand">BLOCKER</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat">♪</button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins">🎨</button></div></header><div class="quick-skins" id="skinPanel" hidden>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><linearGradient id="gCoin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#ffd15c"/><stop offset="1" stop-color="#e3921f"/></linearGradient><linearGradient id="gGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9fbff"/><stop offset=".5" stop-color="#55d8ff"/><stop offset="1" stop-color="#2b7fe8"/></linearGradient><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#ffc44d"/><stop offset="1" stop-color="#d98a1c"/></linearGradient><linearGradient id="gShop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff5e4"/><stop offset="1" stop-color="#3aa8e8"/></linearGradient><linearGradient id="gAudio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdbbff"/><stop offset="1" stop-color="#7b7bf5"/></linearGradient><linearGradient id="gMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset="1" stop-color="#93a8ff"/></linearGradient><linearGradient id="gL1" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#9df9f1"/><stop offset="1" stop-color="#2fcfc7"/></linearGradient><linearGradient id="gL2" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#d6c4ff"/><stop offset="1" stop-color="#8c69f6"/></linearGradient><linearGradient id="gL3" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffb0cf"/><stop offset="1" stop-color="#ff5a94"/></linearGradient><linearGradient id="gL4" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffe894"/><stop offset="1" stop-color="#ffb23a"/></linearGradient></defs><symbol id="i-logo" viewBox="0 0 64 64"><g transform="rotate(-4 32 32)"><rect x="4" y="6" width="26" height="26" rx="8" fill="#13868d"/><rect x="4" y="3" width="26" height="26" rx="8" fill="url(#gL1)"/><rect x="8.5" y="6.5" width="17" height="5" rx="2.5" fill="#fff" opacity=".45"/><rect x="34" y="6" width="26" height="26" rx="8" fill="#583dbf"/><rect x="34" y="3" width="26" height="26" rx="8" fill="url(#gL2)"/><rect x="38.5" y="6.5" width="17" height="5" rx="2.5" fill="#fff" opacity=".4"/><rect x="4" y="36" width="26" height="26" rx="8" fill="#bf3568"/><rect x="4" y="33" width="26" height="26" rx="8" fill="url(#gL3)"/><rect x="8.5" y="36.5" width="17" height="5" rx="2.5" fill="#fff" opacity=".4"/><rect x="34" y="36" width="26" height="26" rx="8" fill="#bd7a1a"/><rect x="34" y="33" width="26" height="26" rx="8" fill="url(#gL4)"/><rect x="38.5" y="36.5" width="17" height="5" rx="2.5" fill="#fff" opacity=".45"/></g></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.2V12l3.3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.6" r="3.3" fill="currentColor"/><path d="M2.8 19c0-3.4 2.8-5.4 6.2-5.4s6.2 2 6.2 5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.2" cy="7.8" r="2.4" fill="currentColor" opacity=".7"/><path d="M16.6 13.4c2.7.2 4.7 1.9 4.7 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="2" fill="currentColor" opacity=".6"/><rect x="4" y="13" width="7" height="7" rx="2" fill="currentColor" opacity=".6"/><rect x="13" y="13" width="7" height="7" rx="2" fill="currentColor"/></symbol><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="url(#gCoin)" stroke="#8a5410" stroke-width="1.6"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#fff6cf" stroke-width="1.2" opacity=".8"/><path d="M12 7.6l1.35 2.8 3.05.42-2.2 2.14.52 3.04L12 14.56 9.28 16l.52-3.04-2.2-2.14 3.05-.42z" fill="#fff8d8" stroke="#a56614" stroke-width=".9" stroke-linejoin="round"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4.2h10l3.6 5.1L12 20 3.4 9.3z" fill="url(#gGem)" stroke="#1d5aa8" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 9.3h16.8M9.2 4.4 8 9.3 12 19.8l4-10.5-1.2-4.9M8 9.3l4 .1 4-.1" fill="none" stroke="#e8fdff" stroke-width="1.1" opacity=".85" stroke-linejoin="round"/></symbol><symbol id="i-shop" viewBox="0 0 24 24"><path d="M4.2 8.2h15.6l-1.15 11a1.9 1.9 0 0 1-1.9 1.7H7.25a1.9 1.9 0 0 1-1.9-1.7z" fill="url(#gShop)" stroke="#125a86" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.4 10.6V7.4a3.6 3.6 0 0 1 7.2 0v3.2" fill="none" stroke="#e4fbff" stroke-width="2" stroke-linecap="round"/><path d="M12 12.2l.8 1.7 1.85.25-1.35 1.3.33 1.85L12 16.4l-1.63.9.33-1.85-1.35-1.3 1.85-.25z" fill="#fff7cf"/></symbol><symbol id="i-audio" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4.2" fill="#202c55" stroke="#5a79cf" stroke-width="1.4"/><path d="M7.2 15.4V11M9.8 15.4V7.4M12.4 15.4v-5M15 15.4V8.6M17.6 15.4v-2.6" fill="none" stroke="url(#gAudio)" stroke-width="2.1" stroke-linecap="round"/></symbol><symbol id="i-rank" viewBox="0 0 24 24"><path d="M7.2 3.8h9.6v5.6a4.8 4.8 0 0 1-9.6 0z" fill="url(#gGold)" stroke="#8a5410" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.2 5.2H4.1a2.5 2.5 0 0 0 4.2 4.6M16.8 5.2h3.1a2.5 2.5 0 0 1-4.2 4.6" fill="none" stroke="#ffc44d" stroke-width="1.6" stroke-linecap="round"/><path d="M12 20.2v-3.4M8.4 20.4h7.2" stroke="#ffc44d" stroke-width="1.9" stroke-linecap="round"/><rect x="10.6" y="10.6" width="2.8" height="3.4" fill="#d98a1c"/></symbol><symbol id="i-restart" viewBox="0 0 24 24"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.4 4.8v4.4H15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 11.2 12 4.2l8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 9.8v9h11.6v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18.8v-4.6h4v4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M9.2 17.6V6.4l9-2v11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.8" cy="17.6" rx="2.6" ry="2.1" fill="currentColor"/><ellipse cx="15.8" cy="15.6" rx="2.6" ry="2.1" fill="currentColor"/></symbol><symbol id="i-note-off" viewBox="0 0 24 24"><path d="M9.2 17.6V6.4l9-2v11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.8" cy="17.6" rx="2.6" ry="2.1" fill="currentColor"/><ellipse cx="15.8" cy="15.6" rx="2.6" ry="2.1" fill="currentColor"/><path d="M4 3.8 20 20.2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.6a8.6 8.6 0 1 0 0 16.8c1.3 0 2-.8 2-1.8 0-.8-.3-1.3-.3-2 0-.9.8-1.6 2-1.6h1.5a3.2 3.2 0 0 0 3.2-3.2A8.4 8.4 0 0 0 12 3.6z" fill="#26325c" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.8" cy="11.2" r="1.35" fill="#ff7b8a"/><circle cx="9.6" cy="7.6" r="1.35" fill="#ffd166"/><circle cx="13.4" cy="6.6" r="1.35" fill="#7be0c8"/><circle cx="16.6" cy="9.4" r="1.35" fill="#8fa8ff"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7" fill="currentColor"/><path d="M5 20a7 7 0 0 1 14 0z" fill="currentColor"/></symbol><symbol id="i-burst" viewBox="0 0 24 24"><path d="M12 2.4l2.3 5.9 6.1-2.6-3.1 5.9 5.4 3.2-6.4 1.3 1 6.3L12 17.2l-5.3 5.2 1-6.3-6.4-1.3 5.4-3.2-3.1-5.9 6.1 2.6z" fill="#ffd166" stroke="#ff7b3d" stroke-width="1.3" stroke-linejoin="round"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M6.2 5.4v13.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M18 5.6 8.6 12l9.4 6.4z" fill="currentColor"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M17.8 5.4v13.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M6 5.6 15.4 12 6 18.4z" fill="currentColor"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7.4 5.2 18.6 12 7.4 18.8z" fill="currentColor"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.4" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.4" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M15.8 3.6a8.8 8.8 0 1 0 4.6 12.5A7.6 7.6 0 0 1 15.8 3.6z" fill="url(#gMoon)" stroke="#5a6fd6" stroke-width="1.4"/><path d="M17.6 6.2l.55 1.4 1.4.55-1.4.55-.55 1.4-.55-1.4-1.4-.55 1.4-.55z" fill="#fff3b0"/></symbol></svg>
+<main class="app"><header><div class="brand"><svg class="blocker-mark logo-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg><div><div class="name" data-i18n="brand">BLOCKER</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat"><svg class="ico" aria-hidden="true"><use href="#i-note"/></svg></button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins"><svg class="ico" aria-hidden="true"><use href="#i-palette"/></svg></button></div></header><div class="quick-skins" id="skinPanel" hidden>
 <div class="skin-group"><strong data-i18n="blockSkins">Blok rengi</strong><div class="color-choices">
 <button data-block-choice="0"><i class="swatch" style="--swatch:linear-gradient(135deg,#5ee7e2,#ff6e9f,#ffd166)"></i><span data-i18n="neon">Neon</span></button>
 <button data-block-choice="1"><i class="swatch" style="--swatch:linear-gradient(135deg,#ff7b72,#ffb86c,#f472b6)"></i><span data-i18n="warm">Sıcak</span></button>
@@ -600,40 +817,41 @@ body{background-color:#10152a}
 <button data-frame-choice="1"><i class="swatch" style="--swatch:#bf8cff"></i><span data-i18n="purple">Mor</span></button>
 <button data-frame-choice="2"><i class="swatch" style="--swatch:#66d7a5"></i><span data-i18n="green">Yeşil</span></button>
 </div></div></div>
-<div class="player-badge"><span aria-hidden="true">👤</span><span data-i18n="playerLabel">Oyuncu adı</span><strong id="activePlayer"></strong></div><div class="wallet-bar"><span class="wallet-total">🪙 <strong id="goldCount">0</strong></span><span class="wallet-total gem-total" aria-label="Cevher">💎 <strong id="gemCount">0</strong></span><button id="shopOpen" class="shop-open" type="button">🛍 <span id="shopOpenLabel">Mağaza</span></button><button id="audioOpen" class="shop-open" type="button">🎚 <span id="audioOpenLabel">Ses / Müzik</span></button><span id="goldGain" class="gold-gain" aria-live="polite"></span></div><section class="score-row"><div class="stat"><div class="stat-label" data-i18n="score">Skor</div><div class="stat-value" id="score">0</div></div><div class="stat best"><div class="stat-label" data-i18n="best">En iyi</div><div class="stat-value" id="best">0</div></div><div class="stat combo"><div class="stat-label" data-i18n="combo">Combo</div><div class="stat-value" id="combo">×0</div></div><div class="stat max-stat"><div class="stat-label" data-i18n="maxComboLabel">En iyi combo</div><div class="stat-value" id="maxCombo">×0</div></div></section>
-<div class="game-actions"><button id="restart" class="action-restart" data-i18n="restart">↻ Yeniden başla</button><button id="rankOpen" class="action-rank" data-i18n="rank">🏆 Sıralama</button><button id="toMenu" class="action-menu" type="button" data-i18n="mainMenu">Ana menü</button></div>
+<div class="player-badge"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span data-i18n="playerLabel">Oyuncu adı</span><strong id="activePlayer"></strong></div><div class="wallet-bar"><span class="wallet-total"><svg class="ico ico-coin" aria-hidden="true"><use href="#i-coin"/></svg> <strong id="goldCount">0</strong></span><span class="wallet-total gem-total" aria-label="Cevher"><svg class="ico ico-gem" aria-hidden="true"><use href="#i-gem"/></svg> <strong id="gemCount">0</strong></span><button id="shopOpen" class="shop-open" type="button"><svg class="ico" aria-hidden="true"><use href="#i-shop"/></svg><span id="shopOpenLabel">Mağaza</span></button><button id="audioOpen" class="shop-open" type="button"><svg class="ico" aria-hidden="true"><use href="#i-audio"/></svg><span id="audioOpenLabel">Ses / Müzik</span></button><span id="goldGain" class="gold-gain" aria-live="polite"></span></div><section class="score-row"><div class="stat"><div class="stat-label" data-i18n="score">Skor</div><div class="stat-value" id="score">0</div></div><div class="stat best"><div class="stat-label" data-i18n="best">En iyi</div><div class="stat-value" id="best">0</div></div><div class="stat combo"><div class="stat-label" data-i18n="combo">Combo</div><div class="stat-value" id="combo">×0</div></div><div class="stat max-stat"><div class="stat-label" data-i18n="maxComboLabel">En iyi combo</div><div class="stat-value" id="maxCombo">×0</div></div></section>
+<div class="game-actions"><button id="restart" class="action-restart" type="button"><svg class="ico" aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="restart">Yeniden başla</span></button><button id="rankOpen" class="action-rank" type="button"><svg class="ico" aria-hidden="true"><use href="#i-rank"/></svg><span data-i18n="rank">Sıralama</span></button><button id="toMenu" class="action-menu" type="button"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><span data-i18n="mainMenu">Ana menü</span></button></div>
+<div class="mode-bar" id="modeBar" hidden></div>
 <div class="board-wrap"><canvas id="matrixRain" class="matrix-rain" aria-hidden="true"></canvas><canvas id="bassWave" class="bass-wave" aria-hidden="true"></canvas><div class="board" id="board" aria-label="8'e 8 oyun tahtası"></div><div class="clear-hint" id="clearHint" aria-live="polite"></div></div><div class="hint" id="hint"></div><section class="pieces" id="pieces" aria-label="Blok parçaları"></section></main>
 <div class="overlay" id="shopOverlay"><div class="modal shop-modal premium-modal" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
 <div class="shop-heading"><h2 id="shopTitle">Premium mağaza</h2><button class="rank-close" id="shopClose" type="button" aria-label="Close">×</button></div>
-<div class="shop-balance">🪙 <strong id="shopGold">0</strong></div>
+<div class="shop-balance"><svg class="ico ico-coin" aria-hidden="true"><use href="#i-coin"/></svg><strong id="shopGold">0</strong></div>
 <div class="premium-list"><article class="premium-card" data-theme="matrix">
     <div class="premium-art"><span class="premium-symbol" aria-hidden="true">01</span><div class="premium-tiles"><i style="--tile:#65ef9a"></i><i style="--tile:#f4fff6"></i><i style="--tile:#a1b1aa"></i><i style="--tile:#53636b"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
     <div class="premium-info"><h3 id="productName0">Neon Code</h3><p id="productDesc0"></p>
-    <div class="premium-action"><strong id="productStatus0">500 🪙</strong><button class="premium-buy" id="productBuy0" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="sakura">
+    <div class="premium-action"><strong id="productStatus0">500</strong><button class="premium-buy" id="productBuy0" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="sakura">
     <div class="premium-art"><span class="premium-symbol" aria-hidden="true">✿</span><div class="premium-tiles"><i style="--tile:#ff99c8"></i><i style="--tile:#ffe4ef"></i><i style="--tile:#e85c9c"></i><i style="--tile:#b96a91"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
     <div class="premium-info"><h3 id="productName1">Sakura</h3><p id="productDesc1"></p>
-    <div class="premium-action"><strong id="productStatus1">650 🪙</strong><button class="premium-buy" id="productBuy1" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="aurora">
+    <div class="premium-action"><strong id="productStatus1">650</strong><button class="premium-buy" id="productBuy1" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="aurora">
     <div class="premium-art"><span class="premium-symbol" aria-hidden="true">✧</span><div class="premium-tiles"><i style="--tile:#46f4cd"></i><i style="--tile:#6bb9ff"></i><i style="--tile:#aa8aff"></i><i style="--tile:#4c78d9"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
     <div class="premium-info"><h3 id="productName2">Aurora</h3><p id="productDesc2"></p>
-    <div class="premium-action"><strong id="productStatus2">750 🪙</strong><button class="premium-buy" id="productBuy2" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="solar">
+    <div class="premium-action"><strong id="productStatus2">750</strong><button class="premium-buy" id="productBuy2" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="solar">
     <div class="premium-art"><span class="premium-symbol" aria-hidden="true">✦</span><div class="premium-tiles"><i style="--tile:#ffb139"></i><i style="--tile:#ff6b32"></i><i style="--tile:#ffdc78"></i><i style="--tile:#c73e27"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
     <div class="premium-info"><h3 id="productName3">Güneş Ocağı</h3><p id="productDesc3"></p>
-    <div class="premium-action"><strong id="productStatus3">850 🪙</strong><button class="premium-buy" id="productBuy3" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="abyss">
+    <div class="premium-action"><strong id="productStatus3">850</strong><button class="premium-buy" id="productBuy3" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="abyss">
     <div class="premium-art"><span class="premium-symbol" aria-hidden="true">◉</span><div class="premium-tiles"><i style="--tile:#27dce5"></i><i style="--tile:#2686ed"></i><i style="--tile:#65baff"></i><i style="--tile:#2255a7"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
     <div class="premium-info"><h3 id="productName4">Derin Okyanus</h3><p id="productDesc4"></p>
-    <div class="premium-action"><strong id="productStatus4">950 🪙</strong><button class="premium-buy" id="productBuy4" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="nebula">
+    <div class="premium-action"><strong id="productStatus4">950</strong><button class="premium-buy" id="productBuy4" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="nebula">
     <div class="premium-art"><span class="premium-symbol" aria-hidden="true">✶</span><div class="premium-tiles"><i style="--tile:#b388ff"></i><i style="--tile:#f28dff"></i><i style="--tile:#637bff"></i><i style="--tile:#6b3fc4"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
     <div class="premium-info"><h3 id="productName5">Bulutsu</h3><p id="productDesc5"></p>
-    <div class="premium-action"><strong id="productStatus5">1100 🪙</strong><button class="premium-buy" id="productBuy5" type="button">Satın al</button></div></div></article></div><p class="gold-help" id="goldHelp"></p></div></div><div class="overlay" id="audioOverlay"><div class="modal audio-modal" role="dialog" aria-modal="true" aria-labelledby="audioTitle">
+    <div class="premium-action"><strong id="productStatus5">1100</strong><button class="premium-buy" id="productBuy5" type="button">Satın al</button></div></div></article></div><p class="gold-help" id="goldHelp"></p></div></div><div class="overlay" id="audioOverlay"><div class="modal audio-modal" role="dialog" aria-modal="true" aria-labelledby="audioTitle">
 <div class="shop-heading"><h2 id="audioTitle">Ses ve müzik</h2><button class="rank-close" id="audioClose" type="button" aria-label="Close">×</button></div>
 <label class="audio-slider"><span id="sfxLabel">Oyun efektleri</span><strong id="sfxPercent">85%</strong>
 <input id="sfxRange" type="range" min="0" max="100" step="1" value="85"></label>
 <label class="audio-slider"><span id="musicLabel">Müzik sesi</span><strong id="musicPercent">45%</strong>
 <input id="musicRange" type="range" min="0" max="100" step="1" value="45"></label>
 <div class="music-section"><h3 id="musicHeading">Cihazımdaki müzikler</h3>
-<label class="music-picker">＋ <span id="musicChooseLabel">Müzik seç</span><input id="musicFiles" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.opus" multiple></label>
+<label class="music-picker"><svg class="ico" aria-hidden="true"><use href="#i-note"/></svg> <span id="musicChooseLabel">Müzik seç</span><input id="musicFiles" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.opus" multiple></label>
 <audio id="musicPlayer" preload="metadata"></audio>
-<div class="music-controls"><button id="musicPrev" type="button" aria-label="Previous">⏮</button><button id="musicPlay" type="button">▶ Çal</button><button id="musicNext" type="button" aria-label="Next">⏭</button></div>
+<div class="music-controls"><button id="musicPrev" type="button" aria-label="Previous"><svg class="ico" aria-hidden="true"><use href="#i-prev"/></svg></button><button id="musicPlay" type="button"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg> <span>Çal</span></button><button id="musicNext" type="button" aria-label="Next"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button></div>
 <div class="playback-options">
  <div class="play-order" role="group" aria-label="Çalma sırası">
   <button id="orderSequential" type="button" aria-pressed="true">Sırayla</button>
@@ -648,18 +866,26 @@ body{background-color:#10152a}
  </label>
 </div>
 <div id="musicTracks" class="music-tracks"></div><p id="musicMessage" class="music-message" aria-live="polite"></p></div></div></div><div class="studio-splash" aria-label="KRYTX Studio">
- <div class="studio-lockup"><strong>KRYTX</strong><span>STUDIO</span></div>
+ <div class="studio-lockup"><span class="studio-mark" aria-hidden="true">K</span><strong>KRYTX</strong><span class="studio-sub">STUDIO</span><i class="studio-bar" aria-hidden="true"></i></div>
 </div>
 <section class="start-screen" id="intro">
+ <div class="menu-deco" aria-hidden="true"><i></i><i></i><i></i></div>
  <button class="lang" id="introLang" aria-label="Change language">EN</button>
  <nav class="menu-tools" aria-label="Menü">
   <button id="menuSettings" type="button" aria-label="Ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M10 3h4l.8 2.4 2 .9 2.3-1.1 2 3.4-1.8 1.8v2.4l1.8 1.8-2 3.4-2.3-1.1-2 .9L14 21h-4l-.8-2.4-2-.9-2.3 1.1-2-3.4 1.8-1.8v-2.4L2.9 8.4l2-3.4 2.3 1.1 2-.9z"/></svg></button>
-  <button id="menuRank" type="button" data-i18n="rank">Sıralama</button>
+  <button id="menuRank" type="button"><svg class="ico" aria-hidden="true"><use href="#i-rank"/></svg><span data-i18n="rank">Sıralama</span></button>
  </nav>
- <div class="menu-brand">
+ <div class="menu-brand"><svg class="menu-icon logo-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg>
   <h1 class="menu-title" aria-label="BLOCKER"><span aria-hidden="true">B</span><span aria-hidden="true">L</span><span aria-hidden="true">O</span><span aria-hidden="true">C</span><span aria-hidden="true">K</span><span aria-hidden="true">E</span><span aria-hidden="true">R</span></h1>
+  <p class="menu-tagline" data-i18n="tagline">Rahatla, yerleştir, zincirleme temizle!</p>
  </div>
  <div class="modal menu-controls">
+  <div class="mode-picker" role="group" aria-label="Oyun modu">
+   <button type="button" data-mode-pick="classic" class="active" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-cube"/></svg><span data-mode-name="classic">Klasik</span></button>
+   <button type="button" data-mode-pick="timed" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span data-mode-name="timed">Zamanlı</span></button>
+   <button type="button" data-mode-pick="multi" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span data-mode-name="multi">Canlı</span></button>
+  </div>
+  <p class="mode-note" id="modeNote"></p>
   <label class="player-label"><span data-i18n="playerLabel">Oyuncu adı</span><input id="playerName" type="text" maxlength="16" autocomplete="nickname" data-i18n-placeholder="playerPlaceholder" placeholder="Adını yaz"></label>
   <p class="auto-country" id="autoCountry" aria-live="polite"></p>
   <button class="play" id="play" type="button" data-i18n="play">Başla</button>
@@ -700,6 +926,59 @@ body{background-color:#10152a}
   <button id="revealClose" type="button"></button>
  </div>
 </div>
+<div class="fall-game" id="fallGame" hidden>
+ <div class="fall-inner">
+  <div class="fall-top">
+   <div class="fall-stat"><span id="fallTimeLabel">Süre</span><strong id="fallTime">1:00</strong></div>
+   <div class="fall-stat"><span id="fallScoreLabel">Skor</span><strong id="fallScore">0</strong></div>
+   <button class="fall-exit" id="fallLeave" type="button" aria-label="Çık"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
+  </div>
+  <div class="fall-players" id="fallPlayers"></div>
+  <div class="fall-stage">
+   <div class="fall-board-wrap">
+    <canvas id="fallCanvas" width="512" height="896"></canvas>
+    <div class="fall-over" id="fallOver" hidden>
+     <h2 id="fallOverTitle"></h2>
+     <p id="fallOverSub"></p>
+     <ol id="fallRanks"></ol>
+     <div class="fall-over-btns"><button class="play" id="fallAgain" type="button">Yeni tur</button><button class="play secondary-play" id="fallMenu" type="button">Odadan çık</button></div>
+    </div>
+   </div>
+   <div class="fall-next"><span id="fallNextLabel">Sıradaki</span><canvas id="fallNext" width="192" height="192"></canvas></div>
+  </div>
+  <p class="fall-note" id="fallNote" role="status" aria-live="polite"></p>
+  <div class="fall-controls" id="fallControls">
+   <button id="fallLeft" type="button" aria-label="Sol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5v15L5.5 12z"/></svg></button>
+   <button id="fallRotate" type="button" aria-label="Döndür"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.6 5.5l2.3.8A5.6 5.6 0 1 0 12 6.4V9l4.6-3.6L12 2z"/></svg></button>
+   <button id="fallRight" type="button" aria-label="Sağ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5v15L18.5 12z"/></svg></button>
+   <button id="fallDown" type="button" aria-label="Aşağı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15L12 18z"/></svg></button>
+   <button id="fallDrop" type="button" aria-label="Bırak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14L12 15z"/><rect x="5" y="17" width="14" height="2.6" rx="1.3"/></svg></button>
+  </div>
+ </div>
+</div>
+<div class="overlay" id="roomOverlay">
+ <div class="modal room-modal" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+  <div class="shop-heading"><h2 id="roomTitle">Canlı oyun</h2><button class="rank-close" id="roomClose" type="button" aria-label="Kapat">×</button></div>
+  <div id="roomSetup">
+   <button class="play room-create" id="roomCreate" type="button">Oda kur</button>
+   <div class="room-join">
+    <input id="roomCode" type="text" maxlength="4" placeholder="Oda kodu" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Oda kodu">
+    <button class="play secondary-play" id="roomJoin" type="button">Katıl</button>
+   </div>
+   <p class="room-hint" id="roomHint">2-5 oyuncu. Oda kodunu arkadaşlarına gönder; onlar da bu modda kodu girip katılsın.</p>
+  </div>
+  <div id="roomLobby" hidden>
+   <p class="room-label" id="roomCodeLabel">Oda kodu</p>
+   <div class="room-code-row"><strong id="roomCodeShow">ABCD</strong><button id="roomCopy" type="button">Kopyala</button></div>
+   <div class="room-duration"><label for="roomDuration" id="roomDurationLabel">Süre</label><select id="roomDuration"><option value="60">1 dk</option><option value="120">2 dk</option><option value="180">3 dk</option><option value="240">4 dk</option><option value="300">5 dk</option></select></div>
+   <p class="room-rule" id="roomRule">Herkes kendi oyununu oynar. Bloklar yukarıdan düşer; satırları tamamla. Süre bitince en yüksek skor kazanan olur.</p>
+   <ul class="room-players" id="roomPlayers"></ul>
+   <button class="play" id="roomStart" type="button">Oyunu başlat</button>
+   <p class="room-wait" id="roomWait" hidden>Oda sahibinin başlatması bekleniyor...</p>
+  </div>
+  <p class="room-msg" id="roomMsg" role="status" aria-live="polite"></p>
+ </div>
+</div>
 <div class="overlay" id="menuSettingsOverlay">
  <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="shop-heading"><h2 id="settingsTitle" data-i18n="settings">Ayarlar</h2><button class="rank-close" id="settingsClose" type="button" aria-label="Kapat">×</button></div>
@@ -715,9 +994,10 @@ body{background-color:#10152a}
   <div class="confirm-actions"><button id="menuCancel" class="confirm-cancel" data-i18n="cancel">Vazgeç</button><button id="menuAccept" class="confirm-restart" data-i18n="confirmReturn">Menüye dön</button></div>
  </div>
 </div>
-<div id="moveReview" class="move-review" hidden><span id="moveReviewText"></span><button id="reviewBack" type="button"></button></div><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal"><div class="modal-emoji">🌙</div><h2 data-i18n="gameover">Güzel oynadın!</h2><p data-i18n="roundScore">Bu turdaki skorun</p><div class="modal-score" id="finalScore">0</div><div class="end-actions"><button class="play secondary-play" id="showLastMove" type="button">Göster</button><button class="play secondary-play" id="showRank" data-i18n="rank">🏆 Sıralama</button><button class="play" id="again" data-i18n="again">Tekrar oyna</button></div></div></div>
+<div id="moveReview" class="move-review" hidden><span id="moveReviewText"></span><button id="reviewBack" type="button"></button></div><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal"><div class="modal-emoji"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></div><h2 data-i18n="gameover">Güzel oynadın!</h2><p data-i18n="roundScore">Bu turdaki skorun</p><div class="modal-score" id="finalScore">0</div><div class="end-actions"><button class="play secondary-play" id="showLastMove" type="button">Göster</button><button class="play secondary-play" id="showRank" type="button"><svg class="ico" aria-hidden="true"><use href="#i-rank"/></svg><span data-i18n="rank">Sıralama</span></button><button class="play" id="again" data-i18n="again">Tekrar oyna</button></div></div></div>
 <div class="overlay" id="rankOverlay"><div class="modal rank-modal"><div class="rank-head"><h2 data-i18n="rank">Sıralama</h2><button class="rank-close" id="rankClose" aria-label="Close">×</button></div><div class="rank-tabs"><button class="rank-tab active" data-board="local" data-i18n="local">Yerel</button><button class="rank-tab" data-board="world" data-i18n="world">Dünya</button></div><p class="rank-country" id="rankCountry"></p><div class="rank-list" id="rankList"></div><button class="rank-tab" id="rankMore" data-i18n="moreRanks" hidden>Daha fazla</button><p class="world-note" id="worldNote" data-i18n="worldNeedsServer" hidden>Dünya sıralaması için çevrim içi ortak sunucu gerekiyor.</p></div></div><div class="overlay" id="restartConfirm" role="dialog" aria-modal="true" aria-labelledby="restartTitle"><div class="modal confirm-modal"><h2 id="restartTitle" data-i18n="restartQuestion">Emin misiniz?</h2><p data-i18n="restartWarning">Bu tur sıfırlanacak.</p><div class="confirm-actions"><button class="confirm-cancel" id="restartCancel" data-i18n="cancel">Vazgeç</button><button class="confirm-restart" id="restartAccept" data-i18n="restartConfirm">Yeniden başla</button></div></div></div><script>
 (()=>{const N=8;
+const ic=(name,cls)=>'<svg class="ico'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 const VIP_ITEMS=[
  {id:'royal',tr:'Kraliyet Ametisti',en:'Royal Amethyst',base:'#281b46',light:'#efc9ff',mid:'#b16dff',accent:'#f5b9ff',blocks:['#c688ff','#e8c2ff','#9260ec','#a35bd7','#f2a7ed','#754bc2']},
  {id:'crimson',tr:'Kızıl Taç',en:'Crimson Crown',base:'#401827',light:'#ffd4ad',mid:'#ff526b',accent:'#ffbc65',blocks:['#ff526b','#ff967c','#ffd087','#db355a','#f86c9b','#b62e54']},
@@ -733,7 +1013,7 @@ const BOX_EDITIONS=VIP_ITEMS.map(v=>({
 const ALL_VIP=[...VIP_ITEMS,...BOX_EDITIONS];
 
 const blockPalettes=[['#5ee7e2','#ff6e9f','#a78bfa','#ffd166','#74d99f','#72a7ff'],['#ff7b72','#ffb86c','#f9f871','#f7a8ff','#f472b6','#fb7185'],['#7dd3fc','#818cf8','#c4b5fd','#f0abfc','#67e8f9','#93c5fd'],['#a3e635','#34d399','#2dd4bf','#facc15','#86efac','#bef264'],['#f8fafc','#cbd5e1','#94a3b8','#e2e8f0','#64748b','#ffffff']];blockPalettes.push(["#65ef9a", "#f4fff6", "#a1b1aa", "#21b967", "#53636b", "#72847a"],["#ff99c8", "#ffe4ef", "#e85c9c", "#b96a91", "#91c9a4", "#fff3dd"],["#46f4cd", "#6bb9ff", "#aa8aff", "#4c78d9", "#89ffd3", "#e2bcff"],["#ffb139", "#ff6b32", "#ffdc78", "#c73e27", "#fff0bd", "#9d4826"],["#27dce5", "#2686ed", "#65baff", "#2255a7", "#78f4df", "#8d91f0"],["#b388ff", "#f28dff", "#637bff", "#6b3fc4", "#fbc0f1", "#9cacf9"]);blockPalettes.push(...ALL_VIP.map(v=>v.blocks));const framePalettes=['#344064','#bf8cff','#66d7a5'];let blockSkin=Number(localStorage.getItem('blokBahcesiBlockSkin')||0),frameSkin=Number(localStorage.getItem('blokBahcesiFrameSkin')||0),colors=blockPalettes[blockSkin]||blockPalettes[0],blastStyle=-1,soundStyle=-1;
-const shapes=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[0,1],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,0]]];
+const shapes=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[1,1],[1,2]],[[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,0],[2,0]],[[0,0],[0,1],[1,1],[2,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,1],[1,1],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,2],[1,2],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[1,0],[1,1],[2,0]],[[0,1],[1,0],[1,1],[2,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,1],[1,0],[1,1],[2,0]]];
 
 
 const countryCodes=["AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT", "AU", "AW", "AX", "AZ", "BA", "BB", "BD", "BE", "BF", "BG", "BH", "BI", "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS", "BT", "BV", "BW", "BY", "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL", "CM", "CN", "CO", "CR", "CU", "CV", "CW", "CX", "CY", "CZ", "DE", "DJ", "DK", "DM", "DO", "DZ", "EC", "EE", "EG", "EH", "ER", "ES", "ET", "FI", "FJ", "FK", "FM", "FO", "FR", "GA", "GB", "GD", "GE", "GF", "GG", "GH", "GI", "GL", "GM", "GN", "GP", "GQ", "GR", "GS", "GT", "GU", "GW", "GY", "HK", "HM", "HN", "HR", "HT", "HU", "ID", "IE", "IL", "IM", "IN", "IO", "IQ", "IR", "IS", "IT", "JE", "JM", "JO", "JP", "KE", "KG", "KH", "KI", "KM", "KN", "KP", "KR", "KW", "KY", "KZ", "LA", "LB", "LC", "LI", "LK", "LR", "LS", "LT", "LU", "LV", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MH", "MK", "ML", "MM", "MN", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MV", "MW", "MX", "MY", "MZ", "NA", "NC", "NE", "NF", "NG", "NI", "NL", "NO", "NP", "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PL", "PM", "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RO", "RS", "RU", "RW", "SA", "SB", "SC", "SD", "SE", "SG", "SH", "SI", "SJ", "SK", "SL", "SM", "SN", "SO", "SR", "SS", "ST", "SV", "SX", "SY", "SZ", "TC", "TD", "TF", "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO", "TR", "TT", "TV", "TW", "TZ", "UA", "UG", "UM", "US", "UY", "UZ", "VA", "VC", "VE", "VG", "VI", "VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW"];
@@ -759,13 +1039,14 @@ function showAutoCountry(){
 let grid=Array.from({length:N},()=>Array(N).fill(null)),score=0,best=Number(localStorage.getItem('blokBahcesiBest')||0),pieces=[],selected=-1,drag=null,sound=true,audio,gameEnded=false,language='tr',combo=0,rankMode='local',playerName=localStorage.getItem('blokBahcesiPlayerName')||'';
 const board=document.querySelector('#board'),pieceBox=document.querySelector('#pieces'),hint=document.querySelector('#hint'),clearHint=document.querySelector('#clearHint');document.querySelector('#best').textContent=best;document.querySelector('#playerName').value=playerName;document.querySelector('#activePlayer').textContent=playerName||'Oyuncu';
 const rnd=a=>a[Math.floor(Math.random()*a.length)], clone=p=>p.map(([r,c])=>[r,c]);
-function makePiece(used=[]){const available=shapes.map((shape,index)=>index).filter(index=>!used.includes(index)),shapeId=rnd(available);return {cells:clone(shapes[shapeId]),shapeId,color:rnd(colors)}}
-const largeSquare={cells:[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],shapeId:-1};let lastLargeSet=false,setsMade=0;function fitsAnywhere(p){return grid.some((row,r)=>row.some((_,c)=>canFit(p,r,c)))}function newSet(){const used=[15];pieces=Array.from({length:3},()=>{const p=makePiece(used);used.push(p.shapeId);return p});if(Math.random()<.111){const i=Math.floor(Math.random()*3);pieces[i]={cells:clone(shapes[15]),shapeId:15,color:rnd(colors)}}const empty=grid.flat().filter(v=>!v).length;let largeAdded=false;if(!lastLargeSet&&empty>=44&&fitsAnywhere(largeSquare)&&Math.random()<.105){const choices=[0,1,2].filter(i=>pieces[i].shapeId!==15&&pieces.some((p,j)=>j!==i&&fitsAnywhere(p)));if(choices.length){const i=rnd(choices);pieces[i]={cells:clone(largeSquare.cells),shapeId:-1,color:rnd(colors)};largeAdded=true}}lastLargeSet=largeAdded;setsMade++;selected=-1;renderPieces();checkMoves()}function renderBoard(){clearGhost();if(board.children.length!==N*N){const fragment=document.createDocumentFragment();for(let r=0;r<N;r++)for(let c=0;c<N;c++){const el=document.createElement('div');el.className='cell';el.dataset.r=r;el.dataset.c=c;fragment.append(el)}board.replaceChildren(fragment)}for(let r=0;r<N;r++)for(let c=0;c<N;c++){const el=board.children[r*N+c],v=grid[r][c];if(el._color===v)continue;el._color=v;el.className='cell'+(v?' filled':'');if(v)el.style.setProperty('--c',v);else el.style.removeProperty('--c');if(v&&placedFxCells.has(r*N+c)){el.classList.add('just-placed');setTimeout(()=>el.classList.remove('just-placed'),260)}}placedFxCells.clear();
+function fitsAnywhere(p){return grid.some((row,r)=>row.some((_,c)=>canFit(p,r,c)))}
+function makePiece(used=[]){const blocked=index=>used.includes(index)||(shapes[index].length===9&&!fitsAnywhere({cells:shapes[index]}));const available=shapes.map((shape,index)=>index).filter(index=>!blocked(index)),shapeId=rnd(available);return {cells:clone(shapes[shapeId]),shapeId,color:rnd(colors)}}
+function newSet(){const used=[];pieces=Array.from({length:3},()=>{const p=makePiece(used);used.push(p.shapeId);return p});selected=-1;renderPieces();checkMoves()}function renderBoard(){clearGhost();if(board.children.length!==N*N){const fragment=document.createDocumentFragment();for(let r=0;r<N;r++)for(let c=0;c<N;c++){const el=document.createElement('div');el.className='cell';el.dataset.r=r;el.dataset.c=c;fragment.append(el)}board.replaceChildren(fragment)}for(let r=0;r<N;r++)for(let c=0;c<N;c++){const el=board.children[r*N+c],v=grid[r][c];if(el._color===v)continue;el._color=v;el.className='cell'+(v?' filled':'');if(v)el.style.setProperty('--c',v);else el.style.removeProperty('--c');if(v&&placedFxCells.has(r*N+c)){el.classList.add('just-placed');setTimeout(()=>el.classList.remove('just-placed'),260)}}placedFxCells.clear();
  if(frameSkin===3&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)syncMatrixFrame();
 }
-function renderPieces(){pieceBox.innerHTML='';pieces.forEach((p,i)=>{let card=document.createElement('div');card.className='piece-card'+(selected===i?' selected':'')+(p?'':' used');card.dataset.i=i;if(p){let pg=document.createElement('div');pg.className='piece-grid';let maxR=Math.max(...p.cells.map(x=>x[0])),maxC=Math.max(...p.cells.map(x=>x[1]));pg.style.gridTemplateColumns=`repeat(${maxC+1},13px)`;pg.style.gridTemplateRows=`repeat(${maxR+1},13px)`;for(let k=0;k<(maxR+1)*(maxC+1);k++){let m=document.createElement('i');m.className='mini';m.style.visibility=p.cells.some(([r,c])=>r===Math.floor(k/(maxC+1))&&c===k%(maxC+1))?'visible':'hidden';m.style.setProperty('--pc',p.color);pg.append(m)}card.append(pg);card.addEventListener('pointerdown',e=>startDrag(e,i))}pieceBox.append(card)})}
+function renderPieces(){pieceBox.innerHTML='';pieces.forEach((p,i)=>{let card=document.createElement('div');card.className='piece-card'+(selected===i?' selected':'')+(p?'':' used');card.dataset.i=i;if(p){let pg=document.createElement('div');pg.className='piece-grid';let maxR=Math.max(...p.cells.map(x=>x[0])),maxC=Math.max(...p.cells.map(x=>x[1]));pg.style.gridTemplateColumns=`repeat(${maxC+1},13px)`;pg.style.gridTemplateRows=`repeat(${maxR+1},13px)`;pg.style.transform='scale('+(Math.max(maxR+1,maxC+1)>=5?.66:.86)+')';for(let k=0;k<(maxR+1)*(maxC+1);k++){let m=document.createElement('i');m.className='mini';m.style.visibility=p.cells.some(([r,c])=>r===Math.floor(k/(maxC+1))&&c===k%(maxC+1))?'visible':'hidden';m.style.setProperty('--pc',p.color);pg.append(m)}card.append(pg);card.addEventListener('pointerdown',e=>startDrag(e,i))}pieceBox.append(card)})}
 function canFit(p,rr,cc){return p.cells.every(([r,c])=>rr+r>=0&&cc+c>=0&&rr+r<N&&cc+c<N&&!grid[rr+r][cc+c])}
-const previewNodes=new Set();function markPreview(index,kind){const el=board.children[index];if(el){el.classList.add(kind);previewNodes.add(el)}}function clearGhost(){previewNodes.forEach(el=>el.classList.remove('ghost','will-clear'));previewNodes.clear();clearHint.classList.remove('show')}function renderGhost(rr,cc){clearGhost();const p=pieces[selected];if(!p||!canFit(p,rr,cc))return;const ghost=new Set(),rows=new Set(),cols=new Set();p.cells.forEach(([r,c])=>{const row=rr+r,col=cc+c,index=row*N+col;ghost.add(index);rows.add(row);cols.add(col);markPreview(index,'ghost')});const fullRows=[...rows].filter(r=>grid[r].every((v,c)=>v||ghost.has(r*N+c))),fullCols=[...cols].filter(c=>grid.every((row,r)=>row[c]||ghost.has(r*N+c)));if(!fullRows.length&&!fullCols.length)return;fullRows.forEach(r=>{for(let c=0;c<N;c++)markPreview(r*N+c,'will-clear')});fullCols.forEach(c=>{for(let r=0;r<N;r++)markPreview(r*N+c,'will-clear')});clearHint.textContent=(language==='tr'?'💥 PATLAMA ×':'💥 CLEAR ×')+(fullRows.length+fullCols.length);clearHint.classList.add('show')}
+const previewNodes=new Set();function markPreview(index,kind){const el=board.children[index];if(el){el.classList.add(kind);previewNodes.add(el)}}function clearGhost(){previewNodes.forEach(el=>el.classList.remove('ghost','will-clear'));previewNodes.clear();clearHint.classList.remove('show')}function renderGhost(rr,cc){clearGhost();const p=pieces[selected];if(!p||!canFit(p,rr,cc))return;const ghost=new Set(),rows=new Set(),cols=new Set();p.cells.forEach(([r,c])=>{const row=rr+r,col=cc+c,index=row*N+col;ghost.add(index);rows.add(row);cols.add(col);markPreview(index,'ghost')});const fullRows=[...rows].filter(r=>grid[r].every((v,c)=>v||ghost.has(r*N+c))),fullCols=[...cols].filter(c=>grid.every((row,r)=>row[c]||ghost.has(r*N+c)));if(!fullRows.length&&!fullCols.length)return;fullRows.forEach(r=>{for(let c=0;c<N;c++)markPreview(r*N+c,'will-clear')});fullCols.forEach(c=>{for(let r=0;r<N;r++)markPreview(r*N+c,'will-clear')});clearHint.innerHTML=ic('burst')+' '+(language==='tr'?'PATLAMA ×':'CLEAR ×')+(fullRows.length+fullCols.length);clearHint.classList.add('show')}
 function startDrag(e,i){
  if(drag||!pieces[i]||(e.pointerType==='mouse'&&e.button!==0))return;
  e.preventDefault();selected=i;
@@ -820,14 +1101,14 @@ if(bestCombo>0)localStorage.setItem('blokBahcesiBestCombo',String(bestCombo));
 document.querySelector('#maxCombo').textContent='×'+bestCombo;
 let lastPlacedCells=[],reviewingMove=false,placedFxCells=new Set();
 function place(i,rr,cc){let p=pieces[i];if(!p||!canFit(p,rr,cc))return;const priorScore=score;lastPlacedCells=p.cells.map(([r,c])=>(rr+r)*N+cc+c);placedFxCells=new Set(lastPlacedCells);document.querySelector('#showLastMove').disabled=false;p.cells.forEach(([r,c])=>grid[rr+r][cc+c]=p.color);score+=p.cells.length;pieces[i]=null;let full=[];for(let r=0;r<N;r++)if(grid[r].every(Boolean))full.push(['r',r]);for(let c=0;c<N;c++)if(grid.every(row=>row[c]))full.push(['c',c]);if(full.length){combo++;maxCombo=Math.max(maxCombo,combo);
- if(maxCombo>bestCombo){bestCombo=maxCombo;localStorage.setItem('blokBahcesiBestCombo',String(bestCombo))}
- document.querySelector('#maxCombo').textContent='×'+bestCombo;explosion(full,combo);full.forEach(([type,n])=>{if(type==='r')for(let c=0;c<N;c++)grid[n][c]=null;else for(let r=0;r<N;r++)grid[r][n]=null});const base=full.length*N+full.length*4,bonus=(combo-1)*10;score+=base+bonus;toast(combo>1?(language==='tr'?'COMBO ×':'COMBO ×')+combo+'  +'+(base+bonus):(full.length>1?(language==='tr'?'Muhteşem! ✨':'Amazing! ✨'):(language==='tr'?'Harika! +':'Great! +')+(N+4)));blastSound(full.length,combo)}else{combo=0;placementSound()}awardGold(priorScore,full.length>0,combo);document.querySelector('#combo').textContent='×'+combo;if(score>best){best=score;localStorage.setItem('blokBahcesiBest',best)}document.querySelector('#score').textContent=score;queueWorldScore();document.querySelector('#best').textContent=best;renderBoard();if(pieces.every(x=>!x))newSet();else{selected=-1;renderPieces();checkMoves()}saveSession(true)}
-const words={tr:{brand:'BLOCKER',subtitle:'Sakin ol · Yerleştir · Temizle',score:'Skor',best:'En iyi',combo:'Combo',welcome:'Blocker',tagline:'Rahatla, yerleştir, zincirleme temizle!',play:'Başla',languageHint:'Dil: Türkçe · Sağ üstten English seçebilirsin',tip:'✨ Satır ve sütunları tamamla',restart:'Yeniden başla',rank:'🏆 Sıralama',skins:'Görünümler',playerLabel:'Oyuncu adı',playerPlaceholder:'Adını yaz',blockSkins:'Blok rengi',frameSkins:'Çerçeve rengi',local:'Yerel',world:'Dünya',worldNeedsServer:'Dünya sıralaması için çevrim içi ortak sunucu gerekiyor.',gameover:'Güzel oynadın!',roundScore:'Bu turdaki skorun',again:'Tekrar oyna',hint:'Bir parça seç ve tahtaya yerleştir',noMoves:'Yer kalmadı'},en:{brand:'BLOCKER',subtitle:'Relax · Place · Clear',score:'Score',best:'Best',combo:'Combo',welcome:'Blocker',tagline:'Relax, place, and clear in a chain!',play:'Play',languageHint:'Language: English · Tap TR above to switch',tip:'✨ Complete rows and columns',restart:'Restart',rank:'🏆 Leaderboard',skins:'Skins',playerLabel:'Player name',playerPlaceholder:'Enter your name',blockSkins:'Block color',frameSkins:'Frame color',local:'Local',world:'World',worldNeedsServer:'A shared online server is needed for a world leaderboard.',gameover:'Nice playing!',roundScore:'Your score this round',again:'Play again',hint:'Choose a piece and place it',noMoves:'No moves left'}};
-Object.assign(words.tr,{restart:'↻ Yeniden başla',neon:'Neon',warm:'Sıcak',ice:'Buz',forest:'Orman',silver:'Gümüş',navy:'Lacivert',purple:'Mor',green:'Yeşil'});Object.assign(words.en,{restart:'↻ Restart',neon:'Neon',warm:'Warm',ice:'Ice',forest:'Forest',silver:'Silver',navy:'Navy',purple:'Purple',green:'Green'});
+ if(gameMode==='classic'&&maxCombo>bestCombo){bestCombo=maxCombo;localStorage.setItem('blokBahcesiBestCombo',String(bestCombo))}
+ document.querySelector('#maxCombo').textContent='×'+bestCombo;explosion(full,combo);full.forEach(([type,n])=>{if(type==='r')for(let c=0;c<N;c++)grid[n][c]=null;else for(let r=0;r<N;r++)grid[r][n]=null});const base=full.length*N+full.length*4,bonus=(combo-1)*10;score+=base+bonus;toast(combo>1?(language==='tr'?'COMBO ×':'COMBO ×')+combo+'  +'+(base+bonus):(full.length>1?(language==='tr'?'Muhteşem!':'Amazing!'):(language==='tr'?'Harika! +':'Great! +')+(N+4)));blastSound(full.length,combo)}else{combo=0;placementSound()}awardGold(priorScore,full.length>0,combo);document.querySelector('#combo').textContent='×'+combo;if(gameMode==='classic'&&score>best){best=score;localStorage.setItem('blokBahcesiBest',best)}document.querySelector('#score').textContent=score;queueWorldScore();document.querySelector('#best').textContent=best;renderBoard();if(pieces.every(x=>!x))newSet();else{selected=-1;renderPieces();checkMoves()}saveSession(true);afterMove()}
+const words={tr:{brand:'BLOCKER',subtitle:'Sakin ol · Yerleştir · Temizle',score:'Skor',best:'En iyi',combo:'Combo',welcome:'Blocker',tagline:'Rahatla, yerleştir, zincirleme temizle!',play:'Başla',languageHint:'Dil: Türkçe · Sağ üstten English seçebilirsin',tip:'Satır ve sütunları tamamla',restart:'Yeniden başla',rank:'Sıralama',skins:'Görünümler',playerLabel:'Oyuncu adı',playerPlaceholder:'Adını yaz',blockSkins:'Blok rengi',frameSkins:'Çerçeve rengi',local:'Yerel',world:'Dünya',worldNeedsServer:'Dünya sıralaması için çevrim içi ortak sunucu gerekiyor.',gameover:'Güzel oynadın!',roundScore:'Bu turdaki skorun',again:'Tekrar oyna',hint:'Bir parça seç ve tahtaya yerleştir',noMoves:'Yer kalmadı'},en:{brand:'BLOCKER',subtitle:'Relax · Place · Clear',score:'Score',best:'Best',combo:'Combo',welcome:'Blocker',tagline:'Relax, place, and clear in a chain!',play:'Play',languageHint:'Language: English · Tap TR above to switch',tip:'✨ Complete rows and columns',restart:'Restart',rank:'Leaderboard',skins:'Skins',playerLabel:'Player name',playerPlaceholder:'Enter your name',blockSkins:'Block color',frameSkins:'Frame color',local:'Local',world:'World',worldNeedsServer:'A shared online server is needed for a world leaderboard.',gameover:'Nice playing!',roundScore:'Your score this round',again:'Play again',hint:'Choose a piece and place it',noMoves:'No moves left'}};
+Object.assign(words.tr,{restart:'Yeniden başla',neon:'Neon',warm:'Sıcak',ice:'Buz',forest:'Orman',silver:'Gümüş',navy:'Lacivert',purple:'Mor',green:'Yeşil'});Object.assign(words.en,{restart:'Restart',neon:'Neon',warm:'Warm',ice:'Ice',forest:'Forest',silver:'Silver',navy:'Navy',purple:'Purple',green:'Green'});
 Object.assign(words.tr,{moreRanks:'Daha fazla',countryLabel:'Ülke',countryChoose:'Ülkeni seç',local:'Ülkem',maxComboLabel:'En iyi combo',restartQuestion:'Emin misiniz?',restartWarning:'Bu tur sıfırlanacak.',cancel:'Vazgeç',restartConfirm:'Yeniden başla'});Object.assign(words.en,{moreRanks:'Load more',countryLabel:'Country',countryChoose:'Choose your country',local:'My country',maxComboLabel:'Best combo',restartQuestion:'Are you sure?',restartWarning:'This round will reset.',cancel:'Cancel',restartConfirm:'Restart'});Object.assign(words.tr,{mainMenu:'Ana menü',settings:'Ayarlar',returnQuestion:'Ana menüye dönülsün mü?',returnInfo:'Bu tur sıfırlanacak. Ana menüye dönmek istiyor musun?',confirmReturn:'Menüye dön',resume:'Devam et'});
 Object.assign(words.en,{mainMenu:'Main menu',settings:'Settings',returnQuestion:'Return to main menu?',returnInfo:'This round will reset. Return to the main menu?',confirmReturn:'Return to menu',resume:'Continue'});
 
-function setLanguage(lang){language=lang;document.querySelector('#showLastMove').textContent=lang==='tr'?'Göster':'Show';showAutoCountry();document.documentElement.lang=lang;document.querySelector('#lang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(words[lang][key])el.placeholder=words[lang][key]});document.querySelector('#introLang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(words[lang][key])el.textContent=words[lang][key]});if(readSession()&&!document.body.classList.contains('playing'))document.querySelector('#play').textContent=words[lang].resume;updateAudioLabels();renderTracks();updateShopUI();checkMoves()}function checkMoves(){let movable=pieces.some(p=>p&&grid.some((row,r)=>row.some((_,c)=>canFit(p,r,c))));if(!movable){document.querySelector('#finalScore').textContent=score;const panel=document.querySelector('#overlay');if(!reviewingMove)panel.classList.add('show','defeat');if(!gameEnded){gameEnded=true;clearSession();saveLocalScore();loseSound()}}hint.textContent=movable?words[language].hint:words[language].noMoves;}function toast(s){let t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),850)}function beep(f,d){
+function setLanguage(lang){language=lang;document.querySelector('#showLastMove').textContent=lang==='tr'?'Göster':'Show';showAutoCountry();document.documentElement.lang=lang;document.querySelector('#lang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(words[lang][key])el.placeholder=words[lang][key]});document.querySelector('#introLang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(words[lang][key])el.textContent=words[lang][key]});if(gameMode==='classic'&&readSession()&&!document.body.classList.contains('playing'))document.querySelector('#play').textContent=words[lang].resume;updateAudioLabels();renderTracks();updateShopUI();updateModeBar();updateModePicker();roomTexts();fallTexts();fallChips='';if(roomState&&fallActive){renderFallPlayers();if(roomState.status==='finished')showFallResult(roomState)}checkMoves()}function checkMoves(){let movable=pieces.some(p=>p&&grid.some((row,r)=>row.some((_,c)=>canFit(p,r,c))));if(!movable){if(gameMode==='multi')return;setOverlayText();document.querySelector('#finalScore').textContent=score;const panel=document.querySelector('#overlay');if(!reviewingMove)panel.classList.add('show','defeat');if(!gameEnded){gameEnded=true;stopMode();clearSession();saveLocalScore();loseSound()}}hint.textContent=movable?words[language].hint:words[language].noMoves;}function toast(s){let t=document.querySelector('#toast');t.innerHTML=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),850)}function beep(f,d){
  if(!sound||document.hidden)return;
  try{
   audio=getAudioContext();
@@ -961,15 +1242,15 @@ function updateAudioLabels(){
  document.querySelector('#musicLabel').textContent=audioWords('Müzik sesi','Music volume');
  document.querySelector('#musicHeading').textContent=audioWords('Cihazımdaki müzikler','My device music');
  document.querySelector('#musicChooseLabel').textContent=audioWords('Müzik seç','Choose music');
- document.querySelector('#musicPrev').textContent='⏮';
- document.querySelector('#musicNext').textContent='⏭';
- document.querySelector('#musicPlay').textContent=document.querySelector('#musicPlayer').paused?audioWords('▶ Çal','▶ Play'):audioWords('Ⅱ Duraklat','Ⅱ Pause');
+ document.querySelector('#musicPrev').innerHTML=ic('prev');
+ document.querySelector('#musicNext').innerHTML=ic('next');
+ document.querySelector('#musicPlay').innerHTML=document.querySelector('#musicPlayer').paused?ic('play')+' '+audioWords('Çal','Play'):ic('pause')+' '+audioWords('Duraklat','Pause');
  document.querySelector('#sfxRange').value=String(sfxVolume);
  document.querySelector('#musicRange').value=String(musicVolume);
  document.querySelector('#sfxPercent').textContent=sfxVolume+'%';
  document.querySelector('#musicPercent').textContent=musicVolume+'%';
  const mute=document.querySelector('#sound');
- mute.textContent=sound?'♪':'♫';mute.style.opacity=sound?'1':'.5';
+ mute.innerHTML=ic(sound?'note':'note-off');mute.classList.toggle('is-off',!sound);mute.style.opacity='1';
  mute.setAttribute('aria-pressed',String(sound));
 }
 function toggleSfx(){
@@ -1038,7 +1319,7 @@ function renderTracks(){
  }
  musicTracks.forEach((track,i)=>{
   const row=document.createElement('div');row.className='music-track'+(i===musicIndex?' active':'');
-  const play=document.createElement('button');play.type='button';play.className='track-name';play.textContent='♫ '+track.name;
+  const play=document.createElement('button');play.type='button';play.className='track-name';play.innerHTML=ic('note')+' <span></span>';play.lastChild.textContent=track.name;
   play.onclick=()=>{playTrack(i);resetShuffleBag()};
   const remove=document.createElement('button');remove.type='button';remove.className='track-remove';
   remove.textContent=audioWords('Sil','Delete');remove.disabled=removingTracks.has(track.id);
@@ -1432,18 +1713,18 @@ function updateShopUI(){
   document.querySelector('#productName'+i).textContent=shopWords(p.tr,p.en);
   document.querySelector('#productDesc'+i).textContent=shopWords(p.descTr,p.descEn);
   const owned=ownsProduct(i),equipped=productEquipped(i),button=document.querySelector('#productBuy'+i);
-  document.querySelector('#productStatus'+i).textContent=owned?
-   (equipped?shopWords('Kuşanıldı','Equipped'):shopWords('Sahipsin','Owned')):p.price+' 🪙';
+  document.querySelector('#productStatus'+i).innerHTML=owned?
+   (equipped?shopWords('Kuşanıldı','Equipped'):shopWords('Sahipsin','Owned')):p.price+' '+ic('coin','ico-coin');
   button.textContent=owned?(equipped?shopWords('Çıkar','Unequip'):shopWords('Kuşan','Equip')):
    shopWords('Satın al','Buy');
   button.disabled=!owned&&wallet.gold<p.price;
  });
 }
 function awardGold(previousScore,cleared,streak){
- if(cleared&&Math.random()<.0035){wallet.gems++;saveWallet();toast('+1 💎');if(sound)try{[880,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*70))}catch{}}
+ if(cleared&&Math.random()<.0035){wallet.gems++;saveWallet();toast('+1 '+ic('gem','ico-gem'));if(sound)try{[880,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*70))}catch{}}
  const earned=Math.floor(score/10)-Math.floor(previousScore/10)+(cleared?2*streak:0);
  if(earned>0){wallet.gold+=earned;saveWallet();updateShopUI();
-  const gain=document.querySelector('#goldGain');gain.textContent='+'+earned+' 🪙';
+  const gain=document.querySelector('#goldGain');gain.innerHTML='+'+earned+' '+ic('coin','ico-coin');
   gain.classList.remove('show');void gain.offsetWidth;gain.classList.add('show');
  }
 }
@@ -1494,16 +1775,27 @@ function makeMatrixLayers(w,h,l,t,r,b){
  }
  matrixTexture=texture;matrixBackdrop=back;
 }
-let matrixMask=null,matrixMaskKey='';
+let matrixMask=null,matrixMaskKey='',matrixFrameMask=null,matrixGapMask=null;
 function getMatrixMask(board,w,h,size){
  if(matrixMask&&matrixMaskKey===size&&board.children.length===64)return matrixMask;
  const mask=new Path2D();mask.rect(0,0,w,h);
- // Exclude every tile, empty or filled. Only the thin grid gaps remain.
+ // Exclude only the tiles: the animation stays visible on the frame and in the gaps between tiles.
+ const bx=board.offsetLeft,by=board.offsetTop;
  for(const cell of board.children){
-  mask.rect(board.offsetLeft+cell.offsetLeft-1,board.offsetTop+cell.offsetTop-1,cell.offsetWidth+2,cell.offsetHeight+2);
+  const x=bx+cell.offsetLeft+1,y=by+cell.offsetTop+1,cw=cell.offsetWidth-2,ch=cell.offsetHeight-2;
+  if(cw>0&&ch>0)mask.rect(x,y,cw,ch);
  }
- matrixMaskKey=size;matrixMask=mask;return mask;
+ matrixMaskKey=size;matrixMask=mask;
+ matrixFrameMask=new Path2D();matrixFrameMask.rect(0,0,w,h);matrixFrameMask.rect(bx-3,by-3,board.offsetWidth+6,board.offsetHeight+6);
+ matrixGapMask=new Path2D();matrixGapMask.rect(bx,by,board.offsetWidth,board.offsetHeight);
+ for(const cell of board.children){
+  const x=bx+cell.offsetLeft+1,y=by+cell.offsetTop+1,cw=cell.offsetWidth-2,ch=cell.offsetHeight-2;
+  if(cw>0&&ch>0)matrixGapMask.rect(x,y,cw,ch);
+ }
+ return mask;
 }
+function getMatrixFrameMask(board,w,h,size){getMatrixMask(board,w,h,size);return matrixFrameMask}
+function getMatrixGapMask(board,w,h,size){getMatrixMask(board,w,h,size);return matrixGapMask}
 function drawSmoothMatrix(now){
  matrixAnim=0;
  if(document.hidden||frameSkin!==3){stopMatrix();return}
@@ -1525,8 +1817,14 @@ function drawSmoothMatrix(now){
   // Constant slow motion driven by elapsed time, independent of frame rate.
   const shift=reduced?0:((now-matrixEpoch)*.012)%th;
   ctx.clearRect(0,0,w,h);ctx.drawImage(matrixBackdrop,0,0);
-  ctx.save();ctx.clip(getMatrixMask(board,w,h,size),'evenodd');
+  ctx.save();ctx.clip(getMatrixFrameMask(board,w,h,size),'evenodd');
   ctx.globalAlpha=.85;
+  ctx.drawImage(matrixTexture,0,shift-th);
+  ctx.drawImage(matrixTexture,0,shift);
+  ctx.restore();
+  // Between the tiles the rain stays faint so the grid stays easy to read.
+  ctx.save();ctx.clip(getMatrixGapMask(board,w,h,size),'evenodd');
+  ctx.globalAlpha=.36;
   ctx.drawImage(matrixTexture,0,shift-th);
   ctx.drawImage(matrixTexture,0,shift);
   ctx.restore();ctx.globalAlpha=1;
@@ -1630,7 +1928,7 @@ const boxRules={
  vip:{tr:'VIP kutu',en:'VIP box',gems:87,gold:2350,chance:1}
 };
 function marketText(tr,en){return shopWords(tr,en)}
-function marketMessage(text){document.querySelector('#marketMessage').textContent=text}
+function marketMessage(text){document.querySelector('#marketMessage').innerHTML=text}
 function equipVip(i){
  if(!ALL_VIP[i]||!wallet.vipOwned.includes(ALL_VIP[i].id))return;
  chooseBlockSkin(11+i);frameSkin=9+i;
@@ -1656,10 +1954,10 @@ function grantBoxOriginal(kind){
   marketMessage(marketText('Kasa serisi çıktı · ','Vault edition unlocked · ')+marketText(v.tr,v.en));return;
  }
  const gems=kind==='standard'?(Math.random()<.08?1:0):kind==='medium'?(Math.random()<.3?4:0):kind==='high'?(Math.random()<.4?10:0):0;
- if(gems){wallet.gems+=gems;marketMessage('+'+gems+' 💎');return}
+ if(gems){wallet.gems+=gems;marketMessage('+'+gems+' '+ic('gem','ico-gem'));return}
  const ranges={standard:[30,90],medium:[180,340],high:[450,800],vip:[0,0]};
  const [min,max]=ranges[kind],amount=Math.floor(min+Math.random()*(max-min+1));
- wallet.gold+=amount;marketMessage('+'+amount+' 🪙');
+ wallet.gold+=amount;marketMessage('+'+amount+' '+ic('coin','ico-coin'));
 }
 
 
@@ -1668,36 +1966,70 @@ let safeArtId=0;
 
 let chestPaintId=0;
 function chestArt(kind){
- const colors={
-  standard:['#b87942','#e8b87c','#674127','#a9b9cb','#edf4ff'],
-  medium:['#218b78','#65dec0','#105449','#e5b45a','#fff0a9'],
-  high:['#4e55b8','#9eaeff','#292e78','#a9c5f7','#edf8ff'],
-  vip:['#bd6520','#ffb83e','#73320f','#f3bf51','#fff3aa']
+ const T={
+  standard:{body:'#b97a42',shine:'#eec690',shade:'#6b4526',metal:'#b6c4d6',glint:'#f3f9ff',gem:'#8fd3ff',deck:0},
+  medium:{body:'#1f8f7a',shine:'#7bead0',shade:'#0e4f43',metal:'#e8b95d',glint:'#fff2b5',gem:'#5ff0d0',deck:1},
+  high:{body:'#4b52c4',shine:'#a9b6ff',shade:'#252a74',metal:'#b9d3ff',glint:'#f1f9ff',gem:'#ff8fd0',deck:2},
+  vip:{body:'#c0671c',shine:'#ffc94f',shade:'#6f2e0c',metal:'#ffd76a',glint:'#fff7c4',gem:'#ff5f7a',deck:3}
  };
- const [body,shine,shade,metal,glint]=colors[kind]||colors.standard;
- const id='chestPaint'+(++chestPaintId);
+ const c=T[kind]||T.standard,id='chestPaint'+(++chestPaintId),ln=c.deck>=2?'#15163a':'#241d2a';
+ const star=(x,y,s,fill,op)=>`<path d="M${x} ${y-s} L${x+s*.32} ${y-s*.3} L${x+s} ${y-s*.32} L${x+s*.45} ${y+s*.2} L${x+s*.62} ${y+s*.9} L${x} ${y+s*.5} L${x-s*.62} ${y+s*.9} L${x-s*.45} ${y+s*.2} L${x-s} ${y-s*.32} L${x-s*.32} ${y-s*.3}Z" fill="${fill}" opacity="${op||1}"/>`;
+ let crest='',bodyGems='',cornerGems='',sparks='',crown='',rails='',lock='',glow='';
+ if(c.deck===0){
+  crest=`<circle cx="80" cy="43" r="6.4" fill="url(#${id}metal)" stroke="${ln}" stroke-width="2"/><circle cx="80" cy="43" r="2.4" fill="${c.glint}"/>`;
+  sparks=star(52,50,4.2,c.glint,.85)+star(111,46,3.4,c.glint,.7);
+ }else if(c.deck===1){
+  crest=`<path d="M80 31 L92 43 L80 55 L68 43Z" fill="url(#${id}metal)" stroke="${ln}" stroke-width="2"/><path d="M80 36 L87 43 L80 50 L73 43Z" fill="${c.gem}" stroke="${ln}" stroke-width="1.2"/><path d="M76 42 L80 38.5 L84 42" fill="none" stroke="${c.glint}" stroke-width="1.4" stroke-linecap="round"/>`;
+  bodyGems=`<circle cx="58" cy="88" r="4.2" fill="${c.gem}" stroke="${ln}" stroke-width="1.5"/><circle cx="102" cy="88" r="4.2" fill="${c.gem}" stroke="${ln}" stroke-width="1.5"/><circle cx="57" cy="87" r="1.2" fill="${c.glint}"/><circle cx="101" cy="87" r="1.2" fill="${c.glint}"/>`;
+  sparks=star(50,48,4.4,c.glint,.9)+star(112,44,3.6,c.glint,.75);
+ }else if(c.deck===2){
+  glow=`<ellipse cx="80" cy="62" rx="76" ry="56" fill="url(#${id}glow)" opacity=".6"/>`;
+  rails=`<path d="M24 64.5 Q80 70.5 136 64.5" fill="none" stroke="${c.glint}" stroke-width="1.6" opacity=".75" stroke-dasharray="3 5" stroke-linecap="round"/>`;
+  crest=star(80,41,13,'url(#'+id+'metal)',1)+`<circle cx="80" cy="41" r="4.6" fill="${c.gem}" stroke="${ln}" stroke-width="1.4"/><circle cx="78.8" cy="39.8" r="1.4" fill="${c.glint}"/>`;
+  bodyGems=`<path d="M80 79 l10 9 -10 9 -10 -9z" fill="url(#${id}metal)" stroke="${ln}" stroke-width="1.8"/><path d="M80 83.5 l5 4.5 -5 4.5 -5 -4.5z" fill="${c.gem}"/>`;
+  sparks=star(46,45,5,c.glint,.95)+star(116,47,4,c.glint,.8)+star(22,76,3.2,c.glint,.6)+star(139,79,3.2,c.glint,.6);
+ }else{
+  glow=`<ellipse cx="80" cy="62" rx="78" ry="58" fill="url(#${id}glow)" opacity=".95"/>`;
+  crown=`<g transform="translate(80 17)"><path d="M-20 4 L-24 -13 L-10 -4 L0 -18 L10 -4 L24 -13 L20 4Z" fill="url(#${id}metal)" stroke="${ln}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-24" cy="-14" r="3" fill="${c.gem}" stroke="${ln}" stroke-width="1.3"/><circle cx="0" cy="-19" r="3.4" fill="${c.gem}" stroke="${ln}" stroke-width="1.3"/><circle cx="24" cy="-14" r="3" fill="${c.gem}" stroke="${ln}" stroke-width="1.3"/><rect x="-20" y="3" width="40" height="6" rx="3" fill="${c.glint}" stroke="${ln}" stroke-width="1.6"/><circle cx="0" cy="6" r="1.9" fill="${c.gem}" stroke="${ln}" stroke-width="1"/></g>`;
+  rails=`<path d="M24 64.5 Q80 70.5 136 64.5" fill="none" stroke="${c.glint}" stroke-width="1.8" opacity=".9" stroke-dasharray="2 4" stroke-linecap="round"/><path d="M34 40 Q52 28 80 26 Q108 28 126 40" fill="none" stroke="${c.metal}" stroke-width="1.6" opacity=".7" stroke-linecap="round" stroke-dasharray="1 5"/>`;
+  crest=`<path d="M80 71 L96 81 V92 Q96 104 80 110 Q64 104 64 92 V81Z" fill="url(#${id}metal)" stroke="${ln}" stroke-width="2.2"/><path d="M80 77 L90 84 V91 Q90 99 80 103 Q70 99 70 91 V84Z" fill="${c.shade}" opacity=".5"/><path d="M80 81 L86.5 90 L80 100 L73.5 90Z" fill="${c.gem}" stroke="${ln}" stroke-width="1.4"/><path d="M77 89 L80 86 L83 89" fill="none" stroke="${c.glint}" stroke-width="1.5" stroke-linecap="round"/>`;
+  cornerGems=`<g stroke="${ln}" stroke-width="1.5"><circle cx="55" cy="87" r="4.6" fill="${c.gem}"/><circle cx="105" cy="87" r="4.6" fill="${c.gem}"/><circle cx="54" cy="86" r="1.4" fill="${c.glint}" stroke="none"/><circle cx="104" cy="86" r="1.4" fill="${c.glint}" stroke="none"/></g>`;
+  sparks=star(40,42,6,c.glint,.95)+star(121,46,5,c.glint,.9)+star(22,84,3.8,c.glint,.8)+star(139,88,3.8,c.glint,.8)+star(104,23,3,c.glint,.85)+star(57,22,2.6,c.glint,.8);
+ }
+ if(c.deck<2)lock=`<path d="M80 69 L92 76 V87 Q92 96 80 100 Q68 96 68 87 V76Z" fill="url(#${id}metal)" stroke="${ln}" stroke-width="2"/><circle cx="80" cy="80" r="4.4" fill="${ln}"/><rect x="77" y="81" width="6" height="12" rx="3" fill="${ln}"/><circle cx="80" cy="79.5" r="1.5" fill="${c.gem}"/>`;
  return `<svg class="box-art treasure-art" viewBox="0 0 160 126" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <defs>
-  <linearGradient id="${id}wood" x2="0" y2="1"><stop stop-color="${shine}"/><stop offset=".45" stop-color="${body}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
-  <linearGradient id="${id}metal" x2=".7" y2="1"><stop stop-color="${glint}"/><stop offset=".48" stop-color="${metal}"/><stop offset="1" stop-color="${shade}"/></linearGradient>
+  <linearGradient id="${id}wood" x2="0" y2="1"><stop stop-color="${c.shine}"/><stop offset=".42" stop-color="${c.body}"/><stop offset="1" stop-color="${c.shade}"/></linearGradient>
+  <linearGradient id="${id}metal" x2=".7" y2="1"><stop stop-color="${c.glint}"/><stop offset=".5" stop-color="${c.metal}"/><stop offset="1" stop-color="${c.shade}"/></linearGradient>
+  <radialGradient id="${id}glow" cx=".5" cy=".5" r=".5"><stop stop-color="${c.gem}" stop-opacity=".6"/><stop offset="1" stop-color="${c.gem}" stop-opacity="0"/></radialGradient>
  </defs>
- <ellipse cx="80" cy="112" rx="64" ry="8" fill="#050a16" opacity=".55"/>
- <path d="M23 95 H40 L38 113 H26Z M120 95 H137 L134 113 H122Z" fill="${shade}" stroke="#211e2a" stroke-width="2"/>
- <path d="M18 65 Q18 58 26 56 H134 Q142 58 142 65 V100 Q142 107 134 108 H26 Q18 107 18 100Z" fill="url(#${id}wood)" stroke="#211e2a" stroke-width="2.5"/>
- <path d="M25 80 H135 M25 94 H135" stroke="${shade}" stroke-width="2.5"/>
- <path d="M21 62 Q20 31 39 24 Q80 13 121 24 Q140 31 139 62Z" fill="url(#${id}wood)" stroke="#211e2a" stroke-width="2.5" class="lid"/>
- <path d="M30 47 Q35 28 48 26 Q80 20 112 26 Q126 29 131 44" fill="none" stroke="${shine}" stroke-width="3" opacity=".9"/>
- <path d="M37 24 Q28 36 28 61 V101 L39 104 V61 Q39 36 49 22Z M111 22 Q122 36 121 61 V104 L132 101 V61 Q132 36 123 24Z" fill="url(#${id}metal)" stroke="${shade}" stroke-width="1.5"/>
- <path d="M18 58 Q80 63 142 58 V69 Q80 75 18 69Z" fill="url(#${id}metal)" stroke="${shade}" stroke-width="2"/>
- <path d="M22 101 Q80 105 138 101 V106 Q80 112 22 106Z" fill="url(#${id}metal)"/>
- <path d="M80 57 L93 66 L90 80 L80 87 L70 80 L67 66Z" fill="url(#${id}metal)" stroke="${shade}" stroke-width="2"/>
- <path d="M80 64 L87 70 L80 79 L73 70Z" fill="${shade}" stroke="${glint}" stroke-width="1.2"/>
- <path d="M80 65 L84 70 L80 75 L76 70Z" fill="${shine}"/>
- <g fill="${glint}" stroke="${shade}" stroke-width="1">
- <circle cx="33" cy="65" r="2.2"/><circle cx="126" cy="65" r="2.2"/>
- <circle cx="33" cy="96" r="2.2"/><circle cx="126" cy="96" r="2.2"/>
+ ${glow}
+ <ellipse cx="80" cy="114" rx="62" ry="7.5" fill="#050a16" opacity=".55"/>
+ <path d="M24 96 H40 L37 114 H27Z M120 96 H136 L133 114 H123Z" fill="url(#${id}metal)" stroke="${ln}" stroke-width="2.2"/>
+ <rect x="17" y="60" width="126" height="48" rx="9" fill="url(#${id}wood)" stroke="${ln}" stroke-width="2.6"/>
+ <path d="M27 78 H133 M27 92 H133" stroke="${c.shade}" stroke-width="2" opacity=".45"/>
+ <path d="M29 66 H131" stroke="${c.glint}" stroke-width="1.6" opacity=".4"/>
+ <rect x="31" y="60" width="13" height="48" rx="3" fill="url(#${id}metal)" stroke="${ln}" stroke-width="1.8"/>
+ <rect x="116" y="60" width="13" height="48" rx="3" fill="url(#${id}metal)" stroke="${ln}" stroke-width="1.8"/>
+ <g fill="${c.glint}" stroke="${ln}" stroke-width="1">
+  <circle cx="37.5" cy="68" r="2"/><circle cx="37.5" cy="100" r="2"/>
+  <circle cx="122.5" cy="68" r="2"/><circle cx="122.5" cy="100" r="2"/>
  </g>
- <path d="M52 42 L55 48 L62 50 L55 52 L52 59 L50 52 L44 50 L50 48Z" fill="${glint}" opacity=".85"/>
+ ${cornerGems}${bodyGems}${lock}${crest}
+ <g class="lid">
+  <path d="M20 63 Q20 33 44 24 Q80 13 116 24 Q140 33 140 63Z" fill="url(#${id}wood)" stroke="${ln}" stroke-width="2.6"/>
+  <path d="M36 22 Q27 35 27 63 H40 Q40 37 49 20Z" fill="url(#${id}metal)" stroke="${ln}" stroke-width="1.6"/>
+  <path d="M124 22 Q133 35 133 63 H120 Q120 37 111 20Z" fill="url(#${id}metal)" stroke="${ln}" stroke-width="1.6"/>
+  <path d="M25 46 Q30 29 47 23" fill="none" stroke="${c.glint}" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+ </g>
+ ${crown}
+ <path d="M16 58 Q80 65 144 58 V71 Q80 79 16 71Z" fill="url(#${id}metal)" stroke="${ln}" stroke-width="2.2"/>
+ <path d="M22 61.5 Q80 68 138 61.5" fill="none" stroke="${c.glint}" stroke-width="1.4" opacity=".85"/>
+ <g fill="${c.glint}" stroke="${ln}" stroke-width="1">
+  <circle cx="24" cy="64.5" r="2.2"/><circle cx="136" cy="64.5" r="2.2"/>
+  <circle cx="37" cy="65.5" r="1.8"/><circle cx="123" cy="65.5" r="1.8"/>
+ </g>
+ ${rails}${sparks}
  </svg>`;
 }
 function showBoxReveal(kind,prize){
@@ -1735,7 +2067,7 @@ async function rewarded(kind){
   if(result?.completed!==true){marketMessage(marketText('Reklam tamamlanmadı.','Ad was not completed.'));return}
   refreshMarketDay();
   if(kind==='box'&&wallet.daily.adBox<1){wallet.daily.adBox++;grantBox('standard')}
-  else if(kind==='gold'&&wallet.daily.adGold<3){wallet.daily.adGold++;wallet.gold+=50;marketMessage('+50 🪙')}
+  else if(kind==='gold'&&wallet.daily.adGold<3){wallet.daily.adGold++;wallet.gold+=50;marketMessage('+50 '+ic('coin','ico-coin'))}
   saveWallet();updateShopUI();
  }catch{marketMessage(marketText('Reklam açılamadı.','Could not open the ad.'))}
  finally{marketBusy=false;renderMarket()}
@@ -1756,7 +2088,7 @@ function renderMarket(){
  refreshMarketDay();
  const tr=language==='tr',t=marketText;
  document.querySelector('#marketTitle').textContent=t('Mağaza','Shop');
- document.querySelector('#marketBalance').textContent='🪙 '+wallet.gold.toLocaleString(language)+'   ·   💎 '+wallet.gems.toLocaleString(language);
+ document.querySelector('#marketBalance').innerHTML='<span class="bal">'+ic('coin','ico-coin')+wallet.gold.toLocaleString(language)+'</span><span class="bal gem">'+ic('gem','ico-gem')+wallet.gems.toLocaleString(language)+'</span>';
  const tabs={boxes:t('Sandıklar','Chests'),skins:t('Skinler','Skins'),vip:'VIP',cash:t('Para al','Buy currency')};
  document.querySelectorAll('[data-market-tab]').forEach(el=>{
   el.textContent=tabs[el.dataset.marketTab];el.setAttribute('aria-pressed',String(el.dataset.marketTab===marketTab));
@@ -1773,8 +2105,8 @@ function renderMarket(){
    if(kind==='standard')html+=btn('ad','box',t('Reklam izle','Watch ad')+' ('+wallet.daily.adBox+'/1)',marketBusy||wallet.daily.adBox>=1);
    else{
     const empty=kind==='vip'&&!availableEditions().length;
-    html+=btn('box',kind+'-gems',t('Al','Buy')+' · 💎 '+rule.gems,empty||wallet.gems<rule.gems);
-    html+=btn('box',kind+'-gold',t('Al','Buy')+' · 🪙 '+rule.gold,empty||wallet.gold<rule.gold);
+    html+=btn('box',kind+'-gems',t('Al','Buy')+' · '+ic('gem','ico-gem')+' '+rule.gems,empty||wallet.gems<rule.gems);
+    html+=btn('box',kind+'-gold',t('Al','Buy')+' · '+ic('coin','ico-coin')+' '+rule.gold,empty||wallet.gold<rule.gold);
    }
    html+='</div></div>';
   }
@@ -1784,7 +2116,7 @@ function renderMarket(){
   products.forEach((v,i)=>{
    const owned=ownsProduct(i),equipped=productEquipped(i);
    const artColors=[['#52e788','#152b22'],['#ff96c8','#76395b'],['#59e5cb','#6c55c2'],['#ffbd42','#843519'],['#50bfff','#183b81'],['#b595ff','#4a2a88']][i];
-   html+='<div class="market-card vip-card" style="--vip-a:'+artColors[0]+';--vip-b:'+artColors[1]+'"><div class="vip-sample"><i></i><i></i><i></i></div><div><h3>'+t(v.tr,v.en)+'</h3><p>'+t(v.descTr,v.descEn)+'</p><p>'+(owned?t('Sahipsin','Owned'):v.price+' 🪙')+'</p></div>'+
+   html+='<div class="market-card vip-card" style="--vip-a:'+artColors[0]+';--vip-b:'+artColors[1]+'"><div class="vip-sample"><i></i><i></i><i></i></div><div><h3>'+t(v.tr,v.en)+'</h3><p>'+t(v.descTr,v.descEn)+'</p><p>'+(owned?t('Sahipsin','Owned'):v.price+' '+ic('coin','ico-coin'))+'</p></div>'+
     '<div class="skin-actions">'+btn('previewProduct',String(i),t('Ön izle','Preview'))+btn('product',String(i),equipped?t('Kullanılıyor','Equipped'):owned?t('Kuşan','Equip'):t('Al','Buy'),equipped||(!owned&&wallet.gold<v.price))+'</div></div>';
   });
   html+='<div class="market-card"><h3>'+t('Temel renkler','Basic colors')+'</h3><p>'+t('Ücretsiz blok ve çerçeve renkleri','Free block and frame colors')+'</p><div class="market-actions">';
@@ -1796,13 +2128,13 @@ function renderMarket(){
   ALL_VIP.forEach((v,i)=>{
    const owned=wallet.vipOwned.includes(v.id),direct=i<VIP_ITEMS.length,equipped=frameSkin===9+i&&blockSkin===11+i;
    html+='<div class="market-card vip-card" style="--vip-a:'+v.mid+';--vip-b:'+v.base+'"><div class="vip-sample"><i></i><i></i><i></i></div><div><h3>'+t(v.tr,v.en)+'</h3><p>'+
-    (owned?t('Sahipsin','Owned'):direct?'💎 '+VIP_PRICES[i]:t('Yalnızca sandıktan','Chest exclusive'))+'</p></div>'+
+    (owned?t('Sahipsin','Owned'):direct?ic('gem','ico-gem')+' '+VIP_PRICES[i]:t('Yalnızca sandıktan','Chest exclusive'))+'</p></div>'+
     '<div class="skin-actions">'+btn('previewVip',String(i),t('Ön izle','Preview'))+(owned?btn('vip',String(i),equipped?t('Kullanılıyor','Equipped'):t('Kullan','Equip'),equipped):direct?btn('buyVip',String(i),t('Al','Buy'),wallet.gems<VIP_PRICES[i]):'')+'</div></div>';
   });
  }else{
   html+='<p class="market-note">'+t('Fiyatlar TL cinsindendir.','Prices are in TRY.')+'</p>';
   for(const pack of cashPacks){
-   html+='<div class="market-card"><h3>'+(pack.kind==='gems'?'💎 ':'🪙 ')+pack.qty+' '+(pack.kind==='gems'?t('cevher','gems'):t('oyun parası','coins'))+'</h3>'+
+   html+='<div class="market-card"><h3>'+(pack.kind==='gems'?ic('gem','ico-gem')+' ':ic('coin','ico-coin')+' ')+pack.qty+' '+(pack.kind==='gems'?t('cevher','gems'):t('oyun parası','coins'))+'</h3>'+
     btn('checkout',pack.sku,t('Al','Buy')+' · '+pack.tl+' TL')+'</div>';
   }
   if(!window.BlockerServices?.checkout)html+='<p class="market-note">'+t('Gerçek ödeme bağlantısı henüz kurulmadı.','Real checkout is not connected yet.')+'</p>';
@@ -1924,11 +2256,13 @@ function initMarket(){
   else if(action==='previewProduct')openSkinPreview('product',Number(value),button);
   else if(action==='previewVip')openSkinPreview('vip',Number(value),button);
   else if(action==='product'){buyProduct(Number(value));renderMarket();updateShopUI()}
-  else if(action==='basicBlock'){chooseBlockSkin(Number(value));renderMarket();updateShopUI()}
-  else if(action==='basicFrame'){frameSkin=Number(value);localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));applySkins();renderMarket()}
+  else if(action==='basicBlock'){chooseBasicBlock(Number(value));renderMarket();updateShopUI()}
+  else if(action==='basicFrame'){applyBasicFrame(Number(value));renderMarket()}
   if(action==='vip'){saveWallet();renderMarket();updateShopUI()}
  };
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){
+  if(document.querySelector('#roomOverlay').classList.contains('show')){roomLeave();return}
+  if(document.body.classList.contains('falling')){returnToMenu(true);return}
   if(closeSkinPreview())return;
   const reveal=document.querySelector('#boxReveal');
   if(!reveal.hidden){reveal.hidden=true;return}
@@ -1950,8 +2284,11 @@ function initShop(){
 }
 
 function chooseBlockSkin(index){if(index>=5&&!ownsBlockSkin(index))return;const old=blockPalettes[blockSkin]||blockPalettes[0],next=blockPalettes[index];if(!next)return;const recolor=c=>{const i=old.indexOf(c);return i<0?c:next[i]};grid=grid.map(row=>row.map(c=>c?recolor(c):c));pieces.forEach(p=>{if(p)p.color=recolor(p.color)});blockSkin=index;localStorage.setItem('blokBahcesiBlockSkin',String(index));applySkins();renderBoard();renderPieces()}
-function nameKey(name){return String(name||'').trim().normalize('NFKC').toLowerCase()}function readLocalScores(){let raw=[];try{raw=JSON.parse(localStorage.getItem('blokBahcesiScores')||'[]')}catch{}const grouped=new Map();for(const item of raw){const name=item.name||(language==='tr'?'Oyuncu':'Player'),key=nameKey(name),prev=grouped.get(key);grouped.set(key,{name,score:Math.max(Number(item.score)||0,prev?.score||0),maxCombo:Math.max(Number(item.maxCombo)||0,prev?.maxCombo||0)})}return [...grouped.values()].sort((a,b)=>b.score-a.score).slice(0,50)}function saveLocalScore(){if(score<=0)return;submitWorldScore(score);const name=playerName||(language==='tr'?'Oyuncu':'Player'),records=readLocalScores(),key=nameKey(name),old=records.find(r=>nameKey(r.name)===key);if(old){old.score=Math.max(old.score,score);old.maxCombo=Math.max(old.maxCombo||0,maxCombo)}else records.push({name,score,maxCombo});records.sort((a,b)=>b.score-a.score);localStorage.setItem('blokBahcesiScores',JSON.stringify(records.slice(0,50)))}function getPlayerId(){return nameKey(playerName)}
-let worldTimer=0;function queueWorldScore(){if(location.protocol==='file:')return;clearTimeout(worldTimer);worldTimer=setTimeout(()=>submitWorldScore(score),1200)}function submitWorldScore(value){if(value<=0||location.protocol==='file:')return;const body=JSON.stringify({id:getPlayerId(),name:playerName||(language==='tr'?'Oyuncu':'Player'),country:playerCountry,score:value,maxCombo});const send=origin=>fetch(origin+'/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).then(response=>{if(!response.ok)throw Error();return response.json()}).then(data=>{if(!data||data.ok!==true)throw Error()});send('').catch(error=>{if(location.origin===REMOTE_ORIGIN)throw error;return send(REMOTE_ORIGIN)}).catch(()=>{})}
+const basicFrameForBlock=[0,1,1,2,0],basicBlockForFrame=[0,2,3];
+function chooseBasicBlock(index){if(index<0||index>4)return;if(frameSkin>=3){frameSkin=basicFrameForBlock[index];localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin))}chooseBlockSkin(index)}
+function applyBasicFrame(index){if(index<0||index>2)return;frameSkin=index;localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));chooseBlockSkin(basicBlockForFrame[index])}
+function nameKey(name){return String(name||'').trim().normalize('NFKC').toLowerCase()}function readLocalScores(){let raw=[];try{raw=JSON.parse(localStorage.getItem('blokBahcesiScores')||'[]')}catch{}const grouped=new Map();for(const item of raw){const name=item.name||(language==='tr'?'Oyuncu':'Player'),key=nameKey(name),prev=grouped.get(key);grouped.set(key,{name,score:Math.max(Number(item.score)||0,prev?.score||0),maxCombo:Math.max(Number(item.maxCombo)||0,prev?.maxCombo||0)})}return [...grouped.values()].sort((a,b)=>b.score-a.score).slice(0,50)}function saveLocalScore(){if(gameMode!=='classic'||score<=0)return;submitWorldScore(score);const name=playerName||(language==='tr'?'Oyuncu':'Player'),records=readLocalScores(),key=nameKey(name),old=records.find(r=>nameKey(r.name)===key);if(old){old.score=Math.max(old.score,score);old.maxCombo=Math.max(old.maxCombo||0,maxCombo)}else records.push({name,score,maxCombo});records.sort((a,b)=>b.score-a.score);localStorage.setItem('blokBahcesiScores',JSON.stringify(records.slice(0,50)))}function getPlayerId(){return nameKey(playerName)}
+let worldTimer=0;function queueWorldScore(){if(location.protocol==='file:')return;clearTimeout(worldTimer);worldTimer=setTimeout(()=>submitWorldScore(score),1200)}function submitWorldScore(value){if(gameMode!=='classic'||value<=0||location.protocol==='file:')return;const body=JSON.stringify({id:getPlayerId(),name:playerName||(language==='tr'?'Oyuncu':'Player'),country:playerCountry,score:value,maxCombo});const send=origin=>fetch(origin+'/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).then(response=>{if(!response.ok)throw Error();return response.json()}).then(data=>{if(!data||data.ok!==true)throw Error()});send('').catch(error=>{if(location.origin===REMOTE_ORIGIN)throw error;return send(REMOTE_ORIGIN)}).catch(()=>{})}
 function showRankRows(records){const list=document.querySelector('#rankList');list.innerHTML='';if(!records.length){const empty=document.createElement('div');empty.className='rank-empty';empty.textContent=language==='tr'?'Henüz skor kaydı yok.':'No scores yet.';list.append(empty);return}records.forEach((item,i)=>{const row=document.createElement('div'),number=document.createElement('span'),name=document.createElement('span'),value=document.createElement('span');row.className='rank-entry';number.className='rank-number';name.className='rank-player';value.className='rank-score';number.textContent='#'+(i+1);name.textContent=item.name||'Player';value.textContent=item.score+' · ×'+(item.maxCombo||0);value.title='Max combo';row.append(number,name,value);list.append(row)})}
 
 let rankPageRecords=[],rankRequest=0;
@@ -2043,15 +2380,15 @@ function readSession(){
  }catch{return null}
 }
 function saveSession(auto=true){
- if(!document.body.classList.contains('playing')||gameEnded)return;
- try{localStorage.setItem('blockerSession',JSON.stringify({version:1,auto,grid,pieces,score,combo,maxCombo,playerName,lastLargeSet,setsMade,lastPlacedCells}));}catch{}
+ if(gameMode!=='classic'||!document.body.classList.contains('playing')||gameEnded)return;
+ try{localStorage.setItem('blockerSession',JSON.stringify({version:1,auto,grid,pieces,score,combo,maxCombo,playerName,lastPlacedCells}));}catch{}
 }
 function clearSession(){try{localStorage.removeItem('blockerSession')}catch{}}
 function restoreSession(v){
  lastPlacedCells=Array.isArray(v.lastPlacedCells)?v.lastPlacedCells.filter(n=>Number.isInteger(n)&&n>=0&&n<N*N):[];
  grid=v.grid;pieces=v.pieces;score=v.score;combo=Math.max(0,Number(v.combo)||0);
  maxCombo=Math.max(combo,Number(v.maxCombo)||0);bestCombo=Math.max(bestCombo,maxCombo);
- lastLargeSet=!!v.lastLargeSet;setsMade=Math.max(0,Number(v.setsMade)||0);
+
  gameEnded=false;selected=-1;
  document.querySelector('#playerName').value=String(v.playerName||'').slice(0,16);
  document.querySelector('#score').textContent=score;
@@ -2069,28 +2406,29 @@ function updateMenuSettings(){
  document.body.classList.toggle('effects-off',!visualEffects);
 }
 function enterFromMenu(){
- const v=readSession();
+ if(gameMode==='multi'){openRoom();return}
+ const v=gameMode==='classic'?readSession():null;
  if(v){restoreSession(v);return}
  startGame();saveSession(true);
 }
 function resetRoundForMenu(){lastPlacedCells=[];
  grid=Array.from({length:N},()=>Array(N).fill(null));
- score=0;combo=0;maxCombo=0;gameEnded=false;lastLargeSet=false;setsMade=0;selected=-1;
+ score=0;combo=0;maxCombo=0;gameEnded=false;selected=-1;
  document.querySelector('#score').textContent=0;
  document.querySelector('#combo').textContent='×0';
  document.querySelector('#maxCombo').textContent='×'+bestCombo;
  renderBoard();newSet();
 }
-function returnToMenu(discard=true){endMoveReview(false);
+function returnToMenu(discard=true){endMoveReview(false);if(gameMode==='multi')roomLeave();
  // An explicit menu return starts a fresh round next time.
  // A browser exit fallback retains the active round.
  if(discard){clearSession();resetRoundForMenu()}else saveSession(true);
- sleepGameAudio();
+ stopMode();sleepGameAudio();
  document.querySelector('#menuConfirm').classList.remove('show');
  document.querySelector('#overlay').classList.remove('show','defeat');
  document.body.classList.remove('playing');
  document.querySelector('#intro').removeAttribute('aria-hidden');
- document.querySelector('#play').textContent=words[language][discard?'play':'resume'];
+ document.querySelector('#play').textContent=words[language][discard||gameMode!=='classic'?'play':'resume'];
 }
 function tryPortraitLock(){
  try{
@@ -2113,6 +2451,8 @@ function initMobileNavigation(){
  }
  function closeTop(){
   if(closeSkinPreview())return true;
+  if(document.querySelector('#roomOverlay').classList.contains('show')){roomLeave();return true}
+  if(document.body.classList.contains('falling')){returnToMenu(true);return true}
   const reveal=document.querySelector('#boxReveal');
   if(!reveal.hidden){reveal.hidden=true;return true}
   if(document.querySelector('#marketOverlay').classList.contains('show')){closeMarket();return true}
@@ -2146,9 +2486,426 @@ function initMobileNavigation(){
  window.addEventListener('pageshow',()=>{lastBack=0;if(navigator.userActivation?.hasBeenActive)arm()});
  window.addEventListener('pointerdown',tryPortraitLock,{once:true,capture:true});
 }
+/* ---------- game modes: timed + local 2 players ---------- */
+let gameMode=(()=>{try{const m=localStorage.getItem('blockerMode');return ['classic','timed','multi'].includes(m)?m:'classic'}catch{return 'classic'}})(),players=[],turn=0,modeTimer=0,modeLeft=0,modeEndsAt=0,roomCode='',roomToken='',roomState=null,roomHost=false,roomBusy=false,roomPollTimer=0,roomNow=0,fallActive=false,fallEndsAt=0,fallTimer=0,fallTimeUp=false,fallSending=false,fallSent=-1,fallLastSend=0,fallPending=null;
+const TIMED_SECONDS=90;
+function modeName(i){return language==='tr'?(i?'Oyuncu 2':'Oyuncu 1'):(i?'Player 2':'Player 1')}
+function fmtClock(s){const v=Math.max(0,s),m=Math.floor(v/60),r=v%60;return m+':'+String(r).padStart(2,'0')}
+function stopMode(){if(modeTimer){clearInterval(modeTimer);modeTimer=0}}
+function updateModeBar(){
+ const bar=document.querySelector('#modeBar');if(!bar)return;
+ if(gameMode!=='timed'){bar.hidden=true;bar.innerHTML='';return}
+ bar.hidden=false;const tr=language==='tr';
+ if(gameMode==='timed'){
+  const pct=Math.max(0,Math.min(100,modeLeft/TIMED_SECONDS*100));
+  bar.className='mode-bar timed'+(modeLeft<=10?' low':'');
+  bar.innerHTML='<span class="mode-tag">'+ic('clock')+' '+(tr?'Süre':'Time')+'</span><strong class="mode-clock">'+fmtClock(modeLeft)+'</strong><span class="mode-track"><i style="width:'+pct+'%"></i></span>';
+ }
+}
+function setOverlayText(){const panel=document.querySelector('#overlay');if(!panel)return;panel.querySelector('h2').textContent=words[language].gameover;panel.querySelector('p').textContent=words[language].roundScore;document.querySelector('#again').textContent=words[language].again}
+function setOverlayResult(title,label,value){const panel=document.querySelector('#overlay');panel.querySelector('h2').textContent=title;panel.querySelector('p').textContent=label;document.querySelector('#finalScore').textContent=value}
+function endTimed(){
+ if(gameEnded)return;gameEnded=true;stopMode();clearSession();
+ setOverlayResult(language==='tr'?'Süre bitti!':'Time is up!',language==='tr'?'Bu turdaki skorun':'Your score this round',String(score));
+ const panel=document.querySelector('#overlay');if(!reviewingMove)panel.classList.add('show','defeat');
+ loseSound();
+}
+function endMulti(){
+ if(gameEnded)return;
+ if(players[turn]){players[turn].score=score;players[turn].combo=combo}
+ gameEnded=true;stopMode();clearSession();
+ const a=players[0].score,b=players[1].score,tr=language==='tr';
+ const title=a===b?(tr?'Berabere!':'Draw!'):modeName(a>b?0:1)+(tr?' kazandı!':' wins!');
+ setOverlayResult(title,tr?'Oyuncu skorları':'Player scores',a+'  -  '+b);
+ const panel=document.querySelector('#overlay');if(!reviewingMove)panel.classList.add('show','defeat');
+ loseSound();updateModeBar();
+}
+function startMode(){
+ stopMode();document.body.dataset.mode=gameMode;
+ if(gameMode==='timed'){
+  modeLeft=TIMED_SECONDS;modeEndsAt=Date.now()+TIMED_SECONDS*1000;updateModeBar();
+  modeTimer=setInterval(()=>{
+   if(gameEnded||!document.body.classList.contains('playing')){stopMode();return}
+   modeLeft=Math.max(0,Math.ceil((modeEndsAt-Date.now())/1000));updateModeBar();
+   if(modeLeft<=0){stopMode();endTimed()}
+  },200);
+ }else{players=[];turn=0;updateModeBar()}
+}
+function afterMove(){}
+function updateModePicker(){
+ document.querySelectorAll('[data-mode-pick]').forEach(b=>{const on=b.dataset.modePick===gameMode;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+ const note=document.querySelector('#modeNote');
+ if(note)note.textContent=language==='tr'?({classic:'Sakin ve sonsuz klasik mod',timed:'90 saniyede en yüksek skor',multi:'Kodla yarış: herkes kendi oyununda · 1-5 dk'}[gameMode]):({classic:'Calm, endless classic mode',timed:'Highest score in 90 seconds',multi:'Race by code: everyone plays their own game · 1-5 min'}[gameMode]);
+ const names={classic:['Klasik','Classic'],timed:['Zamanlı','Timed'],multi:['Canlı','Online']};
+ document.querySelectorAll('[data-mode-name]').forEach(el=>{const v=names[el.dataset.modeName];if(v)el.textContent=language==='tr'?v[0]:v[1]});
+}
+function setGameMode(mode){
+ gameMode=['classic','timed','multi'].includes(mode)?mode:'classic';
+ try{localStorage.setItem('blockerMode',gameMode)}catch{}
+ updateModePicker();
+ document.querySelector('#play').textContent=words[language][gameMode==='classic'&&readSession()?'resume':'play'];
+}
+/* ---------- online rooms: 2-5 players by code, falling-block race ---------- */
+const escHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const roomT=(a,b)=>language==='tr'?a:b;
+function apiRoom(path,body,query){
+ const send=origin=>fetch(origin+'/api/room/'+path+(query||''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'}:{cache:'no-store'}).then(async r=>{
+  const ct=r.headers.get('content-type')||'';
+  if(!/json/i.test(ct)){const err=new Error('not-api');err.status=r.status;throw err}
+  const j=await r.json();
+  if(!r.ok){const err=new Error((j&&j.error)||('HTTP '+r.status));err.status=r.status;err.api=true;throw err}
+  return j;
+ });
+ return send('').catch(e=>{if(e&&e.api)throw e;return send(REMOTE_ORIGIN)});
+}
+const fallGame=(()=>{
+ const COLS=8,ROWS=14,S=32;
+ const SHAPES=[
+  {m:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],k:0},
+  {m:[[1,1],[1,1]],k:1},
+  {m:[[0,1,0],[1,1,1],[0,0,0]],k:2},
+  {m:[[0,1,1],[1,1,0],[0,0,0]],k:3},
+  {m:[[1,1,0],[0,1,1],[0,0,0]],k:4},
+  {m:[[1,0,0],[1,1,1],[0,0,0]],k:5},
+  {m:[[0,0,1],[1,1,1],[0,0,0]],k:6}
+ ];
+ const FALLBACK=['#5ee7e2','#ffd166','#ff6e9f','#a78bfa','#74d99f','#72a7ff','#ff9f43'];
+ let cv,ctx,nx,nctx,board,cur,nextPiece,bag=[],score=0,elapsed=0,dropAcc=0,lastTs=0,raf=0,over=false,running=false,startedAt=0,pal=FALLBACK.slice();
+ function loadPal(){const b=(typeof blockPalettes!=='undefined'&&blockPalettes[blockSkin])||null;pal=b&&b.length>=4?b.slice():FALLBACK.slice()}
+ const colorOf=k=>pal[k%pal.length];
+ const cellsOf=p=>{const out=[];p.m.forEach((row,i)=>row.forEach((v,j)=>{if(v)out.push([i,j])}));return out};
+ function rnd(){if(!bag.length){bag=[0,1,2,3,4,5,6];for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()}
+ function makePiece(){const k=rnd();const m=SHAPES[k].m.map(r=>r.slice());return{k,m,x:Math.floor((COLS-m[0].length)/2),y:0}}
+ function collide(p,dx,dy,m){m=m||p.m;const x=p.x+dx,y=p.y+dy;for(let i=0;i<m.length;i++)for(let j=0;j<m[0].length;j++){if(!m[i][j])continue;const r=y+i,c=x+j;if(c<0||c>=COLS||r>=ROWS)return true;if(r>=0&&board[r][c]!==null)return true}return false}
+ const rotateM=m=>m.map((row,i)=>row.map((_,j)=>m[m.length-1-j][i]));
+ const level=()=>1+Math.floor(elapsed/60);
+ const interval=()=>Math.max(140,760-elapsed*2);
+ function init(){
+  cv=document.querySelector('#fallCanvas');nx=document.querySelector('#fallNext');if(!cv||!nx)return;
+  cv.width=COLS*S*2;cv.height=ROWS*S*2;ctx=cv.getContext('2d');ctx.setTransform(2,0,0,2,0,0);
+  nx.width=192;nx.height=192;nctx=nx.getContext('2d');nctx.setTransform(2,0,0,2,0,0);
+ }
+ function drawBlock(c,x,y,s,color,alpha){
+  c.globalAlpha=alpha==null?1:alpha;
+  const r=5,X=x+1.5,Y=y+1.5,W=s-3,H=s-3;
+  c.fillStyle=color;c.beginPath();c.moveTo(X+r,Y);c.lineTo(X+W-r,Y);c.quadraticCurveTo(X+W,Y,X+W,Y+r);c.lineTo(X+W,Y+H-r);c.quadraticCurveTo(X+W,Y+H,X+W-r,Y+H);c.lineTo(X+r,Y+H);c.quadraticCurveTo(X,Y+H,X,Y+H-r);c.lineTo(X,Y+r);c.quadraticCurveTo(X,Y,X+r,Y);c.closePath();c.fill();
+  c.fillStyle='rgba(255,255,255,.28)';c.fillRect(X+3,Y+3,W-6,Math.max(2,H*.18));
+  c.fillStyle='rgba(0,0,0,.22)';c.fillRect(X+3,Y+H-5,W-6,3);
+  c.globalAlpha=1;
+ }
+ function draw(){
+  if(!ctx||!board)return;
+  ctx.clearRect(0,0,COLS*S,ROWS*S);
+  ctx.fillStyle='#0a1435';ctx.fillRect(0,0,COLS*S,ROWS*S);
+  ctx.strokeStyle='rgba(120,150,220,.14)';ctx.lineWidth=1;
+  for(let c=1;c<COLS;c++){ctx.beginPath();ctx.moveTo(c*S+.5,0);ctx.lineTo(c*S+.5,ROWS*S);ctx.stroke()}
+  for(let r=1;r<ROWS;r++){ctx.beginPath();ctx.moveTo(0,r*S+.5);ctx.lineTo(COLS*S,r*S+.5);ctx.stroke()}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const k=board[r][c];if(k!==null)drawBlock(ctx,c*S,r*S,S,colorOf(k))}
+  if(cur){
+   let gy=cur.y;while(!collide({x:cur.x,y:gy,m:cur.m},0,1))gy++;
+   if(gy>cur.y)cellsOf(cur).forEach(([i,j])=>{const r=gy+i,c=cur.x+j;if(r>=0&&r<ROWS)drawBlock(ctx,c*S,r*S,S,'#ffffff',.12)});
+   cellsOf(cur).forEach(([i,j])=>{const r=cur.y+i,c=cur.x+j;if(r>=0&&r<ROWS)drawBlock(ctx,c*S,r*S,S,colorOf(cur.k))});
+  }
+ }
+ function drawNext(){
+  if(!nctx||!nextPiece)return;nctx.clearRect(0,0,96,96);
+  const cs=20,m=nextPiece.m;let minR=9,maxR=-1,minC=9,maxC=-1;
+  m.forEach((row,i)=>row.forEach((v,j)=>{if(v){minR=Math.min(minR,i);maxR=Math.max(maxR,i);minC=Math.min(minC,j);maxC=Math.max(maxC,j)}}));
+  const w=maxC-minC+1,h=maxR-minR+1,ox=(96-w*cs)/2,oy=(96-h*cs)/2;
+  for(let i=minR;i<=maxR;i++)for(let j=minC;j<=maxC;j++)if(m[i][j])drawBlock(nctx,ox+(j-minC)*cs,oy+(i-minR)*cs,cs,colorOf(nextPiece.k));
+ }
+ function reset(durationSec){
+  loadPal();board=Array.from({length:ROWS},()=>Array(COLS).fill(null));
+  score=0;elapsed=0;dropAcc=0;over=false;bag=[];
+  cur=makePiece();nextPiece=makePiece();
+  startedAt=Date.now();running=true;lastTs=0;
+  draw();drawNext();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+ }
+ function stop(){running=false;cancelAnimationFrame(raf);raf=0}
+ function gameOver(){over=true;cur=null;draw()}
+ function lock(){
+  cellsOf(cur).forEach(([i,j])=>{const r=cur.y+i,c=cur.x+j;if(r>=0&&r<ROWS)board[r][c]=cur.k});
+  let cleared=0;
+  for(let r=ROWS-1;r>=0;r--){if(board[r].every(v=>v!==null)){board.splice(r,1);board.unshift(Array(COLS).fill(null));cleared++;r++}}
+  if(cleared)score+=([0,100,300,500,800][Math.min(cleared,4)])*level();
+  cur=nextPiece||makePiece();nextPiece=makePiece();drawNext();
+  if(typeof onFallScore==='function')onFallScore(score);
+  if(collide(cur,0,0))gameOver();
+ }
+ function step(){if(collide(cur,0,1)){lock();return true}cur.y++;return false}
+ function move(dx){if(!running||over||!cur)return;if(!collide(cur,dx,0))cur.x+=dx}
+ function rotate(){if(!running||over||!cur)return;const m=rotateM(cur.m);for(const dx of [0,-1,1,-2,2]){if(!collide(cur,dx,0,m)){cur.m=m;cur.x+=dx;return}}}
+ function softStep(){if(!running||over||!cur)return;if(!step())score+=1}
+ function hardDrop(){if(!running||over||!cur)return;let n=0;while(!collide(cur,0,1)){cur.y++;n++}score+=n*2;lock()}
+ function loop(ts){
+  if(!running)return;
+  if(!lastTs)lastTs=ts;
+  const dt=Math.min(100,ts-lastTs);lastTs=ts;
+  elapsed=(Date.now()-startedAt)/1000;
+  if(!over&&cur){dropAcc+=dt;const iv=interval();let guard=0;while(dropAcc>=iv&&guard++<6){dropAcc-=iv;if(step())break}}
+  draw();raf=requestAnimationFrame(loop);
+ }
+ return {init,start:reset,stop,move,rotate,softStep,hardDrop,score:()=>score,isOver:()=>over,running:()=>running};
+})();
+function roomTexts(){
+ const q=id=>document.querySelector(id);
+ if(!q('#roomTitle'))return;
+ q('#roomTitle').textContent=roomT('Canlı oyun','Online game');
+ q('#roomCreate').textContent=roomT('Oda kur','Create room');
+ q('#roomJoin').textContent=roomT('Katıl','Join');
+ q('#roomCode').placeholder=roomT('Oda kodu','Room code');
+ q('#roomHint').textContent=roomT('2-5 oyuncu. Oda kodunu arkadaşlarına gönder; onlar da bu modda kodu girip katılsın.','2-5 players. Send the room code to friends; they pick this mode and join with the code.');
+ q('#roomCodeLabel').textContent=roomT('Oda kodu','Room code');
+ q('#roomCopy').textContent=roomT('Kopyala','Copy');
+ q('#roomWait').textContent=roomT('Oda sahibinin başlatması bekleniyor...','Waiting for the host to start...');
+ q('#roomClose').setAttribute('aria-label',roomT('Kapat','Close'));
+ q('#roomDurationLabel').textContent=roomT('Süre','Time');
+ [...q('#roomDuration').options].forEach(o=>{o.textContent=o.value/60+roomT(' dk',' min')});
+ q('#roomRule').textContent=roomT('Herkes kendi oyununu oynar. Bloklar yukarıdan düşer; satırları tamamla. Süre bitince en yüksek skor kazanan olur.','Everyone plays their own game. Blocks fall from the top; complete rows. The highest score when time is up wins.');
+}
+function fallTexts(){
+ const q=id=>document.querySelector(id);
+ if(!q('#fallTimeLabel'))return;
+ q('#fallTimeLabel').textContent=roomT('Süre','Time');
+ q('#fallScoreLabel').textContent=roomT('Skor','Score');
+ q('#fallNextLabel').textContent=roomT('Sıradaki','Next');
+ q('#fallLeave').setAttribute('aria-label',roomT('Çık','Leave'));
+ q('#fallLeft').setAttribute('aria-label',roomT('Sol','Left'));
+ q('#fallRotate').setAttribute('aria-label',roomT('Döndür','Rotate'));
+ q('#fallRight').setAttribute('aria-label',roomT('Sağ','Right'));
+ q('#fallDown').setAttribute('aria-label',roomT('Aşağı','Down'));
+ q('#fallDrop').setAttribute('aria-label',roomT('Bırak','Drop'));
+}
+function setRoomMsg(text){const el=document.querySelector('#roomMsg');if(el)el.textContent=text||''}
+function openRoom(){
+ roomTexts();setRoomMsg('');
+ document.querySelector('#roomSetup').hidden=false;document.querySelector('#roomLobby').hidden=true;
+ document.querySelector('#roomOverlay').classList.add('show');
+}
+function stopFallUi(){
+ fallActive=false;fallTimeUp=false;fallSending=false;fallPending=null;fallSent=-1;
+ clearInterval(fallTimer);fallTimer=0;
+ try{fallGame.stop()}catch{}
+ document.body.classList.remove('falling');
+ const g=document.querySelector('#fallGame');if(g)g.hidden=true;
+ const o=document.querySelector('#fallOver');if(o)o.hidden=true;
+ const c=document.querySelector('#fallControls');if(c)c.style.visibility='';
+ const n=document.querySelector('#fallNote');if(n)n.textContent='';
+ fallChips='';
+}
+function roomReset(){
+ clearTimeout(roomPollTimer);roomPollTimer=0;
+ stopFallUi();
+ roomCode='';roomToken='';roomState=null;roomHost=false;roomBusy=false;roomNow=0;
+}
+function roomLeave(){
+ const code=roomCode,token=roomToken;roomReset();
+ const overlay=document.querySelector('#roomOverlay');if(overlay)overlay.classList.remove('show');
+ setRoomMsg('');
+ if(code&&token)apiRoom('leave',{code,token}).catch(()=>{});
+}
+async function copyRoomCode(){
+ try{await navigator.clipboard.writeText(roomCode);toast(roomT('Kod kopyalandı','Code copied'))}
+ catch{toast((roomT('Kod: ','Code: '))+roomCode)}
+}
+function menuName(){return (document.querySelector('#playerName').value.trim()||roomT('Oyuncu','Player')).slice(0,16)}
+async function roomCreate(){
+ if(roomBusy)return;roomBusy=true;setRoomMsg(roomT('Oda kuruluyor...','Creating room...'));
+ try{
+  const res=await apiRoom('create',{name:menuName(),duration:60});
+  roomCode=res.code;roomToken=res.token;roomHost=true;roomNow=typeof res.now==='number'?res.now*1000-Date.now():0;
+  applyRoomState(res.state,res.now);startRoomPolling();
+ }catch(e){setRoomMsg(roomT('Sunucuya ulaşılamadı. İnterneti kontrol edip tekrar dene.','Server unreachable. Check your connection and try again.'))}
+ finally{roomBusy=false}
+}
+async function roomJoin(){
+ if(roomBusy)return;
+ const code=document.querySelector('#roomCode').value.trim().toUpperCase();
+ if(code.length!==4){setRoomMsg(roomT('4 haneli oda kodunu yaz.','Enter the 4-character room code.'));return}
+ roomBusy=true;setRoomMsg(roomT('Odaya katılınıyor...','Joining room...'));
+ try{
+  const res=await apiRoom('join',{code,name:menuName()});
+  roomCode=res.code;roomToken=res.token;roomHost=false;roomNow=typeof res.now==='number'?res.now*1000-Date.now():0;
+  applyRoomState(res.state,res.now);startRoomPolling();
+ }catch(e){setRoomMsg(e&&e.message?e.message:roomT('Bağlantı hatası','Connection error'))}
+ finally{roomBusy=false}
+}
+async function roomStart(){
+ if(roomBusy||!roomHost||!roomCode)return;roomBusy=true;
+ try{const res=await apiRoom('start',{code:roomCode,token:roomToken});applyRoomState(res.state,res.now)}
+ catch(e){if(fallActive)toast(e&&e.message?e.message:roomT('Bağlantı hatası','Connection error'));else setRoomMsg(e&&e.message?e.message:roomT('Bağlantı hatası','Connection error'))}
+ finally{roomBusy=false}
+}
+async function roomDuration(duration){
+ if(roomBusy||!roomHost||!roomCode)return;roomBusy=true;
+ try{const res=await apiRoom('duration',{code:roomCode,token:roomToken,duration});applyRoomState(res.state,res.now)}
+ catch(e){setRoomMsg(e&&e.message?e.message:roomT('Bağlantı hatası','Connection error'))}
+ finally{roomBusy=false}
+}
+function renderRoom(){
+ const s=roomState;if(!s)return;
+ document.querySelector('#roomSetup').hidden=true;document.querySelector('#roomLobby').hidden=false;
+ document.querySelector('#roomCodeShow').textContent=s.code;
+ const sel=document.querySelector('#roomDuration');
+ sel.value=String(s.duration);sel.disabled=!roomHost;
+ const list=document.querySelector('#roomPlayers');list.innerHTML='';
+ s.players.forEach((p,i)=>{
+  const li=document.createElement('li');
+  const isHost=p.id===s.host,isMe=p.id===roomToken;
+  li.innerHTML='<i>'+(i+1)+'</i><span>'+escHtml(p.name)+(isMe?' ('+roomT('sen','you')+')':'')+'</span>'+(isHost?'<span class="tag">'+roomT('Oda sahibi','Host')+'</span>':'');
+  list.append(li);
+ });
+ for(let i=s.players.length;i<5;i++){
+  const li=document.createElement('li');li.className='empty';li.innerHTML='<i>'+(i+1)+'</i><span>'+roomT('Boş yer','Empty slot')+'</span>';list.append(li);
+ }
+ const start=document.querySelector('#roomStart');start.hidden=!roomHost;start.disabled=s.players.length<2;
+ start.textContent=roomT('Oyunu başlat','Start game');
+ document.querySelector('#roomWait').hidden=roomHost;
+ setRoomMsg(roomHost&&s.players.length<2?roomT('Başlamak için en az 2 oyuncu gerek.','At least 2 players are needed to start.'):'');
+}
+function startRoomPolling(){
+ clearTimeout(roomPollTimer);
+ const tick=async()=>{
+  if(!roomCode||!roomToken)return;
+  try{
+   const res=await apiRoom('state',null,'?code='+encodeURIComponent(roomCode)+'&token='+encodeURIComponent(roomToken));
+   applyRoomState(res.state,res.now);
+  }catch(e){
+   if(e&&e.status===404){setRoomMsg(roomT('Oda kapandı.','Room closed.'));roomReset();document.querySelector('#roomSetup').hidden=false;document.querySelector('#roomLobby').hidden=true;return}
+   if(e&&!e.api)console.error('room poll',e);
+  }
+  if(roomCode&&roomToken)roomPollTimer=setTimeout(tick,1000);
+ };
+ roomPollTimer=setTimeout(tick,600);
+}
+let fallChips='';
+function renderFallPlayers(){
+ const el=document.querySelector('#fallPlayers');if(!el||!roomState)return;
+ const live=fallGame.score();
+ const html=roomState.players.map(p=>{
+  const s=Math.max(p.score||0,p.id===roomToken?live:0);
+  return '<span class="fall-chip'+(p.id===roomToken?' me':'')+(p.active===false?' out':'')+'"><span>'+escHtml(p.name)+'</span><b>'+s+'</b></span>';
+ }).join('');
+ if(html!==fallChips){fallChips=html;el.innerHTML=html}
+}
+function applyRoomState(state,serverNow){
+ if(!state||!roomCode||!roomToken)return;
+ if(typeof serverNow==='number')roomNow=serverNow*1000-Date.now();
+ if(state.host)roomHost=state.host===roomToken;
+ const myIndex=state.players.findIndex(p=>p.id===roomToken);
+ if(myIndex<0){setRoomMsg(roomT('Odadan çıkarıldın.','You were removed from the room.'));returnToMenu(true);return}
+ roomState=state;fallChips='';
+ if(state.status==='lobby'){if(fallActive)stopFallUi();document.querySelector('#roomOverlay').classList.add('show');renderRoom();return}
+ document.querySelector('#roomOverlay').classList.remove('show');
+ if(state.status==='playing'){
+  if(!fallActive||fallEndsAt!==Math.round(state.endsAt*1000))startFall(state);
+  renderFallPlayers();
+ }else if(state.status==='finished'){
+  showFallResult(state);
+ }
+}
+function startFall(state){
+ fallActive=true;fallTimeUp=false;fallSending=false;fallPending=null;fallSent=-1;fallLastSend=0;fallChips='';
+ fallEndsAt=Math.round(state.endsAt*1000);
+ document.body.classList.add('falling');
+ document.querySelector('#fallGame').hidden=false;
+ document.querySelector('#fallOver').hidden=true;
+ document.querySelector('#fallControls').style.visibility='';
+ document.querySelector('#fallNote').textContent='';
+ fallTexts();renderFallPlayers();
+ fallGame.init();
+ const left=Math.max(1,Math.round((fallEndsAt-(Date.now()+roomNow))/1000));
+ fallGame.start(left);
+ document.querySelector('#fallScore').textContent='0';
+ clearInterval(fallTimer);fallTimer=setInterval(fallTick,150);fallTick();
+}
+function fallTick(){
+ if(!fallActive||!roomState)return;
+ const left=Math.max(0,Math.ceil((fallEndsAt-(Date.now()+roomNow))/1000));
+ const timeEl=document.querySelector('#fallTime');
+ if(timeEl){timeEl.textContent=fmtClock(left);timeEl.classList.toggle('low',left<=10)}
+ const myScore=fallGame.score();
+ const scoreEl=document.querySelector('#fallScore');if(scoreEl)scoreEl.textContent=myScore;
+ renderFallPlayers();
+ if(fallTimeUp)return;
+ if(fallGame.isOver())document.querySelector('#fallNote').textContent=roomT('Oyun bitti! Süre bitince sıralama gelir.','Game over! The ranking comes when time ends.');
+ if(left<=0){endFallRound();return}
+ if(myScore!==fallSent)sendFallScore(myScore,false);
+}
+function onFallScore(score){sendFallScore(score,false)}
+function endFallRound(){
+ if(fallTimeUp)return;fallTimeUp=true;
+ try{fallGame.stop()}catch{}
+ document.querySelector('#fallControls').style.visibility='hidden';
+ document.querySelector('#fallNote').textContent=roomT('Süre bitti! Sonuçlar geliyor...','Time is up! Results coming...');
+ sendFallScore(fallGame.score(),true);
+}
+function sendFallScore(value,force){
+ if(!roomCode||!roomToken)return;
+ if(fallSending){if(force)fallPending=value;return}
+ if(!force&&Date.now()-fallLastSend<1200)return;
+ fallSending=true;fallLastSend=Date.now();fallSent=value;
+ apiRoom('score',{code:roomCode,token:roomToken,score:value})
+  .then(res=>applyRoomState(res.state,res.now))
+  .catch(()=>{})
+  .finally(()=>{fallSending=false;if(fallPending!==null){const v=fallPending;fallPending=null;sendFallScore(v,true)}});
+}
+function showFallResult(state){
+ clearInterval(fallTimer);fallTimer=0;
+ try{fallGame.stop()}catch{}
+ document.body.classList.add('falling');
+ document.querySelector('#fallGame').hidden=false;
+ document.querySelector('#fallControls').style.visibility='hidden';
+ document.querySelector('#fallNote').textContent='';
+ const wrap=document.querySelector('#fallOver');wrap.hidden=false;
+ const winner=state.winner;
+ let title;
+ if(!winner||winner==='draw')title=roomT('Berabere!','Draw!');
+ else if(winner===roomToken)title=roomT('Kazandın!','You win!');
+ else{const w=state.players.find(p=>p.id===winner);title=(w?w.name:'?')+roomT(' kazandı!',' wins!')}
+ document.querySelector('#fallOverTitle').textContent=title;
+ document.querySelector('#fallOverSub').textContent=roomT('Süre bitti · Skorlar','Time is up · Scores');
+ const sorted=state.players.slice().sort((a,b)=>b.score-a.score);
+ const ol=document.querySelector('#fallRanks');ol.innerHTML='';
+ sorted.forEach((p,i)=>{
+  const li=document.createElement('li');
+  li.className=(winner===p.id?'win ':'')+(p.id===roomToken?'me':'');
+  li.innerHTML='<i>'+(i+1)+'</i><span>'+escHtml(p.name)+(p.id===roomToken?' ('+roomT('sen','you')+')':'')+(p.active===false?' · '+roomT('çıktı','left'):'')+'</span><b>'+p.score+'</b>';
+  ol.append(li);
+ });
+ const again=document.querySelector('#fallAgain');again.hidden=!roomHost;again.textContent=roomT('Yeni tur','New round');
+ document.querySelector('#fallMenu').textContent=roomT('Odadan çık','Leave room');
+}
+function exitOnline(){returnToMenu(true)}
+function againClick(){
+ if(gameMode==='multi')return;
+ restart();
+}
+(function bindOnline(){
+ const on=(id,ev,fn)=>document.querySelector(id).addEventListener(ev,fn);
+ const tap=(id,fn)=>on(id,'pointerdown',e=>{e.preventDefault();fn()});
+ function hold(id,fn){const el=document.querySelector(id);let t=0,r=0;const end=()=>{clearTimeout(t);clearInterval(r)};el.addEventListener('pointerdown',e=>{e.preventDefault();fn();clearTimeout(t);t=setTimeout(()=>{r=setInterval(fn,95)},330)});el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('pointerleave',end)}
+ on('#fallLeave','click',exitOnline);
+ on('#fallMenu','click',exitOnline);
+ on('#fallAgain','click',roomStart);
+ tap('#fallRotate',()=>fallGame.rotate());
+ tap('#fallDrop',()=>fallGame.hardDrop());
+ hold('#fallLeft',()=>fallGame.move(-1));
+ hold('#fallRight',()=>fallGame.move(1));
+ hold('#fallDown',()=>fallGame.softStep());
+ document.addEventListener('keydown',e=>{
+  if(!document.body.classList.contains('falling'))return;
+  const k=e.key;
+  if(k==='ArrowLeft'){e.preventDefault();fallGame.move(-1)}
+  else if(k==='ArrowRight'){e.preventDefault();fallGame.move(1)}
+  else if(k==='ArrowDown'){e.preventDefault();fallGame.softStep()}
+  else if(k==='ArrowUp'||k==='x'||k==='X'){e.preventDefault();fallGame.rotate()}
+  else if(k===' '){e.preventDefault();fallGame.hardDrop()}
+ });
+})();
 function startGame(){
  tryPortraitLock();playerCountry=detectCountry();showAutoCountry();
- playerName=document.querySelector('#playerName').value.trim().slice(0,16);if(!playerName)playerName=language==='tr'?'Oyuncu':'Player';localStorage.setItem('blokBahcesiPlayerName',playerName);document.querySelector('#activePlayer').textContent=playerName;document.body.classList.add('playing');syncMatrixFrame();requestBassFrame();warmRankings();const introEl=document.querySelector('#intro');if(introEl.contains(document.activeElement))document.activeElement.blur();introEl.setAttribute('aria-hidden','true')}function restart(){lastPlacedCells=[];endMoveReview(false);if(score>0&&!gameEnded)saveLocalScore();grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;gameEnded=false;lastLargeSet=false;setsMade=0;document.querySelector('#combo').textContent='×0';maxCombo=0;document.querySelector('#maxCombo').textContent='×'+bestCombo;document.querySelector('#score').textContent=0;document.querySelector('#overlay').classList.remove('show','defeat');renderBoard();newSet();requestBassFrame();saveSession(true)}
+ playerName=document.querySelector('#playerName').value.trim().slice(0,16);if(!playerName)playerName=language==='tr'?'Oyuncu':'Player';localStorage.setItem('blokBahcesiPlayerName',playerName);document.querySelector('#activePlayer').textContent=playerName;document.body.classList.add('playing');syncMatrixFrame();requestBassFrame();warmRankings();const introEl=document.querySelector('#intro');if(introEl.contains(document.activeElement))document.activeElement.blur();introEl.setAttribute('aria-hidden','true');playOpening();startMode()}let openingTimer=0;function playOpening(){const b=document.body;if(!b.classList.contains('playing'))return;b.classList.remove('opening');void b.offsetWidth;b.classList.add('opening');clearTimeout(openingTimer);openingTimer=setTimeout(()=>b.classList.remove('opening'),1000)}function restart(){if(gameMode==='multi'){toast(language==='tr'?'Canlı oyunda yeni turu oda sahibi başlatır':'In online mode the host starts the next round');return}lastPlacedCells=[];endMoveReview(false);if(score>0&&!gameEnded)saveLocalScore();grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;gameEnded=false;document.querySelector('#combo').textContent='×0';maxCombo=0;document.querySelector('#maxCombo').textContent='×'+bestCombo;document.querySelector('#score').textContent=0;document.querySelector('#overlay').classList.remove('show','defeat');renderBoard();newSet();setOverlayText();playOpening();requestBassFrame();saveSession(true);startMode()}
 function sleepGameAudio(){
  const player=document.querySelector('#musicPlayer');if(player&&!player.paused)player.pause();
  stopMusicVisual();stopBassDrawing();stopMatrix();
@@ -2160,7 +2917,7 @@ function sleepGameAudio(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveSession(true);sleepGameAudio()}else{syncMatrixFrame();if(document.body.classList.contains('playing')&&!gameEnded)requestBassFrame()}});
 window.addEventListener('pagehide',()=>{saveSession(true);sleepGameAudio()});
-window.addEventListener('pagehide',()=>{if(score>0)submitWorldScore(score)});document.querySelector('#play').onclick=startGame;document.querySelector('#skinOpen').onclick=()=>{const panel=document.querySelector('#skinPanel');panel.hidden=!panel.hidden;document.querySelector('#skinOpen').setAttribute('aria-expanded',String(!panel.hidden))};document.querySelectorAll('[data-block-choice]').forEach(b=>b.onclick=()=>chooseBlockSkin(Number(b.dataset.blockChoice)));document.querySelectorAll('[data-frame-choice]').forEach(b=>b.onclick=()=>{frameSkin=Number(b.dataset.frameChoice);localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));applySkins()});document.querySelector('#rankOpen').onclick=openRanking;document.querySelector('#showRank').onclick=openRanking;document.querySelector('#rankClose').onclick=closeRanking;document.querySelector('#rankMore').onclick=()=>loadRankPage(rankMode,rankRequest);document.querySelectorAll('.rank-tab').forEach(x=>x.onclick=()=>renderRanking(x.dataset.board));document.querySelector('#rankOverlay').onclick=e=>{if(e.target.id==='rankOverlay')closeRanking()};document.querySelector('#lang').onclick=()=>setLanguage(language==='tr'?'en':'tr');document.querySelector('#introLang').onclick=()=>setLanguage(language==='tr'?'en':'tr');const restartConfirm=document.querySelector('#restartConfirm');document.querySelector('#restart').onclick=()=>{restartConfirm.classList.add('show');document.querySelector('#restartCancel').focus()};document.querySelector('#restartCancel').onclick=()=>restartConfirm.classList.remove('show');document.querySelector('#restartAccept').onclick=()=>{restartConfirm.classList.remove('show');restart()};restartConfirm.onclick=e=>{if(e.target===restartConfirm)restartConfirm.classList.remove('show')};document.addEventListener('keydown',e=>{if(e.key==='Escape')restartConfirm.classList.remove('show')});
+window.addEventListener('pagehide',()=>{if(score>0)submitWorldScore(score)});document.querySelector('#play').onclick=startGame;document.querySelector('#skinOpen').onclick=()=>{const panel=document.querySelector('#skinPanel');panel.hidden=!panel.hidden;document.querySelector('#skinOpen').setAttribute('aria-expanded',String(!panel.hidden))};document.querySelectorAll('[data-block-choice]').forEach(b=>b.onclick=()=>chooseBasicBlock(Number(b.dataset.blockChoice)));document.querySelectorAll('[data-frame-choice]').forEach(b=>b.onclick=()=>applyBasicFrame(Number(b.dataset.frameChoice)));document.querySelector('#rankOpen').onclick=openRanking;document.querySelector('#showRank').onclick=openRanking;document.querySelector('#rankClose').onclick=closeRanking;document.querySelector('#rankMore').onclick=()=>loadRankPage(rankMode,rankRequest);document.querySelectorAll('.rank-tab').forEach(x=>x.onclick=()=>renderRanking(x.dataset.board));document.querySelector('#rankOverlay').onclick=e=>{if(e.target.id==='rankOverlay')closeRanking()};document.querySelector('#lang').onclick=()=>setLanguage(language==='tr'?'en':'tr');document.querySelector('#introLang').onclick=()=>setLanguage(language==='tr'?'en':'tr');const restartConfirm=document.querySelector('#restartConfirm');document.querySelector('#restart').onclick=()=>{restartConfirm.classList.add('show');document.querySelector('#restartCancel').focus()};document.querySelector('#restartCancel').onclick=()=>restartConfirm.classList.remove('show');document.querySelector('#restartAccept').onclick=()=>{restartConfirm.classList.remove('show');restart()};restartConfirm.onclick=e=>{if(e.target===restartConfirm)restartConfirm.classList.remove('show')};document.addEventListener('keydown',e=>{if(e.key==='Escape')restartConfirm.classList.remove('show')});
 function startMoveReview(){
  if(!gameEnded)return;
  reviewingMove=true;
@@ -2181,8 +2938,8 @@ document.querySelector('#showLastMove').onclick=startMoveReview;
 if(!lastPlacedCells.length)document.querySelector('#showLastMove').disabled=true;
 document.querySelector('#reviewBack').onclick=()=>endMoveReview();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&reviewingMove)endMoveReview()});
-document.querySelector('#again').onclick=restart;document.querySelector('#sound').onclick=toggleSfx;showAutoCountry();initAudioSettings();initShop();initMarket();applySkins();renderBoard();newSet();initMobileNavigation();
- updateMenuSettings();
+document.querySelector('#again').onclick=againClick;document.querySelector('#sound').onclick=toggleSfx;showAutoCountry();initAudioSettings();initShop();initMarket();applySkins();renderBoard();newSet();initMobileNavigation();
+ updateMenuSettings();updateModePicker();
  document.querySelector('#play').onclick=enterFromMenu;
  document.querySelector('#menuSettings').onclick=()=>{updateMenuSettings();document.querySelector('#menuSettingsOverlay').classList.add('show')};
  document.querySelector('#settingsClose').onclick=()=>document.querySelector('#menuSettingsOverlay').classList.remove('show');
@@ -2196,7 +2953,7 @@ document.querySelector('#again').onclick=restart;document.querySelector('#sound'
   if(!visualEffects){stopBassDrawing();stopMatrix()}else{syncMatrixFrame();if(document.body.classList.contains('playing'))requestBassFrame()}
   updateMenuSettings();
  };
- document.querySelector('#menuRank').onclick=openRanking;
+ document.querySelector('#menuRank').onclick=openRanking;document.querySelectorAll('[data-mode-pick]').forEach(b=>b.onclick=()=>setGameMode(b.dataset.modePick));document.querySelector('#roomCreate').onclick=roomCreate;document.querySelector('#roomJoin').onclick=roomJoin;document.querySelector('#roomCopy').onclick=copyRoomCode;document.querySelector('#roomStart').onclick=roomStart;document.querySelector('#roomClose').onclick=()=>roomLeave();document.querySelector('#roomCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)});document.querySelector('#roomCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();roomJoin()}});document.querySelector('#roomDuration').addEventListener('change',e=>roomDuration(Number(e.target.value)));
  document.querySelector('#toMenu').onclick=()=>document.querySelector('#menuConfirm').classList.add('show');
  document.querySelector('#menuCancel').onclick=()=>document.querySelector('#menuConfirm').classList.remove('show');
  document.querySelector('#menuAccept').onclick=()=>returnToMenu(true);
@@ -2204,7 +2961,7 @@ document.querySelector('#again').onclick=restart;document.querySelector('#sound'
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelector('#menuConfirm').classList.remove('show');document.querySelector('#menuSettingsOverlay').classList.remove('show')}});
  const saved=readSession();
  if(saved&&!saved.auto)clearSession();
- if(saved&&saved.auto){
+ if(saved&&saved.auto&&gameMode==='classic'){
   document.querySelector('#playerName').value=String(saved.playerName||'');
   document.querySelector('#play').textContent=words[language].resume;
   if(saved.auto)setTimeout(()=>{if(!document.body.classList.contains('playing'))restoreSession(saved)},1850);

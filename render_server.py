@@ -19,6 +19,7 @@ def initialize():
             max_combo INTEGER NOT NULL, country TEXT NOT NULL)''')
         db.execute('CREATE INDEX IF NOT EXISTS leaderboard_rank_idx ON leaderboard (score DESC, max_combo DESC, name, name_key)')
         db.execute('CREATE INDEX IF NOT EXISTS leaderboard_country_rank_idx ON leaderboard (country, score DESC, max_combo DESC, name, name_key)')
+        db.execute('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, state TEXT NOT NULL, updated DOUBLE PRECISION NOT NULL)')
 
 
 rank_lock = Lock()
@@ -38,8 +39,29 @@ def cached_ranking(country, offset, time_bucket):
 
 
 class RenderHandler(Handler):
+    # Online rooms live in Postgres on Render; the base Handler handles sqlite locally.
+    def room_load(self, code):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            row = db.execute('SELECT state FROM rooms WHERE code=%s', (code,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def room_save(self, code, state):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            db.execute('INSERT INTO rooms(code,state,updated) VALUES(%s,%s,%s) ON CONFLICT(code) DO UPDATE SET state=EXCLUDED.state,updated=EXCLUDED.updated',
+                       (code, json.dumps(state, ensure_ascii=False, separators=(',', ':')), time.time()))
+
+    def room_delete(self, code):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            db.execute('DELETE FROM rooms WHERE code=%s', (code,))
+
+    def room_purge(self):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            db.execute('DELETE FROM rooms WHERE updated < %s', (time.time() - 43200,))
+
     def do_GET(self):
         url = urlsplit(self.path)
+        if url.path.startswith('/api/room/'):
+            return Handler.do_GET(self)
         if url.path != '/api/leaderboard':
             return super().do_GET()
         query = parse_qs(url.query)
@@ -58,7 +80,10 @@ class RenderHandler(Handler):
             self.send_json(503, {'error': 'Database unavailable'})
 
     def do_POST(self):
-        if urlsplit(self.path).path != '/api/score':
+        path = urlsplit(self.path).path
+        if path.startswith('/api/room/'):
+            return Handler.do_POST(self)
+        if path != '/api/score':
             return self.send_json(404, {'error': 'Not found'})
         try:
             length = int(self.headers.get('Content-Length', '0'))

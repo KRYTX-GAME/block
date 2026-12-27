@@ -1,13 +1,13 @@
 BLOCKER ÜCRETSİZ STATİK YAYIN
 
 1. ZIP'i çıkar. İçindekileri GitHub block reposunun köküne yükle. static klasörü de yüklenmeli. Mevcut render.yaml ve DATABASE_URL ayarını silme.
-2. Mevcut blok-bahcesi Web Service son commit'e güncellensin. server.py ve render_server.py güncellemesi bu hizmette gereklidir. Sunucu artık /api yanıtlarına CORS başlığı ekler ve skor doğrulamasını sıkı yapar.
+2. Mevcut blok-bahcesi Web Service son commit'e güncellensin. server.py ve render_server.py güncellemesi bu hizmette gereklidir. Canlı çok oyunculu oda (2-5 kişi) bu sunucu üzerinden çalışır; sunucu güncellenmezse oda kurulamaz. Sunucu /api yanıtlarına CORS başlığı ekler ve skor doğrulamasını sıkı yapar.
 3. Render Dashboard > New > Static Site seç. Aynı GitHub reposunu ve main dalını bağla.
    Build Command: echo ready
    Publish Directory: static
    Deploy Static Site seç.
 4. Oluşan yeni onrender.com adresini oyuncularla paylaş. Oyun iki adreste de aynıdır (index.html ve static/index.html aynı dosyadır). Sıralama düğmesi oyun içinde açılır. Statik site önce kendi adresindeki /api/leaderboard yolunu dener; orada API yoksa blok-bahcesi.onrender.com sunucusuna bağlanır. Bu yüzden 2. adım statik sitedeki sıralama için şarttır.
 5. Sunucu uyku modundaysa statik sitede ilk sıralama açılışı gecikebilir. Oyun bu sırada oynanabilir; skor daha sonra tekrar gönderilir.
-6. Her yeni sürümde sw.js içindeki CACHE adını bir artır (kök sw.js: blocker-v57, static/sw.js: blocker-static-v4). Böylece eski önbellek temizlenir.
+6. Her yeni sürümde sw.js içindeki CACHE adını bir artır (kök sw.js: blocker-v63, static/sw.js: blocker-static-v10). Böylece eski önbellek temizlenir.
 7. Sunucu adresi değişirse index.html içindeki <meta name="blocker-rank-origin"> etiketini güncelle.
 8. Ücretsiz statik yayın da Render çalışma alanının kullanım sınırlarına tabidir.

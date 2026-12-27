@@ -1,7 +1,10 @@
 import json
 import os
+import re
+import secrets
 import socket
 import threading
+import time
 import webbrowser
 import sqlite3
 import unicodedata
@@ -25,8 +28,182 @@ STATIC = {
     '/sw.js': ('sw.js', 'text/javascript; charset=utf-8'),
 }
 
+# Online rooms (up to 5 players): everybody plays their own falling-block game
+# for the chosen time (1-5 minutes); the highest score wins.
+ROOM_MAX = 5
+ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+ROOM_DURATIONS = (60, 120, 180, 240, 300)
+ROOM_GRACE = 1.5
+ROOM_SCORE_MAX = 100000000
+
+
+class RoomError(Exception):
+    def __init__(self, message, status=400):
+        super().__init__(message)
+        self.message = message
+        self.status = status
+
+
 def name_key(name):
     return unicodedata.normalize('NFKC', name.strip()).casefold()
+
+
+def clean_name(name, default='Oyuncu'):
+    value = ''.join(ch for ch in str(name or '') if ord(ch) >= 32).strip()[:16]
+    return value or default
+
+
+def room_find(room, token):
+    for index, player in enumerate(room['players']):
+        if player['id'] == token:
+            return index
+    return -1
+
+
+def new_room(code, token, name, duration):
+    return {
+        'code': code, 'host': token, 'status': 'lobby', 'seq': 1,
+        'duration': duration, 'endsAt': 0,
+        'players': [{'id': token, 'name': name, 'score': 0, 'active': True}],
+        'winner': None, 'updated': time.time(),
+    }
+
+
+def room_finish(room):
+    room['status'] = 'finished'
+    active = [p for p in room['players'] if p.get('active', True)] or room['players']
+    top = max((p['score'] for p in active), default=0)
+    leaders = [p['id'] for p in active if p['score'] == top]
+    room['winner'] = leaders[0] if len(leaders) == 1 else 'draw'
+
+
+def room_check(room, now):
+    if room['status'] == 'playing' and now >= room['endsAt'] + ROOM_GRACE:
+        room_finish(room)
+        return True
+    return False
+
+
+room_lock = threading.Lock()
+
+
+def room_handle(handler, action, data):
+    with room_lock:
+        now = time.time()
+        if action == 'create':
+            name = clean_name(data.get('name'))
+            duration = data.get('duration', 60)
+            if duration not in ROOM_DURATIONS:
+                duration = 60
+            handler.room_purge()
+            code = ''
+            for _ in range(12):
+                code = ''.join(secrets.choice(ROOM_ALPHABET) for _ in range(4))
+                if not handler.room_load(code):
+                    break
+            else:
+                raise RoomError('Oda oluşturulamadı, tekrar dene', 503)
+            token = secrets.token_hex(8)
+            room = new_room(code, token, name, duration)
+            handler.room_save(code, room)
+            return {'ok': True, 'code': code, 'token': token, 'state': room, 'now': now}
+        code = str(data.get('code', '')).strip().upper()
+        token = str(data.get('token', ''))
+        if not re.fullmatch(r'[A-Z0-9]{4}', code or ''):
+            raise RoomError('Oda kodu geçersiz', 404)
+        room = handler.room_load(code)
+        if not room:
+            raise RoomError('Oda bulunamadı', 404)
+        if action == 'join':
+            if room['status'] != 'lobby':
+                raise RoomError('Bu odada oyun başladı')
+            if len(room['players']) >= ROOM_MAX:
+                raise RoomError('Oda dolu (en fazla 5 kişi)')
+            token = secrets.token_hex(8)
+            room['players'].append({'id': token, 'name': clean_name(data.get('name')), 'score': 0, 'active': True})
+            room['seq'] += 1
+            room['updated'] = now
+            handler.room_save(code, room)
+            return {'ok': True, 'code': code, 'token': token, 'state': room, 'now': now}
+        index = room_find(room, token)
+        if index < 0:
+            raise RoomError('Bu odada değilsin', 403)
+        finished_now = room_check(room, now)
+        if action == 'state':
+            if finished_now:
+                handler.room_save(code, room)
+            return {'ok': True, 'state': room, 'now': now}
+        if action == 'duration':
+            if room['host'] != token:
+                raise RoomError('Süreyi sadece oda sahibi seçer', 403)
+            if room['status'] != 'lobby':
+                raise RoomError('Süre sadece bekleme odasında değişir')
+            duration = data.get('duration')
+            if duration not in ROOM_DURATIONS:
+                raise RoomError('Süre 1-5 dakika olmalı')
+            room['duration'] = duration
+            room['seq'] += 1
+            room['updated'] = now
+            handler.room_save(code, room)
+            return {'ok': True, 'state': room, 'now': now}
+        if action == 'start':
+            if room['host'] != token:
+                raise RoomError('Sadece oda sahibi başlatabilir', 403)
+            active = [p for p in room['players'] if p.get('active', True)]
+            if room['status'] == 'lobby' and len(active) < 2:
+                raise RoomError('Başlamak için en az 2 oyuncu gerek')
+            if not active:
+                raise RoomError('Oyuncu kalmadı')
+            room['status'] = 'playing'
+            room['winner'] = None
+            room['endsAt'] = now + room['duration']
+            for player in room['players']:
+                player['score'] = 0
+            room['seq'] += 1
+            room['updated'] = now
+            handler.room_save(code, room)
+            return {'ok': True, 'state': room, 'now': now}
+        if action == 'score':
+            if room['status'] != 'playing' or not room['players'][index].get('active', True):
+                return {'ok': True, 'state': room, 'now': now}
+            if now > room['endsAt'] + ROOM_GRACE:
+                if not finished_now:
+                    room_finish(room)
+                    handler.room_save(code, room)
+                return {'ok': True, 'state': room, 'now': now}
+            value = data.get('score')
+            if type(value) is not int or value < 0 or value > ROOM_SCORE_MAX:
+                raise RoomError('Geçersiz skor')
+            if value > room['players'][index]['score']:
+                room['players'][index]['score'] = value
+                room['seq'] += 1
+                room['updated'] = now
+                handler.room_save(code, room)
+            return {'ok': True, 'state': room, 'now': now}
+        if action == 'leave':
+            if room['status'] == 'lobby':
+                room['players'].pop(index)
+                if not room['players']:
+                    handler.room_delete(code)
+                    return {'ok': True, 'now': now}
+                if room['host'] == token:
+                    room['host'] = room['players'][0]['id']
+            else:
+                room['players'][index]['active'] = False
+                active = [p for p in room['players'] if p.get('active', True)]
+                if not active:
+                    handler.room_delete(code)
+                    return {'ok': True, 'now': now}
+                if room['host'] == token:
+                    room['host'] = active[0]['id']
+                if room['status'] == 'playing' and len(active) < 2:
+                    room_finish(room)
+            room['seq'] += 1
+            room['updated'] = now
+            handler.room_save(code, room)
+            return {'ok': True, 'now': now}
+        raise RoomError('Bilinmeyen işlem', 404)
+
 
 @contextmanager
 def connect():
@@ -36,6 +213,7 @@ def connect():
             yield db
     finally:
         db.close()
+
 
 def save_score(db, name, score, combo, country=''):
     key = country + ':' + name_key(name)
@@ -52,16 +230,19 @@ def save_score(db, name, score, combo, country=''):
         max_combo=MAX(leaderboard.max_combo,excluded.max_combo)''',
         (key, name, score, combo, country))
 
+
 def initialize():
     with connect() as db:
         exists = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='leaderboard'").fetchone()
         db.execute('CREATE TABLE IF NOT EXISTS leaderboard (name_key TEXT PRIMARY KEY, name TEXT NOT NULL, score INTEGER NOT NULL, max_combo INTEGER NOT NULL, country TEXT NOT NULL DEFAULT "")')
+        db.execute('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, state TEXT NOT NULL, updated REAL NOT NULL)')
         if 'country' not in {row[1] for row in db.execute('PRAGMA table_info(leaderboard)')}:
             db.execute('ALTER TABLE leaderboard ADD COLUMN country TEXT NOT NULL DEFAULT ""')
         if not exists and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='scores'").fetchone():
             for name, score in db.execute('SELECT name,score FROM scores').fetchall():
                 if name.strip():
                     save_score(db, name, score, 0)
+
 
 class Handler(BaseHTTPRequestHandler):
     def send_body(self, status, content_type, body):
@@ -76,6 +257,48 @@ class Handler(BaseHTTPRequestHandler):
 
     def send_json(self, status, value):
         self.send_body(status, 'application/json; charset=utf-8', json.dumps(value, ensure_ascii=False).encode('utf-8'))
+
+    def room_load(self, code):
+        with connect() as db:
+            row = db.execute('SELECT state FROM rooms WHERE code=?', (code,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def room_save(self, code, state):
+        with connect() as db:
+            db.execute('INSERT INTO rooms(code,state,updated) VALUES(?,?,?) ON CONFLICT(code) DO UPDATE SET state=excluded.state,updated=excluded.updated',
+                       (code, json.dumps(state, ensure_ascii=False, separators=(',', ':')), time.time()))
+
+    def room_delete(self, code):
+        with connect() as db:
+            db.execute('DELETE FROM rooms WHERE code=?', (code,))
+
+    def room_purge(self):
+        with connect() as db:
+            db.execute('DELETE FROM rooms WHERE updated < ?', (time.time() - 43200,))
+
+    def room_reply(self, action, data):
+        try:
+            self.send_json(200, room_handle(self, action, data))
+        except RoomError as error:
+            self.send_json(error.status, {'error': error.message})
+        except Exception:
+            self.send_json(503, {'error': 'Sunucu hatası'})
+
+    def room_post(self, action):
+        if action not in ('create', 'join', 'start', 'score', 'duration', 'leave'):
+            self.send_json(404, {'error': 'Not found'})
+            return
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= 8192:
+                raise ValueError()
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise ValueError()
+        except (ValueError, TypeError):
+            self.send_json(400, {'error': 'Invalid request'})
+            return
+        self.room_reply(action, data)
 
     def do_OPTIONS(self):
         if not urlsplit(self.path).path.startswith('/api/'):
@@ -112,6 +335,9 @@ class Handler(BaseHTTPRequestHandler):
                     args = (country,)
                 rows = db.execute(query + ' ORDER BY score DESC,max_combo DESC,name ASC,name_key ASC LIMIT 50 OFFSET ?', args + (offset,)).fetchall()
             self.send_json(200, [{'name': n, 'score': s, 'maxCombo': c, 'country': k} for n, s, c, k in rows])
+        elif path == '/api/room/state':
+            query = parse_qs(request.query)
+            self.room_reply('state', {'code': query.get('code', [''])[0], 'token': query.get('token', [''])[0]})
         elif path in STATIC:
             filename, content_type = STATIC[path]
             self.send_body(200, content_type, (ROOT / filename).read_bytes())
@@ -119,7 +345,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(404, {'error': 'Not found'})
 
     def do_POST(self):
-        if urlsplit(self.path).path != '/api/score':
+        path = urlsplit(self.path).path
+        if path.startswith('/api/room/'):
+            self.room_post(path.rsplit('/', 1)[-1])
+            return
+        if path != '/api/score':
             self.send_json(404, {'error': 'Not found'})
             return
         try:
@@ -139,6 +369,7 @@ class Handler(BaseHTTPRequestHandler):
             save_score(db, name, score, combo, country)
         self.send_json(200, {'ok': True})
 
+
 if __name__ == '__main__':
     initialize()
     port = int(os.environ.get('PORT', '8000'))
@@ -156,4 +387,3 @@ if __name__ == '__main__':
     if os.environ.get('OPEN_GAME') == '1':
         threading.Thread(target=webbrowser.open, args=(f'http://localhost:{port}/',), daemon=True).start()
     server.serve_forever()
-
