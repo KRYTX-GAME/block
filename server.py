@@ -70,11 +70,24 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         if self.path.startswith('/api/'):
             self.send_header('Cache-Control', 'no-store')
+            self.send_header('Access-Control-Allow-Origin', '*')
         self.end_headers()
         self.wfile.write(body)
 
     def send_json(self, status, value):
         self.send_body(status, 'application/json; charset=utf-8', json.dumps(value, ensure_ascii=False).encode('utf-8'))
+
+    def do_OPTIONS(self):
+        if not urlsplit(self.path).path.startswith('/api/'):
+            self.send_json(404, {'error': 'Not found'})
+            return
+        self.send_response(204)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.send_header('Access-Control-Max-Age', '86400')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
 
     def do_GET(self):
         request = urlsplit(self.path)
@@ -117,7 +130,7 @@ class Handler(BaseHTTPRequestHandler):
             name = str(data['name']).strip()[:16]
             country = data.get('country', '')
             score, combo = data['score'], data.get('maxCombo', 0)
-            if not name or (country != '' and country not in COUNTRIES) or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= 1000000:
+            if not name or any(ord(ch) < 32 for ch in name) or (country != '' and country not in COUNTRIES) or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= min(score, 1000000):
                 raise ValueError()
         except (ValueError, KeyError, TypeError):
             self.send_json(400, {'error': 'Invalid score'})

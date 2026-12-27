@@ -68,7 +68,7 @@ class RenderHandler(Handler):
             name = str(data['name']).strip()[:16]
             country = data.get('country', '')
             score, combo = data['score'], data.get('maxCombo', 0)
-            if not name or (country != '' and country not in COUNTRIES) or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= 1000000:
+            if not name or any(ord(ch) < 32 for ch in name) or (country != '' and country not in COUNTRIES) or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= min(score, 1000000):
                 raise ValueError()
         except (ValueError, TypeError, KeyError):
             return self.send_json(400, {'error': 'Invalid score'})
