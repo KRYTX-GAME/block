@@ -1265,6 +1265,7 @@ function lineGaps(t,k){const g=[];for(let i=0;i<N;i++){const r=t==='r'?k:i,c=t==
 function renderPieces(){pieceBox.innerHTML='';pieces.forEach((p,i)=>{let card=document.createElement('div');card.className='piece-card'+(selected===i?' selected':'')+(p?'':' used');card.dataset.i=i;if(p){let pg=document.createElement('div');pg.className='piece-grid';let maxR=Math.max(...p.cells.map(x=>x[0])),maxC=Math.max(...p.cells.map(x=>x[1]));pg.style.gridTemplateColumns=`repeat(${maxC+1},13px)`;pg.style.gridTemplateRows=`repeat(${maxR+1},13px)`;pg.style.transform='scale('+(Math.max(maxR+1,maxC+1)>=5?.66:.86)+')';for(let k=0;k<(maxR+1)*(maxC+1);k++){let m=document.createElement('i');m.className='mini';m.style.visibility=p.cells.some(([r,c])=>r===Math.floor(k/(maxC+1))&&c===k%(maxC+1))?'visible':'hidden';m.style.setProperty('--pc',p.color);pg.append(m)}card.append(pg);card.addEventListener('pointerdown',e=>startDrag(e,i))}pieceBox.append(card)})}
 function canFit(p,rr,cc){return p.cells.every(([r,c])=>rr+r>=0&&cc+c>=0&&rr+r<N&&cc+c<N&&!grid[rr+r][cc+c])}
 const previewNodes=new Set();function markPreview(index,kind){const el=board.children[index];if(el){el.classList.add(kind);previewNodes.add(el)}}function clearGhost(){previewNodes.forEach(el=>el.classList.remove('ghost','will-clear'));previewNodes.clear();clearHint.classList.remove('show')}function renderGhost(rr,cc){clearGhost();const p=pieces[selected];if(!p||!canFit(p,rr,cc))return;const ghost=new Set(),rows=new Set(),cols=new Set();p.cells.forEach(([r,c])=>{const row=rr+r,col=cc+c,index=row*N+col;ghost.add(index);rows.add(row);cols.add(col);markPreview(index,'ghost')});const fullRows=[...rows].filter(r=>grid[r].every((v,c)=>v||ghost.has(r*N+c))),fullCols=[...cols].filter(c=>grid.every((row,r)=>row[c]||ghost.has(r*N+c)));if(!fullRows.length&&!fullCols.length)return;fullRows.forEach(r=>{for(let c=0;c<N;c++)markPreview(r*N+c,'will-clear')});fullCols.forEach(c=>{for(let r=0;r<N;r++)markPreview(r*N+c,'will-clear')});clearHint.innerHTML=ic('burst')+' '+(language==='tr'?'PATLAMA ×':'CLEAR ×')+(fullRows.length+fullCols.length);clearHint.classList.add('show')}
+const DRAG_GAIN=1.35;
 function startDrag(e,i){
  if(drag||!pieces[i]||(e.pointerType==='mouse'&&e.button!==0))return;
  e.preventDefault();selected=i;
@@ -1278,7 +1279,7 @@ function startDrag(e,i){
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
   const m=document.createElement('i');m.className='mini';m.style.visibility=p.cells.some(v=>v[0]===r&&v[1]===c)?'visible':'hidden';m.style.setProperty('--pc',p.color);el.append(m);
  }
- drag={i,el,id:e.pointerId,first,sx,sy,w,h,fit:null,lastKey:null};document.body.append(el);
+ drag={i,el,id:e.pointerId,first,sx,sy,w,h,fit:null,lastKey:null,x0:e.clientX,y0:e.clientY,lift:Math.max(46,Math.min(70,first.height*1.15))};document.body.append(el);
  try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
  updateDrag(e.clientX,e.clientY);
  document.addEventListener('pointermove',moveDrag,{passive:false});
@@ -1286,12 +1287,13 @@ function startDrag(e,i){
 }
 function updateDrag(x,y){
  if(!drag)return;const {el,first,sx,sy,w,h}=drag;
- const left=x-w/2,top=y-h/2;
+ const px=drag.x0+(x-drag.x0)*DRAG_GAIN,py=drag.y0+(y-drag.y0)*DRAG_GAIN-drag.lift;
+ const left=px-w/2,top=py-h/2;
  el.style.transform=`translate3d(${left}px,${top}px,0)`;
  let c=Math.round((left-first.left)/sx),r=Math.round((top-first.top)/sy);
  const cols=Math.round((w-first.width)/sx)+1,rows=Math.round((h-first.height)/sy)+1;
  const right=first.left+(N-1)*sx+first.width,bottom=first.top+(N-1)*sy+first.height;
- if(x>=first.left&&x<=right&&y>=first.top&&y<=bottom){c=Math.max(0,Math.min(N-cols,c));r=Math.max(0,Math.min(N-rows,r))}
+ if(px>=first.left&&px<=right&&py>=first.top&&py<=bottom){c=Math.max(0,Math.min(N-cols,c));r=Math.max(0,Math.min(N-rows,r))}
  else {drag.fit=null;drag.lastKey=null;clearGhost();return}
  const key=r+','+c;if(key===drag.lastKey)return;drag.lastKey=key;
  const p=pieces[drag.i];drag.fit=p&&canFit(p,r,c)?{r,c}:null;
