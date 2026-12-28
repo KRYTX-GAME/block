@@ -59,7 +59,7 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 .premium-card{--a:#42ff85;--b:#063b20;display:grid;grid-template-columns:88px minmax(0,1fr);gap:11px;padding:9px;border:1px solid #49557a;border-radius:15px;background:linear-gradient(140deg,#252f50,#161e38)}
 .premium-card[data-theme="sakura"]{--a:#ff94c4;--b:#542344}.premium-card[data-theme="aurora"]{--a:#62efd8;--b:#193e65}
 .premium-card[data-theme="solar"]{--a:#ffb246;--b:#60260c}.premium-card[data-theme="abyss"]{--a:#39cfff;--b:#073665}
-.premium-card[data-theme="nebula"]{--a:#c18aff;--b:#3e1b69}
+.premium-card[data-theme="nebula"]{--a:#c18aff;--b:#3e1b69}.premium-card[data-theme="emberforge"]{--a:#ff8a3d;--b:#5a1a05}.premium-card[data-theme="ocean"]{--a:#48cae4;--b:#023e8a}.premium-card[data-theme="galaxy"]{--a:#c77dff;--b:#240046}.premium-card[data-theme="inferno"]{--a:#ff6b00;--b:#3a0000}
 .premium-art{position:relative;overflow:hidden;min-height:88px;border-radius:11px;border:1px solid var(--a);background:radial-gradient(ellipse at 20% 15%,var(--a),var(--b) 75%);box-shadow:inset 0 0 15px #0004}
 .premium-art:before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,transparent 0 14px,#ffffff22 16px 18px,transparent 20px 30px);animation:premiumShine 4s linear infinite}
 @keyframes premiumShine{to{transform:translate(28px,32px)}}
@@ -435,7 +435,7 @@ body.playing .studio-splash{display:none} body.splash-done .studio-splash{displa
 .reveal-rays{position:absolute;width:140vmax;height:140vmax;background:repeating-conic-gradient(from 0deg,#ffd36a16 0deg 12deg,transparent 12deg 25deg);border-radius:50%;animation:ray-spin 16s linear infinite;pointer-events:none}
 .reveal-content{position:relative;width:min(90%,380px);padding:20px}
 .reveal-chest{width:210px;height:165px;margin:auto;position:relative;animation:chest-shake .6s both}
-.reveal-chest .box-art{width:100%;max-width:none}
+.reveal-chest .box-art{width:100%;max-width:none}.reveal-image{margin:10px auto 0;min-height:44px;display:grid;place-items:center}.reveal-tiles{display:flex;gap:6px;justify-content:center}.reveal-tiles i{width:28px;height:28px;border-radius:7px;box-shadow:inset 0 2px 0 #fff6,inset 0 -2px 0 #0003}.reveal-icon{font-size:30px}
 .reveal-chest .lid{transform-origin:20% 55%;animation:lid-open .48s .65s both}
 .reveal-content h2,.reveal-content p,.reveal-content button{opacity:0;animation:prize-in .3s 1.02s both}
 #revealPrize{font-size:23px;font-weight:850;color:#ffe09a}
@@ -1036,7 +1036,19 @@ body.falling #intro,body.falling #modeBar{visibility:hidden!important}
     <div class="premium-action"><strong id="productStatus4">950</strong><button class="premium-buy" id="productBuy4" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="nebula">
     <div class="premium-art"><span class="premium-symbol" aria-hidden="true">✶</span><div class="premium-tiles"><i style="--tile:#b388ff"></i><i style="--tile:#f28dff"></i><i style="--tile:#637bff"></i><i style="--tile:#6b3fc4"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
     <div class="premium-info"><h3 id="productName5">Bulutsu</h3><p id="productDesc5"></p>
-    <div class="premium-action"><strong id="productStatus5">1100</strong><button class="premium-buy" id="productBuy5" type="button">Satın al</button></div></div></article></div><p class="gold-help" id="goldHelp"></p></div></div><div class="overlay" id="audioOverlay"><div class="modal audio-modal" role="dialog" aria-modal="true" aria-labelledby="audioTitle">
+    <div class="premium-action"><strong id="productStatus5">1100</strong><button class="premium-buy" id="productBuy5" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="emberforge">
+    <div class="premium-art"><span class="premium-symbol" aria-hidden="true">🔥</span><div class="premium-tiles"><i style="--tile:#ff6b35"></i><i style="--tile:#ff9f1c"></i><i style="--tile:#ffca3a"></i><i style="--tile:#a4161a"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
+    <div class="premium-info"><h3 id="productName6">Kor Dövme</h3><p id="productDesc6"></p>
+    <div class="premium-action"><strong id="productStatus6">1200</strong><button class="premium-buy" id="productBuy6" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="ocean">
+    <div class="premium-art"><span class="premium-symbol" aria-hidden="true">~</span><div class="premium-tiles"><i style="--tile:#00b4d8"></i><i style="--tile:#0077b6"></i><i style="--tile:#90e0ef"></i><i style="--tile:#023e8a"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
+    <div class="premium-info"><h3 id="productName7">Derin Okyanus</h3><p id="productDesc7"></p>
+    <div class="premium-action"><strong id="productStatus7">1300</strong><button class="premium-buy" id="productBuy7" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="galaxy">
+    <div class="premium-art"><span class="premium-symbol" aria-hidden="true">✶</span><div class="premium-tiles"><i style="--tile:#7b2cbf"></i><i style="--tile:#c77dff"></i><i style="--tile:#e0aaff"></i><i style="--tile:#3c096c"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
+    <div class="premium-info"><h3 id="productName8">Galaksi</h3><p id="productDesc8"></p>
+    <div class="premium-action"><strong id="productStatus8">1450</strong><button class="premium-buy" id="productBuy8" type="button">Satın al</button></div></div></article><article class="premium-card" data-theme="inferno">
+    <div class="premium-art"><span class="premium-symbol" aria-hidden="true">☀</span><div class="premium-tiles"><i style="--tile:#ff4800"></i><i style="--tile:#ff7b00"></i><i style="--tile:#ffb703"></i><i style="--tile:#780000"></i></div><span class="premium-spark" aria-hidden="true">✦</span></div>
+    <div class="premium-info"><h3 id="productName9">Cehennem</h3><p id="productDesc9"></p>
+    <div class="premium-action"><strong id="productStatus9">1600</strong><button class="premium-buy" id="productBuy9" type="button">Satın al</button></div></div></article></div><p class="gold-help" id="goldHelp"></p></div></div><div class="overlay" id="audioOverlay"><div class="modal audio-modal" role="dialog" aria-modal="true" aria-labelledby="audioTitle">
 <div class="shop-heading"><h2 id="audioTitle">Ses ve müzik</h2><button class="rank-close" id="audioClose" type="button" aria-label="Close">×</button></div>
 <label class="audio-slider"><span id="sfxLabel">Oyun efektleri</span><strong id="sfxPercent">85%</strong>
 <input id="sfxRange" type="range" min="0" max="100" step="1" value="85"></label>
@@ -1137,6 +1149,7 @@ body.falling #intro,body.falling #modeBar{visibility:hidden!important}
 <div id="boxReveal" class="box-reveal" hidden role="dialog" aria-modal="true" aria-labelledby="revealTitle">
  <div class="reveal-rays"></div><div class="reveal-content">
   <div id="revealChest" class="reveal-chest"></div>
+  <div id="revealImage" class="reveal-image"></div>
   <h2 id="revealTitle"></h2><p id="revealPrize" aria-live="polite"></p>
   <button id="revealClose" type="button"></button>
  </div>
@@ -1221,16 +1234,21 @@ const VIP_ITEMS=[
  {id:'crimson',tr:'Kızıl Taç',en:'Crimson Crown',base:'#401827',light:'#ffd4ad',mid:'#ff526b',accent:'#ffbc65',blocks:['#ff526b','#ff967c','#ffd087','#db355a','#f86c9b','#b62e54']},
  {id:'moon',tr:'Ay Kristali',en:'Moon Crystal',base:'#1c2946',light:'#e2f5ff',mid:'#8fcaff',accent:'#bac0ff',blocks:['#9ed8ff','#e4f5ff','#8b9ef4','#6ca5df','#bdc9ff','#718ad2']},
  {id:'jade',tr:'Zümrüt Saray',en:'Jade Palace',base:'#12362d',light:'#c2ffdc',mid:'#39d896',accent:'#a8ed75',blocks:['#45de9c','#b8ffd4','#33b7a4','#65cf69','#8debba','#229c76']},
- {id:'sapphire',tr:'Kozmik Safir',en:'Cosmic Sapphire',base:'#18204b',light:'#d1ddff',mid:'#6485ff',accent:'#b596ff',blocks:['#668aff','#a6beff','#987bff','#578de8','#d0b9ff','#4268c8']}
+ {id:'sapphire',tr:'Kozmik Safir',en:'Cosmic Sapphire',base:'#18204b',light:'#d1ddff',mid:'#6485ff',accent:'#b596ff',blocks:['#668aff','#a6beff','#987bff','#578de8','#d0b9ff','#4268c8']},
+ {id:'ember',tr:'Kızıl Kor',en:'Crimson Ember',base:'#3b120f',light:'#ffc9a8',mid:'#ff6a3d',accent:'#ffb347',blocks:['#ff6a3d','#ff9b6b','#ffd08a','#db4024','#f9845b','#b8321a']},
+ {id:'frost',tr:'Buzul Yıldız',en:'Frost Star',base:'#0f2a3d',light:'#e6f7ff',mid:'#6dd5ff',accent:'#b8f0ff',blocks:['#6dd5ff','#b8f0ff','#9be3ff','#4fa8e8','#d4f5ff','#3a86c8']},
+ {id:'verdant',tr:'Zümrüt Orman',en:'Verdant Grove',base:'#0f2e1c',light:'#c9ffd9',mid:'#4ade80',accent:'#a3e635',blocks:['#4ade80','#a3e635','#86efac','#22c55e','#bef264','#16a34a']},
+ {id:'amethyst',tr:'Mor Gece',en:'Amethyst Night',base:'#2a1440',light:'#e9d5ff',mid:'#a855f7',accent:'#d8b4fe',blocks:['#a855f7','#d8b4fe','#c084fc','#9333ea','#e9d5ff','#7e22ce']},
+ {id:'sunset',tr:'Gün Batımı',en:'Sunset Glow',base:'#3b1a0f',light:'#ffe4c4',mid:'#fb923c',accent:'#fcd34d',blocks:['#fb923c','#fcd34d','#fdba74','#ea580c','#fde68a','#c2410c']}
 ];
-const VIP_PRICES=[25,35,45,60,75];
+const VIP_PRICES=[25,35,45,60,75,30,40,50,65,80];
 const BOX_EDITIONS=VIP_ITEMS.map(v=>({
  ...v,id:v.id+'-vault',tr:v.tr+' · Sandık',en:v.en+' · Vault',
  blocks:[v.accent,v.mid,v.light,...v.blocks.slice(0,3)]
 }));
 const ALL_VIP=[...VIP_ITEMS,...BOX_EDITIONS];
 
-const blockPalettes=[['#5ee7e2','#ff6e9f','#a78bfa','#ffd166','#74d99f','#72a7ff'],['#ff7b72','#ffb86c','#f9f871','#f7a8ff','#f472b6','#fb7185'],['#7dd3fc','#818cf8','#c4b5fd','#f0abfc','#67e8f9','#93c5fd'],['#a3e635','#34d399','#2dd4bf','#facc15','#86efac','#bef264'],['#f8fafc','#cbd5e1','#94a3b8','#e2e8f0','#64748b','#ffffff']];blockPalettes.push(["#65ef9a", "#f4fff6", "#a1b1aa", "#21b967", "#53636b", "#72847a"],["#ff99c8", "#ffe4ef", "#e85c9c", "#b96a91", "#91c9a4", "#fff3dd"],["#46f4cd", "#6bb9ff", "#aa8aff", "#4c78d9", "#89ffd3", "#e2bcff"],["#ffb139", "#ff6b32", "#ffdc78", "#c73e27", "#fff0bd", "#9d4826"],["#27dce5", "#2686ed", "#65baff", "#2255a7", "#78f4df", "#8d91f0"],["#b388ff", "#f28dff", "#637bff", "#6b3fc4", "#fbc0f1", "#9cacf9"]);blockPalettes.push(...ALL_VIP.map(v=>v.blocks));const framePalettes=['#344064','#bf8cff','#66d7a5'];let blockSkin=Number(localStorage.getItem('blokBahcesiBlockSkin')||0),frameSkin=Number(localStorage.getItem('blokBahcesiFrameSkin')||0),colors=blockPalettes[blockSkin]||blockPalettes[0],blastStyle=-1,soundStyle=-1;
+const blockPalettes=[['#5ee7e2','#ff6e9f','#a78bfa','#ffd166','#74d99f','#72a7ff'],['#ff7b72','#ffb86c','#f9f871','#f7a8ff','#f472b6','#fb7185'],['#7dd3fc','#818cf8','#c4b5fd','#f0abfc','#67e8f9','#93c5fd'],['#a3e635','#34d399','#2dd4bf','#facc15','#86efac','#bef264'],['#f8fafc','#cbd5e1','#94a3b8','#e2e8f0','#64748b','#ffffff']];blockPalettes.push(["#65ef9a", "#f4fff6", "#a1b1aa", "#21b967", "#53636b", "#72847a"],["#ff99c8", "#ffe4ef", "#e85c9c", "#b96a91", "#91c9a4", "#fff3dd"],["#46f4cd", "#6bb9ff", "#aa8aff", "#4c78d9", "#89ffd3", "#e2bcff"],["#ffb139", "#ff6b32", "#ffdc78", "#c73e27", "#fff0bd", "#9d4826"],["#27dce5", "#2686ed", "#65baff", "#2255a7", "#78f4df", "#8d91f0"],["#b388ff", "#f28dff", "#637bff", "#6b3fc4", "#fbc0f1", "#9cacf9"]);blockPalettes.push(["#ff6b35","#ff9f1c","#ffca3a","#a4161a","#ffb347","#db4024"],["#00b4d8","#0077b6","#90e0ef","#023e8a","#48cae4","#0096c7"],["#7b2cbf","#c77dff","#e0aaff","#3c096c","#9d4edd","#5a189a"],["#ff4800","#ff7b00","#ffb703","#780000","#ff9e00","#c1121f"]);blockPalettes.push(...ALL_VIP.map(v=>v.blocks));const framePalettes=['#344064','#bf8cff','#66d7a5'];let blockSkin=Number(localStorage.getItem('blokBahcesiBlockSkin')||0),frameSkin=Number(localStorage.getItem('blokBahcesiFrameSkin')||0),colors=blockPalettes[blockSkin]||blockPalettes[0],blastStyle=-1,soundStyle=-1;
 const shapes=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[1,1],[1,2]],[[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,0],[2,0]],[[0,0],[0,1],[1,1],[2,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,1],[1,1],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,2],[1,2],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[1,0],[1,1],[2,0]],[[0,1],[1,0],[1,1],[2,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,1],[1,0],[1,1],[2,0]]];
 
 
@@ -1897,7 +1915,11 @@ const products=[
  {id:'aurora',tr:'Aurora',en:'Aurora',price:750,descTr:'Kuzey ışıklarından esinlenen ışıklı dalgalar.',descEn:'Flowing northern lights.'},
  {id:'solar',tr:'Güneş Ocağı',en:'Solar Forge',price:850,descTr:'Altın alevler ve yükselen kor parçaları.',descEn:'Golden flames and rising embers.'},
  {id:'abyss',tr:'Derin Okyanus',en:'Deep Ocean',price:950,descTr:'Mavi dalgalar ve yükselen ışıklı kabarcıklar.',descEn:'Blue waves and rising luminous bubbles.'},
- {id:'nebula',tr:'Bulutsu',en:'Nebula',price:1100,descTr:'Mor uzay tozu ve hareketli yıldızlar.',descEn:'Violet stardust and moving stars.'}
+ {id:'nebula',tr:'Bulutsu',en:'Nebula',price:1100,descTr:'Mor uzay tozu ve hareketli yıldızlar.',descEn:'Violet stardust and moving stars.'},
+ {id:'emberforge',tr:'Kor Dövme',en:'Ember Forge',price:1200,descTr:'Kızıl alevler ve yükselen kor parçaları.',descEn:'Crimson flames and rising embers.'},
+ {id:'ocean',tr:'Derin Okyanus',en:'Deep Ocean',price:1300,descTr:'Mavi dalgalar ve yükselen ışıklı kabarcıklar.',descEn:'Blue waves and rising luminous bubbles.'},
+ {id:'galaxy',tr:'Galaksi',en:'Galaxy',price:1450,descTr:'Yıldız tozu ve dönen galaksi kolları.',descEn:'Stardust and spinning galaxy arms.'},
+ {id:'inferno',tr:'Cehennem',en:'Inferno',price:1600,descTr:'Turuncu alevler ve kıvılcım yağmuru.',descEn:'Orange flames and spark rain.'}
 ];
 function marketDay(){
  const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1921,16 +1943,16 @@ function refreshMarketDay(){
 }
 function ownsBlockSkin(index){
  if(index<5)return true;
- if(index<=10)return ownsProduct(index-5);
- const v=ALL_VIP[index-11];return !!v&&wallet.vipOwned.includes(v.id);
+ if(index<=14)return ownsProduct(index-5);
+ const v=ALL_VIP[index-15];return !!v&&wallet.vipOwned.includes(v.id);
 }
 function ownsFrameSkin(index){
  if(index<3)return true;
- if(index<=8)return ownsProduct(index-3);
- const v=ALL_VIP[index-9];return !!v&&wallet.vipOwned.includes(v.id);
+ if(index<=12)return ownsProduct(index-3);
+ const v=ALL_VIP[index-13];return !!v&&wallet.vipOwned.includes(v.id);
 }
 function applyVipStyle(){
- const wrap=document.querySelector('.board-wrap'),v=ALL_VIP[frameSkin-9];
+ const wrap=document.querySelector('.board-wrap'),v=ALL_VIP[frameSkin-13];
  wrap.dataset.vipFrame=String(!!v);
  if(v){
   wrap.style.setProperty('--vip-base',v.base);wrap.style.setProperty('--vip-light',v.light);
@@ -1965,7 +1987,7 @@ function updateShopUI(){
  });
 }
 function awardGold(previousScore,cleared,streak){
- if(cleared&&Math.random()<.0055){wallet.gems++;saveWallet();toast('+1 '+ic('gem','ico-gem'));if(sound)try{[880,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*70))}catch{}}
+ if(cleared&&Math.random()<.05){wallet.gems++;saveWallet();toast('+1 '+ic('gem','ico-gem'));if(sound)try{[880,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*70))}catch{}}
  const earned=Math.floor(score/10)-Math.floor(previousScore/10)+(cleared?2*streak:0);
  if(earned>0){wallet.gold+=earned;saveWallet();updateShopUI();
   const gain=document.querySelector('#goldGain');gain.innerHTML='+'+earned+' '+ic('coin','ico-coin');
@@ -2082,7 +2104,11 @@ const frameThemes={
  5:{base:'#082637',light:'#91ffe0',mid:'#5bd8df',accent:'#a995ff'},
  6:{base:'#321607',light:'#ffe5a0',mid:'#ff9a38',accent:'#ff653b'},
  7:{base:'#062a42',light:'#9deaff',mid:'#3abaff',accent:'#72a7ff'},
- 8:{base:'#1e103d',light:'#e4caff',mid:'#b487ff',accent:'#8e9bff'}
+ 8:{base:'#1e103d',light:'#e4caff',mid:'#b487ff',accent:'#8e9bff'},
+ 9:{base:'#3b1a0f',light:'#ffc9a8',mid:'#ff6a3d',accent:'#ffb347'},
+ 10:{base:'#0f2a3d',light:'#e6f7ff',mid:'#6dd5ff',accent:'#b8f0ff'},
+ 11:{base:'#2a1440',light:'#e9d5ff',mid:'#a855f7',accent:'#d8b4fe'},
+ 12:{base:'#3b1a0f',light:'#ffe4c4',mid:'#fb923c',accent:'#fcd34d'}
 };
 function makeThemeParticles(w,h,skin){
  const key=w+'|'+h+'|'+skin;if(themeSize===key)return;
@@ -2097,13 +2123,13 @@ const themeSprites=new Map();
 function getThemeSprite(skin,alternate){
  const key=skin+'|'+alternate;if(themeSprites.has(key))return themeSprites.get(key);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
- const c=canvas.getContext('2d'),theme=frameThemes[skin]||ALL_VIP[skin-9];c.translate(16,16);
+ const c=canvas.getContext('2d'),theme=frameThemes[skin]||ALL_VIP[skin-13]||{base:'#1a1a2e',light:'#ffffff',mid:'#8888aa',accent:'#aaaadd'};c.translate(16,16);
  c.fillStyle=alternate?theme.accent:theme.light;c.strokeStyle=theme.mid;
- if(skin===4||skin===12){
+ if(skin===4||skin===16){
   for(let k=0;k<5;k++){c.rotate(Math.PI*2/5);c.beginPath();c.ellipse(0,5,3.5,6,0,0,Math.PI*2);c.fill()}
- }else if(skin===7||skin===11){
+ }else if(skin===7||skin===15){
   c.lineWidth=2;c.beginPath();c.arc(0,0,9,0,Math.PI*2);c.stroke();
- }else if(skin===8||skin===9||skin===13){
+ }else if(skin===8||skin===13||skin===17){
   c.beginPath();c.moveTo(0,-13);c.lineTo(3,-3);c.lineTo(11,0);c.lineTo(3,3);
   c.lineTo(0,13);c.lineTo(-3,3);c.lineTo(-11,0);c.lineTo(-3,-3);c.closePath();c.fill();
  }else{c.beginPath();c.arc(0,0,7,0,Math.PI*2);c.fill()}
@@ -2111,10 +2137,10 @@ function getThemeSprite(skin,alternate){
 }
 function drawThemedFrame(now){
  matrixAnim=0;
- if(!visualEffects||document.hidden||frameSkin<4||frameSkin>13){stopMatrix();return}
+ if(!visualEffects||document.hidden||frameSkin<4||frameSkin>22){stopMatrix();return}
  const canvas=document.querySelector('#matrixRain'),wrap=document.querySelector('.board-wrap'),board=document.querySelector('#board');
  const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h){matrixTimer=setTimeout(drawMatrix,200);return}
- const theme=frameThemes[frameSkin]||ALL_VIP[frameSkin-9];
+ const theme=frameThemes[frameSkin]||ALL_VIP[frameSkin-13]||{base:'#1a1a2e',light:'#ffffff',mid:'#8888aa',accent:'#aaaadd'};
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  const ctx=canvas.getContext('2d');if(!ctx)return;
@@ -2127,7 +2153,7 @@ function drawThemedFrame(now){
   // Keep all artwork out of the tile interiors. The frame and grid gaps remain visible.
   ctx.clip(getMatrixMask(board,w,h,size),'evenodd');
   ctx.fillStyle=theme.base;ctx.fillRect(0,0,w,h);
-  if(frameSkin===5||frameSkin===10){
+  if(frameSkin===5||frameSkin===14){
    // Aurora ribbons drift slowly through the frame and gaps.
    for(let band=0;band<7;band++){
     ctx.beginPath();
@@ -2145,7 +2171,7 @@ function drawThemedFrame(now){
    const y=((p.y+dir*time*p.speed)%h+h)%h;
    const sprite=getThemeSprite(frameSkin,p.kind>.65),diameter=p.size*4;
    ctx.globalAlpha=.5+p.kind*.35;
-   if(frameSkin===4||frameSkin===12){
+   if(frameSkin===4||frameSkin===16){
     ctx.save();ctx.translate(x,y);ctx.rotate(p.phase+time*.2);
     ctx.drawImage(sprite,-diameter/2,-diameter/2,diameter,diameter);ctx.restore();
    }else ctx.drawImage(sprite,x-diameter/2,y-diameter/2,diameter,diameter);
@@ -2155,10 +2181,10 @@ function drawThemedFrame(now){
  if(!reduced)matrixAnim=requestAnimationFrame(drawThemedFrame);
 }
 function drawMatrix(){if(!visualEffects){stopMatrix();return}
- if(frameSkin<3||frameSkin>13||document.hidden){stopMatrix();return}
+ if(frameSkin<3||frameSkin>22||document.hidden){stopMatrix();return}
  if(!matrixAnim)matrixAnim=requestAnimationFrame(frameSkin===3?drawSmoothMatrix:drawThemedFrame);
 }
-function syncMatrixFrame(){stopMatrix();if(frameSkin>=3&&frameSkin<=13&&!document.hidden)drawMatrix()}
+function syncMatrixFrame(){stopMatrix();if(frameSkin>=3&&frameSkin<=22&&!document.hidden)drawMatrix()}
 
 let marketTab='boxes',marketBusy=false;
 const cashPacks=[
@@ -2166,16 +2192,16 @@ const cashPacks=[
  {sku:'coins100',kind:'gold',qty:100,tl:10},{sku:'coins500',kind:'gold',qty:500,tl:40},{sku:'coins1300',kind:'gold',qty:1300,tl:75}
 ];
 const boxRules={
- standard:{tr:'Standart kutu',en:'Standard box',chance:.05},
- medium:{tr:'Orta kutu',en:'Medium box',gems:20,gold:600,chance:.20},
- high:{tr:'Yüksek kutu',en:'High box',gems:50,gold:1200,chance:.55},
+ standard:{tr:'Standart kutu',en:'Standard box',chance:.1},
+ medium:{tr:'Orta kutu',en:'Medium box',gems:20,gold:600,chance:.35},
+ high:{tr:'Yüksek kutu',en:'High box',gems:50,gold:1200,chance:.75},
  vip:{tr:'VIP kutu',en:'VIP box',gems:87,gold:2350,chance:1}
 };
 function marketText(tr,en){return shopWords(tr,en)}
 function marketMessage(text){document.querySelector('#marketMessage').innerHTML=text}
 function equipVip(i){
  if(!ALL_VIP[i]||!wallet.vipOwned.includes(ALL_VIP[i].id))return;
- chooseBlockSkin(11+i);frameSkin=9+i;
+ chooseBlockSkin(15+i);frameSkin=13+i;
  localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));applySkins();
 }
 function availableEditions(){return BOX_EDITIONS.filter(v=>!wallet.vipOwned.includes(v.id))}
@@ -2195,13 +2221,15 @@ function grantBoxOriginal(kind){
  const rule=boxRules[kind],available=availableEditions();
  if(available.length&&Math.random()<rule.chance){
   const v=available[Math.floor(Math.random()*available.length)];wallet.vipOwned.push(v.id);
-  marketMessage(marketText('Kasa serisi çıktı · ','Vault edition unlocked · ')+marketText(v.tr,v.en));return;
+  marketMessage(marketText('Kasa serisi çıktı · ','Vault edition unlocked · ')+marketText(v.tr,v.en));
+  return {type:'vip',v};
  }
- const gems=kind==='standard'?(Math.random()<.08?1:0):kind==='medium'?(Math.random()<.3?4:0):kind==='high'?(Math.random()<.4?10:0):0;
- if(gems){wallet.gems+=gems;marketMessage('+'+gems+' '+ic('gem','ico-gem'));return}
+ const gems=kind==='standard'?(Math.random()<.25?2:0):kind==='medium'?(Math.random()<.5?6:0):kind==='high'?(Math.random()<.6?15:0):0;
+ if(gems){wallet.gems+=gems;marketMessage('+'+gems+' '+ic('gem','ico-gem'));return {type:'gems',amount:gems}}
  const ranges={standard:[30,90],medium:[180,340],high:[450,800],vip:[0,0]};
  const [min,max]=ranges[kind],amount=Math.floor(min+Math.random()*(max-min+1));
  wallet.gold+=amount;marketMessage('+'+amount+' '+ic('coin','ico-coin'));
+ return {type:'gold',amount};
 }
 
 
@@ -2276,9 +2304,25 @@ function chestArt(kind){
  ${rails}${sparks}
  </svg>`;
 }
-function showBoxReveal(kind,prize){
+function showBoxReveal(kind,prize,result){
  const panel=document.querySelector('#boxReveal');
- document.querySelector('#revealChest').innerHTML=chestArt(kind);
+ const chest=document.querySelector('#revealChest');
+ chest.innerHTML=chestArt(kind);
+ chest.style.animation='none';
+ const lid=chest.querySelector('.lid');
+ if(lid){lid.style.animation='none'}
+ void chest.offsetWidth;
+ chest.style.animation='';
+ if(lid){lid.style.animation=''}
+ const img=document.querySelector('#revealImage');
+ if(result&&result.type==='vip'&&result.v){
+  const tiles=result.v.blocks.slice(0,4).map(c=>'<i style="background:'+c+'"></i>').join('');
+  img.innerHTML='<div class="reveal-tiles">'+tiles+'</div>';
+ }else if(result&&result.type==='gems'){
+  img.innerHTML='<div class="reveal-icon gem">'+ic('gem','ico-gem')+'</div>';
+ }else if(result&&result.type==='gold'){
+  img.innerHTML='<div class="reveal-icon gold">'+ic('coin','ico-coin')+'</div>';
+ }else img.innerHTML='';
  document.querySelector('#revealTitle').textContent=marketText('Sandık açıldı','Chest opened');
  document.querySelector('#revealPrize').textContent=prize;
  document.querySelector('#revealClose').textContent=marketText('Devam','Continue');
@@ -2286,8 +2330,10 @@ function showBoxReveal(kind,prize){
  document.querySelector('#revealClose').focus();
 }
 function grantBox(kind){
- grantBoxOriginal(kind);
- showBoxReveal(kind,document.querySelector('#marketMessage').textContent);
+ const result=grantBoxOriginal(kind);
+ const prize=document.querySelector('#marketMessage').textContent;
+ showBoxReveal(kind,prize,result);
+ setTimeout(()=>toast(prize),700);
 }
 
 function buyVip(i){
@@ -2311,7 +2357,7 @@ async function rewarded(kind){
   if(result?.completed!==true){marketMessage(marketText('Reklam tamamlanmadı.','Ad was not completed.'));return}
   refreshMarketDay();
   if(kind==='box'&&wallet.daily.adBox<1){wallet.daily.adBox++;grantBox('standard')}
-  else if(kind==='gold'&&wallet.daily.adGold<3){wallet.daily.adGold++;wallet.gold+=50;marketMessage('+50 '+ic('coin','ico-coin'))}
+  else if(kind==='gold'&&wallet.daily.adGold<3){wallet.daily.adGold++;wallet.gems+=5;marketMessage('+5 '+ic('gem','ico-gem'))}
   saveWallet();updateShopUI();
  }catch{marketMessage(marketText('Reklam açılamadı.','Could not open the ad.'))}
  finally{marketBusy=false;renderMarket()}
@@ -2346,7 +2392,7 @@ function renderMarket(){
  const btn=(action,value,label,disabled=false)=>'<button type="button" data-market-action="'+action+'" data-value="'+value+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
  if(marketTab==='boxes'){
   const entries=[['standard',t('Standart sandık','Standard chest')],['medium',t('Orta sandık','Medium chest')],['high',t('Yüksek sandık','High chest')],['vip',t('VIP sandık','VIP chest')]];
-  html+='<div class="market-card ad-card"><span class="ad-ico" aria-hidden="true">'+ic('play')+'</span><div class="ad-copy"><h3>'+t('Reklam ödülü','Ad reward')+'</h3><p>'+t('50 oyun parası · günde 3 kez','50 coins · 3 times daily')+'</p></div><span class="market-badge">'+wallet.daily.adGold+'/3</span>'+btn('ad','gold',t('Reklam izle','Watch ad'),marketBusy||wallet.daily.adGold>=3)+'</div>';
+  html+='<div class="market-card ad-card"><span class="ad-ico" aria-hidden="true">'+ic('play')+'</span><div class="ad-copy"><h3>'+t('Reklam ödülü','Ad reward')+'</h3><p>'+t('5 cevher · günde 3 kez','5 gems · 3 times daily')+'</p></div><span class="market-badge">'+wallet.daily.adGold+'/3</span>'+btn('ad','gold',t('Reklam izle','Watch ad'),marketBusy||wallet.daily.adGold>=3)+'</div>';
   html+='<div class="market-grid">';
   for(const [kind,name] of entries){
    const rule=boxRules[kind],chance=Math.round(rule.chance*100);
@@ -2362,7 +2408,7 @@ function renderMarket(){
   html+='</div><p class="market-note">'+t('Kasa serileri normal mağazada satılmaz. Diğer ödüller oyun parası ve cevherdir.','Vault editions are not sold in the regular shop. Other rewards are coins and gems.')+'</p>';
  }else if(marketTab==='skins'){
   html+='<p class="market-note">'+t('Blok ve çerçeve setleri. Sahip olduklarını buradan kuşan.','Block and frame sets. Equip owned sets here.')+'</p><div class="market-list">';
-  const artColors=[['#52e788','#152b22'],['#ff96c8','#76395b'],['#59e5cb','#6c55c2'],['#ffbd42','#843519'],['#50bfff','#183b81'],['#b595ff','#4a2a88']];
+  const artColors=[['#52e788','#152b22'],['#ff96c8','#76395b'],['#59e5cb','#6c55c2'],['#ffbd42','#843519'],['#50bfff','#183b81'],['#b595ff','#4a2a88'],['#ff8a3d','#5a1a05'],['#48cae4','#023e8a'],['#c77dff','#240046'],['#ff6b00','#3a0000']];
   products.forEach((v,i)=>{
    const owned=ownsProduct(i),equipped=productEquipped(i),c=artColors[i];
    html+='<div class="market-card skin-card"><div class="skin-swatch" aria-hidden="true" style="--sw1:'+c[0]+';--sw2:'+c[1]+'"><i></i><i></i><i></i><i></i></div><div class="skin-info"><h3>'+t(v.tr,v.en)+'</h3><p>'+t(v.descTr,v.descEn)+'</p>'+(owned?'<span class="market-badge">'+(equipped?t('Kullanılıyor','Equipped'):t('Sahipsin','Owned'))+'</span>':'<span class="skin-price">'+v.price+' '+ic('coin','ico-coin')+'</span>')+'</div><div class="skin-actions">'+btn('previewProduct',String(i),t('Ön izle','Preview'))+btn('product',String(i),equipped?t('Kullanılıyor','Equipped'):owned?t('Kuşan','Equip'):t('Al','Buy'),equipped||(!owned&&wallet.gold<v.price))+'</div></div>';
@@ -2376,7 +2422,7 @@ function renderMarket(){
  }else if(marketTab==='vip'){
   html+='<p class="market-note">'+t('VIP setleri cevherle açılır. Kasa serileri yalnızca sandıklardan çıkar.','VIP sets cost gems. Vault editions come only from chests.')+'</p><div class="market-list">';
   ALL_VIP.forEach((v,i)=>{
-   const owned=wallet.vipOwned.includes(v.id),direct=i<VIP_ITEMS.length,equipped=frameSkin===9+i&&blockSkin===11+i;
+   const owned=wallet.vipOwned.includes(v.id),direct=i<VIP_ITEMS.length,equipped=frameSkin===13+i&&blockSkin===15+i;
    const tiles=[v.blocks[0],v.blocks[1],v.blocks[2],v.blocks[3]].map(c=>'<i style="--t:'+c+'"></i>').join('');
    html+='<div class="market-card vip-card" style="--vip-a:'+v.mid+';--vip-b:'+v.base+';--vip-light:'+v.light+'"><div class="vip-tiles" aria-hidden="true">'+tiles+'</div><div class="vip-info"><h3>'+t(v.tr,v.en)+'</h3>'+
     (owned?'<span class="vip-state">'+(equipped?t('Kullanılıyor','Equipped'):t('Sahipsin','Owned'))+'</span>':direct?'<span class="vip-price">'+ic('gem','ico-gem')+' '+VIP_PRICES[i]+'</span>':'<span class="vip-state">'+t('Sandık özel','Chest exclusive')+'</span>')+
