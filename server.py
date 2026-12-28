@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -8,10 +10,11 @@ import time
 import webbrowser
 import sqlite3
 import unicodedata
+import urllib.request
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 DB = Path(os.environ.get('SCORE_DB', str(ROOT / 'scores.sqlite3')))
@@ -62,6 +65,282 @@ def rank_better_count(db, mode, score, combo, name, key):
 def clean_name(name, default='Oyuncu'):
     value = ''.join(ch for ch in str(name or '') if ord(ch) >= 32).strip()[:16]
     return value or default
+
+
+AUTH_EMAIL_RE = re.compile(r'^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,24}$')
+AUTH_BODY_MAX = 16384
+AUTH_FAIL_WINDOW = 600
+AUTH_FAIL_MAX = 10
+auth_fail_lock = threading.Lock()
+auth_failures = {}
+
+
+class AuthError(Exception):
+    def __init__(self, code, status=400):
+        super().__init__(code)
+        self.code = code
+        self.status = status
+
+
+def clean_email(value):
+    value = str(value or '').strip().lower()
+    return value if len(value) <= 254 and AUTH_EMAIL_RE.match(value) else ''
+
+
+def account_pid(account_id):
+    return 'acc' + hashlib.sha256(('blocker-acc:' + str(account_id)).encode('utf-8')).hexdigest()[:20]
+
+
+def hash_password(password, salt_hex=None):
+    salt = bytes.fromhex(salt_hex) if salt_hex else secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 120000)
+    return salt.hex() + '$' + digest.hex()
+
+
+def check_password(password, stored):
+    try:
+        salt_hex, digest_hex = str(stored).split('$', 1)
+    except ValueError:
+        return False
+    return hmac.compare_digest(hash_password(password, salt_hex).split('$', 1)[1], digest_hex)
+
+
+def clean_wallet(value):
+    try:
+        w = json.loads(value) if isinstance(value, str) else value
+    except Exception:
+        w = None
+    if not isinstance(w, dict):
+        w = {}
+    def amount(n):
+        return n if type(n) is int and 0 <= n <= 1000000000 else 0
+    def items(xs):
+        if not isinstance(xs, list):
+            return []
+        return [x for x in dict.fromkeys(y for y in xs if isinstance(y, str) and 0 < len(y) <= 40)][:60]
+    daily = w.get('daily') if isinstance(w.get('daily'), dict) else {}
+    day = daily.get('day') if isinstance(daily.get('day'), str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', daily.get('day') or '') else ''
+    return {'gold': amount(w.get('gold')), 'gems': amount(w.get('gems')), 'owned': items(w.get('owned')),
+            'vipOwned': items(w.get('vipOwned')),
+            'daily': {'day': day, 'adBox': min(1, amount(daily.get('adBox'))), 'adGold': min(3, amount(daily.get('adGold')))}}
+
+
+def merge_wallets(a, b):
+    a, b = clean_wallet(a), clean_wallet(b)
+    daily = a['daily']
+    if b['daily']['day'] > daily['day']:
+        daily = b['daily']
+    elif b['daily']['day'] == daily['day']:
+        daily = {'day': daily['day'], 'adBox': max(daily['adBox'], b['daily']['adBox']), 'adGold': max(daily['adGold'], b['daily']['adGold'])}
+    return {'gold': max(a['gold'], b['gold']), 'gems': max(a['gems'], b['gems']),
+            'owned': list(dict.fromkeys(a['owned'] + b['owned']))[:60],
+            'vipOwned': list(dict.fromkeys(a['vipOwned'] + b['vipOwned']))[:60], 'daily': daily}
+
+
+def wallet_json(wallet):
+    return json.dumps(clean_wallet(wallet), ensure_ascii=False, separators=(',', ':'))
+
+
+def auth_throttled(email):
+    now = time.time()
+    with auth_fail_lock:
+        if len(auth_failures) > 5000:
+            auth_failures.clear()
+        recent = [t for t in auth_failures.get(email, []) if now - t < AUTH_FAIL_WINDOW]
+        auth_failures[email] = recent
+        return len(recent) >= AUTH_FAIL_MAX
+
+
+def auth_failed(email):
+    with auth_fail_lock:
+        auth_failures.setdefault(email, []).append(time.time())
+
+
+def auth_account(store, token):
+    token = str(token or '').strip()
+    if not re.fullmatch(r'[a-f0-9]{32,64}', token):
+        return None
+    account_id = store.session_account(token)
+    return store.account_by_id(account_id) if account_id else None
+
+
+def auth_public(account, wallet):
+    return {'email': account['email'], 'name': account['name'], 'wallet': clean_wallet(wallet), 'pid': account_pid(account['id'])}
+
+
+def google_client_id():
+    return os.environ.get('GOOGLE_CLIENT_ID', '').strip()
+
+
+def verify_google_token(credential, client_id):
+    if not credential or len(credential) > 4096:
+        return None
+    try:
+        request = urllib.request.Request('https://oauth2.googleapis.com/tokeninfo?id_token=' + quote(credential, safe=''), headers={'Accept': 'application/json'})
+        with urllib.request.urlopen(request, timeout=6) as response:
+            info = json.loads(response.read().decode('utf-8'))
+    except Exception:
+        return None
+    if not isinstance(info, dict):
+        return None
+    try:
+        exp = int(info.get('exp', 0))
+    except (TypeError, ValueError):
+        return None
+    if info.get('aud') != client_id or info.get('iss') not in ('https://accounts.google.com', 'accounts.google.com') or exp < time.time():
+        return None
+    if not info.get('sub') or str(info.get('email_verified')).lower() != 'true':
+        return None
+    return info
+
+
+def auth_handle(handler, action, data):
+    store = handler.auth_store()
+    if action == 'register':
+        email = clean_email(data.get('email'))
+        password = str(data.get('password') or '')
+        if not email:
+            raise AuthError('bad_email', 400)
+        if not 6 <= len(password) <= 72:
+            raise AuthError('weak_password', 400)
+        if store.account_by_email(email):
+            raise AuthError('email_taken', 409)
+        name = clean_name(data.get('name'), '')
+        wallet = clean_wallet(data.get('wallet'))
+        account_id = store.create_account(email, hash_password(password), name, wallet_json(wallet))
+        pid, token = account_pid(account_id), secrets.token_hex(24)
+        store.session_add(token, account_id)
+        guest_pid = clean_player_id(data.get('guestId'))
+        if guest_pid and guest_pid != pid:
+            store.move_scores(guest_pid, pid, name or 'Oyuncu')
+        return {'ok': True, 'token': token, 'account': auth_public({'id': account_id, 'email': email, 'name': name}, wallet)}
+    if action == 'login':
+        email = clean_email(data.get('email'))
+        password = str(data.get('password') or '')
+        if not email or not password or len(password) > 200:
+            raise AuthError('bad_login', 401)
+        if auth_throttled(email):
+            raise AuthError('too_many', 429)
+        account = store.account_by_email(email)
+        if not account or not check_password(password, account['pw']):
+            auth_failed(email)
+            raise AuthError('bad_login', 401)
+        wallet = clean_wallet(account['wallet'])
+        if data.get('wallet') is not None:
+            wallet = merge_wallets(wallet, clean_wallet(data.get('wallet')))
+        name = account['name'] or clean_name(data.get('name'), '')
+        store.account_save(account['id'], name, wallet_json(wallet))
+        pid, token = account_pid(account['id']), secrets.token_hex(24)
+        store.session_add(token, account['id'])
+        guest_pid = clean_player_id(data.get('guestId'))
+        if guest_pid and guest_pid != pid:
+            store.move_scores(guest_pid, pid, name or 'Oyuncu')
+        account['name'] = name
+        return {'ok': True, 'token': token, 'account': auth_public(account, wallet)}
+    if action == 'logout':
+        store.session_delete(str(data.get('token') or ''))
+        return {'ok': True}
+    if action == 'save':
+        account = auth_account(store, data.get('token'))
+        if not account:
+            raise AuthError('unauthorized', 401)
+        name = clean_name(data.get('name'), '') or account['name']
+        wallet = clean_wallet(data.get('wallet')) if data.get('wallet') is not None else clean_wallet(account['wallet'])
+        store.account_save(account['id'], name, wallet_json(wallet))
+        if name and name != account['name']:
+            store.rename_player(account_pid(account['id']), name)
+        account['name'] = name
+        return {'ok': True, 'account': auth_public(account, wallet)}
+    if action == 'config':
+        return {'ok': True, 'googleClientId': google_client_id()}
+    if action == 'google':
+        client_id = google_client_id()
+        if not client_id:
+            raise AuthError('google_off', 503)
+        info = verify_google_token(str(data.get('credential') or ''), client_id)
+        if not info or str(info.get('email_verified')).lower() != 'true':
+            raise AuthError('bad_google', 401)
+        email = clean_email(info.get('email'))
+        if not email:
+            raise AuthError('bad_google', 401)
+        account = store.account_by_email(email)
+        if account:
+            wallet = merge_wallets(account['wallet'], clean_wallet(data.get('wallet')))
+            name = account['name'] or clean_name(data.get('name'), '') or clean_name(info.get('name'), '')
+            account['name'] = name
+        else:
+            wallet = clean_wallet(data.get('wallet'))
+            name = clean_name(data.get('name'), '') or clean_name(info.get('name'), '')
+            account_id = store.create_account(email, hash_password(secrets.token_hex(24)), name, wallet_json(wallet))
+            account = {'id': account_id, 'email': email, 'name': name}
+        store.account_save(account['id'], account['name'], wallet_json(wallet))
+        token = secrets.token_hex(24)
+        store.session_add(token, account['id'])
+        guest_pid = clean_player_id(data.get('guestId'))
+        pid = account_pid(account['id'])
+        if guest_pid and guest_pid != pid:
+            store.move_scores(guest_pid, pid, account['name'] or 'Oyuncu')
+        return {'ok': True, 'token': token, 'account': auth_public(account, wallet)}
+    if action == 'me':
+        account = auth_account(store, data.get('token'))
+        if not account:
+            raise AuthError('unauthorized', 401)
+        return {'ok': True, 'account': auth_public(account, account['wallet'])}
+    raise AuthError('not_found', 404)
+
+
+class SqliteAuthStore:
+    def account_by_email(self, email):
+        with connect() as db:
+            row = db.execute('SELECT id,email,pw,name,wallet FROM accounts WHERE email=?', (email,)).fetchone()
+        return {'id': row[0], 'email': row[1], 'pw': row[2], 'name': row[3], 'wallet': row[4]} if row else None
+
+    def account_by_id(self, account_id):
+        with connect() as db:
+            row = db.execute('SELECT id,email,pw,name,wallet FROM accounts WHERE id=?', (account_id,)).fetchone()
+        return {'id': row[0], 'email': row[1], 'pw': row[2], 'name': row[3], 'wallet': row[4]} if row else None
+
+    def create_account(self, email, pw, name, wallet):
+        with connect() as db:
+            cur = db.execute('INSERT INTO accounts(email,pw,name,wallet,updated) VALUES(?,?,?,?,?)', (email, pw, name, wallet, time.time()))
+            return cur.lastrowid
+
+    def session_add(self, token, account_id):
+        with connect() as db:
+            db.execute('INSERT OR REPLACE INTO sessions(token,account_id,created) VALUES(?,?,?)', (token, account_id, time.time()))
+
+    def session_account(self, token):
+        with connect() as db:
+            row = db.execute('SELECT account_id FROM sessions WHERE token=?', (token,)).fetchone()
+        return row[0] if row else None
+
+    def session_delete(self, token):
+        with connect() as db:
+            db.execute('DELETE FROM sessions WHERE token=?', (token,))
+
+    def account_save(self, account_id, name, wallet):
+        with connect() as db:
+            db.execute('UPDATE accounts SET name=?,wallet=?,updated=? WHERE id=?', (name, wallet, time.time(), account_id))
+
+    def rename_player(self, pid, name):
+        with connect() as db:
+            db.execute('UPDATE leaderboard SET name=? WHERE player_id=?', (name, pid))
+
+    def move_scores(self, from_pid, to_pid, name):
+        if not from_pid or not to_pid or from_pid == to_pid:
+            return
+        with connect() as db:
+            rows = db.execute('SELECT name_key,name,score,max_combo,country,mode FROM leaderboard WHERE player_id=?', (from_pid,)).fetchall()
+            for old_key, row_name, score, combo, country, mode in rows:
+                new_key = mode + ':id:' + to_pid
+                cur = db.execute('SELECT score,max_combo FROM leaderboard WHERE name_key=?', (new_key,)).fetchone()
+                if cur:
+                    score, combo = max(score, cur[0]), max(combo, cur[1])
+                db.execute("""INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id) VALUES(?,?,?,?,?,?,?)
+                    ON CONFLICT(name_key) DO UPDATE SET name=excluded.name, score=MAX(leaderboard.score,excluded.score),
+                    max_combo=MAX(leaderboard.max_combo,excluded.max_combo), country=excluded.country, mode=excluded.mode, player_id=excluded.player_id""",
+                    (new_key, name or row_name, score, combo, country, mode, to_pid))
+                db.execute('DELETE FROM leaderboard WHERE name_key=?', (old_key,))
 
 
 def room_find(room, token):
@@ -286,6 +565,8 @@ def initialize():
         exists = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='leaderboard'").fetchone()
         db.execute('CREATE TABLE IF NOT EXISTS leaderboard (name_key TEXT PRIMARY KEY, name TEXT NOT NULL, score INTEGER NOT NULL, max_combo INTEGER NOT NULL, country TEXT NOT NULL DEFAULT "", mode TEXT NOT NULL DEFAULT "classic")')
         db.execute('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, state TEXT NOT NULL, updated REAL NOT NULL)')
+        db.execute('CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, pw TEXT NOT NULL, name TEXT NOT NULL DEFAULT "", wallet TEXT NOT NULL DEFAULT "{}", updated REAL NOT NULL DEFAULT 0)')
+        db.execute('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, account_id INTEGER NOT NULL, created REAL NOT NULL)')
         cols = {row[1] for row in db.execute('PRAGMA table_info(leaderboard)')}
         if 'country' not in cols:
             db.execute('ALTER TABLE leaderboard ADD COLUMN country TEXT NOT NULL DEFAULT ""')
@@ -328,6 +609,30 @@ class Handler(BaseHTTPRequestHandler):
     def send_json(self, status, value):
         self.send_body(status, 'application/json; charset=utf-8', json.dumps(value, ensure_ascii=False).encode('utf-8'))
 
+    def auth_store(self):
+        return SqliteAuthStore()
+
+    def auth_post(self, action):
+        if action not in ('register', 'login', 'logout', 'save', 'google'):
+            self.send_json(404, {'error': 'Not found'})
+            return
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if not 0 < length <= AUTH_BODY_MAX:
+                raise ValueError()
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise ValueError()
+        except (ValueError, TypeError):
+            self.send_json(400, {'error': 'invalid_request', 'code': 'invalid_request'})
+            return
+        try:
+            self.send_json(200, auth_handle(self, action, data))
+        except AuthError as error:
+            self.send_json(error.status, {'error': error.code, 'code': error.code})
+        except Exception:
+            self.send_json(503, {'error': 'server_error', 'code': 'server_error'})
+
     def room_load(self, code):
         with connect() as db:
             row = db.execute('SELECT state FROM rooms WHERE code=?', (code,)).fetchone()
@@ -369,6 +674,47 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, {'error': 'Invalid request'})
             return
         self.room_reply(action, data)
+
+    def admin_find(self, name, mode):
+        sql = 'SELECT name,score,max_combo,country,mode FROM leaderboard WHERE name=? COLLATE NOCASE'
+        args = (name,)
+        if mode != 'all':
+            sql += ' AND mode=?'
+            args = args + (mode,)
+        with connect() as db:
+            rows = db.execute(sql, args).fetchall()
+        return [{'name': n, 'score': s, 'maxCombo': c, 'country': k, 'mode': m} for n, s, c, k, m in rows]
+
+    def admin_remove(self, name, mode):
+        sql = 'DELETE FROM leaderboard WHERE name=? COLLATE NOCASE'
+        args = (name,)
+        if mode != 'all':
+            sql += ' AND mode=?'
+            args = args + (mode,)
+        with connect() as db:
+            return db.execute(sql, args).rowcount
+
+    def admin_request(self, request):
+        key = os.environ.get('ADMIN_KEY', '')
+        if not key:
+            self.send_json(503, {'ok': False, 'error': 'admin_off', 'message': 'ADMIN_KEY ayarli degil'})
+            return
+        query = parse_qs(request.query)
+        given = query.get('key', [''])[0]
+        if not hmac.compare_digest(given.encode('utf-8'), key.encode('utf-8')):
+            self.send_json(403, {'ok': False, 'error': 'forbidden', 'message': 'Key yanlis'})
+            return
+        name = query.get('name', [''])[0].strip()[:16]
+        mode = query.get('mode', ['all'])[0]
+        if not name or any(ord(ch) < 32 for ch in name) or (mode != 'all' and mode not in ALLOWED_MODES):
+            self.send_json(400, {'ok': False, 'error': 'bad_request', 'message': 'name gerekli; mode istege bagli'})
+            return
+        rows = self.admin_find(name, mode)
+        if query.get('confirm', ['0'])[0] != '1':
+            self.send_json(200, {'ok': True, 'preview': True, 'rows': rows, 'note': 'Silmek icin adresin sonuna &confirm=1 ekle'})
+            return
+        removed = self.admin_remove(name, mode)
+        self.send_json(200, {'ok': True, 'removed': removed, 'rows': rows})
 
     def do_OPTIONS(self):
         if not urlsplit(self.path).path.startswith('/api/'):
@@ -428,6 +774,21 @@ class Handler(BaseHTTPRequestHandler):
                 name, value, combo, country, key = row
                 better = rank_better_count(db, mode, value, combo, name, key)
             self.send_json(200, {'rank': better + 1, 'self': {'name': name, 'score': value, 'maxCombo': combo, 'country': country}})
+        elif path == '/api/auth/config':
+            self.send_json(200, {'ok': True, 'googleClientId': google_client_id()})
+        elif path == '/api/auth/me':
+            query_args = parse_qs(request.query)
+            try:
+                self.send_json(200, auth_handle(self, 'me', {'token': query_args.get('token', [''])[0]}))
+            except AuthError as error:
+                self.send_json(error.status, {'error': error.code, 'code': error.code})
+            except Exception:
+                self.send_json(503, {'error': 'server_error', 'code': 'server_error'})
+        elif path == '/api/admin/delete':
+            try:
+                self.admin_request(request)
+            except Exception:
+                self.send_json(503, {'ok': False, 'error': 'server_error'})
         elif path == '/api/room/state':
             query = parse_qs(request.query)
             self.room_reply('state', {'code': query.get('code', [''])[0], 'token': query.get('token', [''])[0]})
@@ -439,6 +800,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
+        if path.startswith('/api/auth/'):
+            self.auth_post(path.rsplit('/', 1)[-1])
+            return
         if path.startswith('/api/room/'):
             self.room_post(path.rsplit('/', 1)[-1])
             return

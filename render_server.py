@@ -26,6 +26,8 @@ def initialize():
         db.execute("ALTER TABLE leaderboard ADD COLUMN IF NOT EXISTS player_id TEXT NOT NULL DEFAULT ''")
         db.execute('CREATE INDEX IF NOT EXISTS leaderboard_player_idx ON leaderboard (mode, player_id)')
         db.execute('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, state TEXT NOT NULL, updated DOUBLE PRECISION NOT NULL)')
+        db.execute('CREATE TABLE IF NOT EXISTS accounts (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL UNIQUE, pw TEXT NOT NULL, name TEXT NOT NULL DEFAULT \'\', wallet TEXT NOT NULL DEFAULT \'{}\', updated DOUBLE PRECISION NOT NULL DEFAULT 0)')
+        db.execute('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, account_id BIGINT NOT NULL, created DOUBLE PRECISION NOT NULL)')
 
 
 rank_lock = Lock()
@@ -46,8 +48,65 @@ def cached_ranking(mode, country, offset, time_bucket, limit=50, pid=''):
     return [{'name': n, 'score': s, 'maxCombo': c, 'country': k, 'me': bool(m)} for n, s, c, k, m in rows]
 
 
+
+class PgAuthStore:
+    def _one(self, sql, args):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            row = db.execute(sql, args).fetchone()
+        return {'id': row[0], 'email': row[1], 'pw': row[2], 'name': row[3], 'wallet': row[4]} if row else None
+
+    def account_by_email(self, email):
+        return self._one('SELECT id,email,pw,name,wallet FROM accounts WHERE email=%s', (email,))
+
+    def account_by_id(self, account_id):
+        return self._one('SELECT id,email,pw,name,wallet FROM accounts WHERE id=%s', (account_id,))
+
+    def create_account(self, email, pw, name, wallet):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            return db.execute('INSERT INTO accounts(email,pw,name,wallet,updated) VALUES(%s,%s,%s,%s,%s) RETURNING id', (email, pw, name, wallet, time.time())).fetchone()[0]
+
+    def session_add(self, token, account_id):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            db.execute('INSERT INTO sessions(token,account_id,created) VALUES(%s,%s,%s) ON CONFLICT(token) DO UPDATE SET account_id=EXCLUDED.account_id', (token, account_id, time.time()))
+
+    def session_account(self, token):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            row = db.execute('SELECT account_id FROM sessions WHERE token=%s', (token,)).fetchone()
+        return row[0] if row else None
+
+    def session_delete(self, token):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            db.execute('DELETE FROM sessions WHERE token=%s', (token,))
+
+    def account_save(self, account_id, name, wallet):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            db.execute('UPDATE accounts SET name=%s,wallet=%s,updated=%s WHERE id=%s', (name, wallet, time.time(), account_id))
+
+    def rename_player(self, pid, name):
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            db.execute('UPDATE leaderboard SET name=%s WHERE player_id=%s', (name, pid))
+
+    def move_scores(self, from_pid, to_pid, name):
+        if not from_pid or not to_pid or from_pid == to_pid:
+            return
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            rows = db.execute('SELECT name_key,name,score,max_combo,country,mode FROM leaderboard WHERE player_id=%s', (from_pid,)).fetchall()
+            for old_key, row_name, score, combo, country, mode in rows:
+                new_key = mode + ':id:' + to_pid
+                cur = db.execute('SELECT score,max_combo FROM leaderboard WHERE name_key=%s', (new_key,)).fetchone()
+                if cur:
+                    score, combo = max(score, cur[0]), max(combo, cur[1])
+                db.execute("""INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id) VALUES(%s,%s,%s,%s,%s,%s,%s)
+                    ON CONFLICT(name_key) DO UPDATE SET name=EXCLUDED.name, score=GREATEST(leaderboard.score,EXCLUDED.score),
+                    max_combo=GREATEST(leaderboard.max_combo,EXCLUDED.max_combo), country=EXCLUDED.country, mode=EXCLUDED.mode, player_id=EXCLUDED.player_id""",
+                    (new_key, name or row_name, score, combo, country, mode, to_pid))
+                db.execute('DELETE FROM leaderboard WHERE name_key=%s', (old_key,))
+
 class RenderHandler(Handler):
-    # Online rooms live in Postgres on Render; the base Handler handles sqlite locally.
+    # Online rooms and accounts live in Postgres on Render; the base Handler handles sqlite locally.
+    def auth_store(self):
+        return PgAuthStore()
+
     def room_load(self, code):
         with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
             row = db.execute('SELECT state FROM rooms WHERE code=%s', (code,)).fetchone()
@@ -66,9 +125,30 @@ class RenderHandler(Handler):
         with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
             db.execute('DELETE FROM rooms WHERE updated < %s', (time.time() - 43200,))
 
+    def admin_find(self, name, mode):
+        sql = 'SELECT name,score,max_combo,country,mode FROM leaderboard WHERE LOWER(name)=LOWER(%s)'
+        args = [name]
+        if mode != 'all':
+            sql += ' AND mode=%s'
+            args.append(mode)
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            rows = db.execute(sql, args).fetchall()
+        return [{'name': n, 'score': s, 'maxCombo': c, 'country': k, 'mode': m} for n, s, c, k, m in rows]
+
+    def admin_remove(self, name, mode):
+        sql = 'DELETE FROM leaderboard WHERE LOWER(name)=LOWER(%s)'
+        args = [name]
+        if mode != 'all':
+            sql += ' AND mode=%s'
+            args.append(mode)
+        with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
+            removed = db.execute(sql, args).rowcount
+        cached_ranking.cache_clear()
+        return removed
+
     def do_GET(self):
         url = urlsplit(self.path)
-        if url.path.startswith('/api/room/'):
+        if url.path.startswith('/api/room/') or url.path.startswith('/api/auth/') or url.path == '/api/admin/delete':
             return Handler.do_GET(self)
         if url.path == '/api/rank':
             return self.rank_reply(url)
@@ -117,7 +197,7 @@ class RenderHandler(Handler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path.startswith('/api/room/'):
+        if path.startswith('/api/room/') or path.startswith('/api/auth/'):
             return Handler.do_POST(self)
         if path != '/api/score':
             return self.send_json(404, {'error': 'Not found'})
