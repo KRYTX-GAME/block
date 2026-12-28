@@ -156,7 +156,7 @@ body{position:fixed;inset:0;min-height:0;touch-action:manipulation}
 .studio-lockup>span:last-child{font-size:12px;font-weight:750;color:#adc8f4;letter-spacing:.35em}
 @keyframes studioExit{0%{opacity:0;visibility:visible}13%,78%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
 .start-screen{height:100%;padding:max(20px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));flex-direction:column;justify-content:space-between;align-items:center;gap:12px;background:radial-gradient(ellipse at 50% 22%,#3172e3 0%,#2153bc 36%,#147dc9 100%);overflow:auto}
-body.playing .studio-splash{display:none}
+body.playing .studio-splash{display:none} body.splash-done .studio-splash{display:none}
 .start-screen #introLang,.start-screen .language-note,.start-screen .auto-country{display:none}
 .menu-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 0 auto;min-height:130px;padding-top:clamp(8px,7vh,65px)}
 .menu-icon{width:clamp(42px,12vw,70px);height:auto;border-radius:22%;box-shadow:0 5px 0 #1646a3,0 10px 24px #123d9b66;margin-bottom:12px}
@@ -813,6 +813,161 @@ body.falling #intro,body.falling #modeBar{visibility:hidden!important}
 .fall-controls button:active{background:#22346b;transform:translateY(1px)}
 .fall-controls svg{width:24px;height:24px;fill:currentColor}
 #fallDrop{background:#1f7a8c;border-color:#2fa3b8}
+</style><style id="v77-ui">
+/* ===== v77: yeni açılış ekranı, dil seçimi, mağaza, menü düzeltmeleri ===== */
+/* --- splash --- */
+.studio-splash{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;overflow:hidden;
+ background:radial-gradient(70% 52% at 50% 32%,#2f61dc 0%,#1b3488 40%,#0d1a4a 72%,#070c20 100%);
+ animation:studioExitSolid var(--studio-duration) steps(1,end) both}
+.studio-splash::before{display:block;content:"";position:absolute;inset:0;pointer-events:none;
+ background-image:radial-gradient(#ffffff2b 1.3px,transparent 1.4px);background-size:28px 28px;
+ -webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000 0,transparent 70%);mask-image:radial-gradient(ellipse at 50% 42%,#000 0,transparent 70%)}
+.studio-splash::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 40%,#04081a99 100%)}
+.splash-field{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.splash-tile{position:absolute;display:block;width:var(--w,72px);aspect-ratio:1;border-radius:22%;
+ background:linear-gradient(150deg,var(--a),var(--b));box-shadow:0 8px 0 var(--d,var(--b)),0 18px 30px #030816a6;
+ transform:rotate(var(--r,14deg));animation:splashTile .85s cubic-bezier(.2,.9,.3,1.04) both;animation-delay:var(--dl,0s)}
+.splash-tile.t1{--w:74px;--a:#63e6e0;--b:#2b9ee8;--d:#15538f;--r:18deg;--dl:.05s;left:-22px;top:12%}
+.splash-tile.t2{--w:56px;--a:#ff8fb6;--b:#d1489a;--d:#7a2460;--r:-14deg;--dl:.15s;right:-14px;top:18%}
+.splash-tile.t3{--w:96px;--a:#a98bff;--b:#5a3ed2;--d:#2e1f80;--r:-10deg;--dl:.22s;right:-36px;bottom:13%}
+.splash-tile.t4{--w:64px;--a:#ffd76a;--b:#f39a2c;--d:#9b5a16;--r:12deg;--dl:.3s;left:-18px;bottom:17%}
+.splash-tile.t5{--w:34px;--a:#8ff5e4;--b:#3fb7ee;--d:#1a5a8f;--r:22deg;--dl:.38s;left:16%;top:30%}
+.splash-tile.t6{--w:30px;--a:#ffb0cf;--b:#ff6e9f;--d:#a83264;--r:-18deg;--dl:.44s;right:15%;bottom:27%}
+@keyframes splashTile{0%{opacity:0;transform:translateY(26px) scale(.6) rotate(0)}100%{opacity:.92;transform:translateY(0) scale(1) rotate(var(--r,14deg))}}
+.studio-lockup{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;color:#fff}
+.splash-emblem{width:clamp(98px,27vw,136px);height:auto;filter:drop-shadow(0 10px 0 #060e28) drop-shadow(0 22px 34px #000b);animation:splashEmblem .72s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes splashEmblem{0%{opacity:0;transform:translateY(-20px) scale(.55) rotate(-10deg)}70%{opacity:1}100%{opacity:1;transform:none}}
+.splash-studio{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:20px;text-align:center}
+.splash-studio strong{font:950 clamp(48px,15vw,88px)/1 system-ui,sans-serif;letter-spacing:.15em;margin-left:.15em;color:#fff;background:linear-gradient(180deg,#fff 0,#e2ebff 46%,#9cbaff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 5px 0 #081234) drop-shadow(0 14px 24px #000b);animation:splashLetter .62s .22s cubic-bezier(.2,1.45,.4,1) both}
+.splash-studio span{font:800 clamp(15px,4.4vw,24px)/1 system-ui,sans-serif;letter-spacing:.68em;margin-left:.68em;color:#b3c8f7;text-shadow:0 2px 0 #0a1740;animation:splashUp .5s .5s both}
+@keyframes splashLetter{0%{opacity:0;transform:translateY(-18px) scale(.6)}70%{opacity:1}100%{opacity:1;transform:none}}
+.studio-lockup .studio-bar{display:block;width:150px;height:4px;margin-top:22px;border-radius:99px;background:#ffffff1f;overflow:hidden;position:relative;animation:splashUp .5s .8s both}
+.studio-lockup .studio-bar::after{content:"";position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,#8ff5e4,#7aa8ff,#c79bff);transform-origin:left;animation:studioFill var(--studio-duration) linear both}
+@keyframes splashUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.splash-tile,.splash-emblem,.splash-studio strong,.splash-studio span,.studio-lockup .studio-bar{animation:none!important;opacity:1!important}.splash-tile{transform:rotate(var(--r,14deg))!important}}
+/* --- menu --- */
+.start-screen .menu-tools{z-index:5}
+.menu-tools-right{display:flex;align-items:center;gap:8px}
+.start-screen #introLang{display:inline-flex;position:static;top:auto;right:auto;align-items:center;justify-content:center;height:42px;min-width:48px;padding:0 13px;border:1px solid #ffffff2e;border-radius:13px;background:#ffffff14;color:#eef3ff;font:800 13px system-ui;box-shadow:0 4px 12px #0005;cursor:pointer;letter-spacing:.04em}
+.menu-tools #menuSettings{padding:0}
+/* --- confirm dialogs above game over --- */
+#menuConfirm.show{z-index:90}
+#menuSettingsOverlay.show{z-index:85}
+/* --- settings language --- */
+.setting-lang{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;min-height:48px;padding:8px 8px 8px 14px;border:1px solid #4e5c7a;border-radius:12px;background:#202b48}
+.setting-lang>span{color:#c9d6f2;font:750 14px system-ui}
+.lang-options{display:flex;gap:4px;padding:3px;border-radius:10px;background:#0d1734}
+.lang-options button{height:34px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#93a6d6;font:800 12.5px system-ui;cursor:pointer}
+.lang-options button[aria-pressed="true"]{background:linear-gradient(160deg,#4f7bf0,#3358c4);color:#fff;box-shadow:0 2px 6px #0006}
+/* --- market v2 --- */
+#marketOverlay{position:fixed;inset:0;z-index:100;align-items:flex-end;justify-content:center;padding:0;background:#03060fcc;backdrop-filter:blur(5px)}
+#marketOverlay.show{display:flex}
+@media(min-width:600px){#marketOverlay{align-items:center;padding:20px}}
+#marketOverlay .market-modal{position:relative;width:min(100%,470px);max-width:none;height:auto;max-height:92svh;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;text-align:left;color:#eef3ff;
+ border:1px solid #ffffff26;border-bottom:0;border-radius:28px 28px 0 0;
+ background:radial-gradient(130% 64% at 50% 0%,#3358c9 0%,#1a2f78 38%,#0e193f 78%,#0a1230 100%);
+ box-shadow:0 -12px 60px #000c,inset 0 1px 0 #ffffff30}
+@media(min-width:600px){#marketOverlay .market-modal{border-bottom:1px solid #ffffff26;border-radius:28px;box-shadow:0 30px 90px #000d,inset 0 1px 0 #ffffff30}}
+#marketOverlay .market-modal::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(#ffffff21 1.2px,transparent 1.3px);background-size:24px 24px;-webkit-mask-image:linear-gradient(#000,transparent 38%);mask-image:linear-gradient(#000,transparent 38%)}
+#marketOverlay .market-head{position:relative;z-index:2;flex:none;padding:10px 16px 12px}
+#marketOverlay .market-grab{display:block;width:42px;height:4px;margin:0 auto 10px;border-radius:99px;background:#ffffff40}
+@media(min-width:600px){#marketOverlay .market-grab{display:none}#marketOverlay .market-head{padding-top:18px}}
+#marketOverlay .market-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#marketOverlay .market-title{display:flex;align-items:center;gap:10px;min-width:0}
+#marketOverlay .market-title-ico{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(160deg,#ffd76a,#f39a2c);color:#3a2408;box-shadow:0 3px 0 #9b5a16,0 6px 14px #0007;font-size:20px}
+#marketOverlay .market-title h2{margin:0;font:900 23px/1.1 system-ui;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 0 #0b1a45}
+#marketOverlay .market-close{order:0;width:38px;height:38px;flex:none;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff14;color:#eaf1ff;font:400 26px/1 system-ui;display:grid;place-items:center;cursor:pointer;padding:0}
+#marketOverlay .market-balance{display:flex;gap:8px;margin:11px 0 0;padding:0;background:none;border:0;white-space:normal}
+#marketOverlay .market-balance .bal{flex:1;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border-radius:12px;border:1px solid #ffffff24;background:#0a1435b3;color:#fff;font:850 15px system-ui;box-shadow:inset 0 1px 0 #ffffff14}
+#marketOverlay .market-balance .bal .ico{font-size:18px;color:#ffd166}
+#marketOverlay .market-balance .bal.gem .ico{color:#7fe4ff}
+#marketOverlay .market-tabs{position:relative;top:auto;z-index:2;flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0 16px 12px;background:none}
+#marketOverlay .market-tabs button[data-market-tab]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:6px 2px;border:1px solid #ffffff1c!important;border-radius:14px!important;background:#ffffff0f!important;color:#a9bce6!important;font:800 11.5px/1.1 system-ui!important;box-shadow:none!important;text-shadow:none!important;outline:none!important;cursor:pointer;transition:background .15s,color .15s,transform .1s;box-sizing:border-box}
+#marketOverlay .market-tabs button[data-market-tab] .ico{font-size:19px}
+#marketOverlay .market-tabs button[data-market-tab]:active{transform:scale(.96)}
+#marketOverlay .market-tabs button[data-market-tab][aria-pressed="true"]{background:linear-gradient(165deg,#4f7bf0,#3358c4)!important;color:#fff!important;border-color:#a9c4ff!important;box-shadow:inset 0 1px 0 #ffffff45,0 6px 14px #0008!important}
+#marketOverlay .market-tabs button[data-market-tab="skins"][aria-pressed="true"]{background:linear-gradient(165deg,#f07ab4,#b63d84)!important;border-color:#ffc0dc!important}
+#marketOverlay .market-tabs button[data-market-tab="vip"][aria-pressed="true"]{background:linear-gradient(165deg,#a47aff,#6542bb)!important;border-color:#d9c4ff!important}
+#marketOverlay .market-tabs button[data-market-tab="cash"][aria-pressed="true"]{background:linear-gradient(165deg,#2ccf9f,#0f8a6c)!important;border-color:#a4f5dc!important}
+#marketOverlay .market-content{position:relative;z-index:2;flex:1 1 auto;display:flex;flex-direction:column;gap:10px;margin:0;padding:2px 16px 10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3d4f85 transparent}
+#marketOverlay .market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#marketOverlay .market-card{min-width:0;margin:0;padding:12px;border:1px solid #ffffff1f;border-radius:20px;background:linear-gradient(168deg,#ffffff14,#ffffff07);box-shadow:0 10px 22px #03081855,inset 0 1px 0 #ffffff1c}
+#marketOverlay .market-card h3{margin:0;font:850 15px/1.2 system-ui;color:#fff;letter-spacing:-.01em;text-align:left}
+#marketOverlay .market-card p,#marketOverlay .market-note{margin:4px 0 0;color:#b3c4ec;font:600 11.5px/1.4 system-ui}
+#marketOverlay .market-note{margin:0;padding:0 4px;text-align:center}
+#marketOverlay .market-message{position:relative;z-index:2;flex:none;margin:0;padding:4px 16px calc(10px + env(safe-area-inset-bottom));color:#ffe08a;font:750 12px/1.35 system-ui;text-align:center}
+#marketOverlay .market-badge{display:inline-flex;align-items:center;justify-content:center;gap:4px;align-self:center;padding:3px 9px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff1f;color:#ffdf9a;font:800 10.5px/1.3 system-ui;letter-spacing:.01em;text-align:center}
+#marketOverlay .ad-card{display:flex;align-items:center;gap:10px;padding:11px 12px;background:linear-gradient(120deg,#0f8a6c 0%,#0e6f7d 60%,#123a72 100%);border-color:#7df0d045}
+#marketOverlay .ad-ico{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:#ffffff22;color:#fff;font-size:20px;border:1px solid #ffffff30}
+#marketOverlay .ad-copy{flex:1;min-width:0}
+#marketOverlay .ad-card h3{font-size:14.5px}
+#marketOverlay .ad-card p{color:#d5f5ee;margin-top:2px}
+#marketOverlay .ad-card [data-market-action]{flex:none;margin:0!important}
+#marketOverlay .box-card{display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:center;background:radial-gradient(120% 62% at 50% 0%,#31508f 0%,#1b2c5e 46%,#121e45 100%);border-color:#4f68a8}
+#marketOverlay .box-card h3{text-align:center;margin-top:2px}
+#marketOverlay .box-card .treasure-art{width:100%;max-width:142px;height:auto;margin:2px auto 4px;display:block}
+#marketOverlay .box-card .market-actions{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:auto;padding-top:6px}
+#marketOverlay .box-card .market-actions button{flex:none;width:100%}
+#marketOverlay .box-card.box-vip{background:radial-gradient(120% 62% at 50% 0%,#8a5a18 0%,#4a2f16 46%,#231a2c 100%);border-color:#ffd76a8c}
+#marketOverlay [data-market-action]{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 12px;border-radius:12px!important;border:1px solid #ffffff40!important;color:#fff!important;font:800 12.5px/1.1 system-ui!important;letter-spacing:0;text-shadow:none!important;white-space:nowrap;box-shadow:0 3px 0 #0b1740,0 6px 12px #0007!important;cursor:pointer;transition:transform .1s,filter .15s;background:linear-gradient(180deg,#4b76e8,#2e51c2)!important}
+#marketOverlay [data-market-action]:not(:disabled):hover{filter:brightness(1.07)}
+#marketOverlay [data-market-action]:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #0b1740!important}
+#marketOverlay [data-market-action]:disabled{opacity:.5!important;filter:saturate(.6);cursor:default;box-shadow:none!important}
+#marketOverlay [data-market-action="ad"]{background:linear-gradient(180deg,#2fe0b4,#0a9c7c)!important;border-color:#8cf7dc!important;color:#052a23!important}
+#marketOverlay [data-market-action="box"][data-value$="gems"]{background:linear-gradient(180deg,#b98cff,#7245d6)!important;border-color:#dac8ff!important}
+#marketOverlay [data-market-action="box"][data-value$="gold"]{background:linear-gradient(180deg,#ffd25e,#e08f1f)!important;border-color:#ffe9ae!important;color:#33210a!important}
+#marketOverlay [data-market-action="box"][data-value^="vip"]{background:linear-gradient(180deg,#ffcf4d,#d98616)!important;border-color:#fff0b8!important;color:#2e1c05!important}
+#marketOverlay [data-market-action="buyVip"],#marketOverlay [data-market-action="product"]{background:linear-gradient(180deg,#ff8fbe,#c4458b)!important;border-color:#ffd0e4!important}
+#marketOverlay [data-market-action="previewProduct"],#marketOverlay [data-market-action="previewVip"]{background:linear-gradient(180deg,#5b7bb2,#31497a)!important;border-color:#a9c2ea80!important}
+#marketOverlay [data-market-action="vip"]{background:linear-gradient(180deg,#39d9cd,#14909a)!important;border-color:#a4f7ee!important}
+#marketOverlay [data-market-action="checkout"]{background:linear-gradient(180deg,#ffd25e,#e08f1f)!important;border-color:#ffe9ae!important;color:#33210a!important}
+#marketOverlay [data-market-action="checkout"][data-value^="gems"]{background:linear-gradient(180deg,#b98cff,#7245d6)!important;border-color:#dac8ff!important;color:#fff!important}
+#marketOverlay .market-list{display:flex;flex-direction:column;gap:9px}
+#marketOverlay .skin-card{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 11px;align-items:center;padding:11px}
+#marketOverlay .skin-swatch{grid-row:1/3;display:grid;grid-template-columns:repeat(2,24px);gap:4px;place-content:center;width:56px;height:56px;padding:0;border-radius:15px;background:radial-gradient(circle at 30% 20%,var(--sw1),var(--sw2) 85%);box-shadow:inset 0 1px 0 #ffffff45,0 4px 10px #0007}
+#marketOverlay .skin-swatch i{width:24px;height:24px;border-radius:7px;background:#ffffff2b;border:1.5px solid #ffffff85;box-shadow:inset 0 -2px 0 #0002}
+#marketOverlay .skin-swatch i:nth-child(2),#marketOverlay .skin-swatch i:nth-child(3){background:#0b1438b3;border-color:#ffffff40}
+#marketOverlay .skin-info{min-width:0}
+#marketOverlay .skin-info h3{font-size:14.5px}
+#marketOverlay .skin-info p{margin-top:2px;font-size:11px}
+#marketOverlay .skin-price{display:inline-flex;align-items:center;gap:4px;margin-top:3px;color:#ffe08a;font:850 12px system-ui}
+#marketOverlay .skin-actions{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;align-items:center;margin-top:2px}
+#marketOverlay .skin-actions button{flex:1 1 auto;min-height:36px;padding:0 10px;font-size:12px!important}
+#marketOverlay .basic-card{display:flex;flex-direction:column;gap:8px;padding:12px}
+#marketOverlay .basic-group{display:flex;flex-direction:column;gap:5px}
+#marketOverlay .basic-label{color:#9fb3e2;font:800 10.5px/1 system-ui;letter-spacing:.1em;text-transform:uppercase}
+#marketOverlay .basic-row{display:flex;flex-wrap:wrap;gap:6px}
+#marketOverlay .basic-row [data-market-action]{min-height:34px;padding:0 9px;font-size:11.5px!important;background:#ffffff12!important;border-color:#ffffff2e!important;color:#e6eeff!important;box-shadow:0 2px 0 #071230,0 4px 8px #0006!important}
+#marketOverlay .basic-row .dot{display:inline-block;width:13px;height:13px;border-radius:5px;background:var(--d);border:1px solid #ffffff59;box-shadow:inset 0 -2px 0 #0003}
+#marketOverlay .vip-card{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 11px;align-items:center;padding:11px;background:linear-gradient(135deg,var(--vip-b,#251a44),#131c3a 78%);border-color:color-mix(in srgb,var(--vip-a,#8f74ff) 55%,transparent);box-shadow:0 10px 22px #03081866,inset 0 1px 0 #ffffff1f}
+#marketOverlay .vip-tiles{grid-row:1/3;display:grid;grid-template-columns:repeat(2,25px);gap:4px;align-content:center;justify-content:center;width:58px;height:58px;border-radius:16px;background:var(--vip-b,#251a44);border:1px solid color-mix(in srgb,var(--vip-a,#8f74ff) 65%,transparent);box-shadow:inset 0 0 14px color-mix(in srgb,var(--vip-a,#8f74ff) 35%,transparent),0 4px 10px #0007}
+#marketOverlay .vip-tiles i{width:25px;height:25px;border-radius:8px;background:var(--t);box-shadow:inset 0 -2px 0 #0003,inset 0 1px 0 #ffffff40}
+#marketOverlay .vip-info{min-width:0}
+#marketOverlay .vip-info h3{font-size:14.5px}
+#marketOverlay .vip-price{display:inline-flex;align-items:center;gap:4px;margin-top:3px;color:#ffe08a;font:850 12px system-ui}
+#marketOverlay .vip-state{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:2px 8px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff26;color:#ffe08a;font:800 10.5px system-ui}
+#marketOverlay .vip-card .skin-actions{grid-column:2;justify-content:flex-start}
+#marketOverlay .vip-card .skin-actions button{flex:1 1 auto;min-height:36px;padding:0 10px;font-size:12px!important}
+#marketOverlay .vip-card [data-market-action="vip"]{background:linear-gradient(180deg,#39d9cd,#14909a)!important;border-color:#a4f7ee!important}
+#marketOverlay .cash-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:radial-gradient(120% 70% at 50% 0%,#2b4a8f,#162550 70%)}
+#marketOverlay .cash-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:30px;background:#ffffff12;border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff2b}
+#marketOverlay .cash-ico.gold{color:#ffd166;background:linear-gradient(160deg,#6a4a12,#3a2a10);border-color:#ffd16659}
+#marketOverlay .cash-ico.gems{color:#7fe4ff;background:linear-gradient(160deg,#1f3d7a,#152657);border-color:#7fe4ff59}
+#marketOverlay .cash-card h3{text-align:center;font-size:15px}
+#marketOverlay .cash-card p{font-size:11px}
+#marketOverlay .cash-card [data-market-action]{width:100%;margin-top:2px}
+@media(max-width:350px){#marketOverlay .market-grid{grid-template-columns:1fr}}
+</style><style id="v80-rank">
+#rankOverlay .rank-modal{max-height:min(86svh,640px)}
+#rankOverlay .rank-list{position:relative;flex:1 1 auto;min-height:0;padding-right:2px}
+#rankOverlay .rank-entry.me{background:linear-gradient(135deg,#1d3c74,#243274);border-color:#5ee7e2;box-shadow:0 0 0 1px #5ee7e266,0 8px 18px #0008}
+#rankOverlay .rank-entry.me .rank-number{color:#7dffd9}
+#rankOverlay .rank-you{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:99px;background:linear-gradient(180deg,#5ee7e2,#2bb8c9);color:#06222b;font:900 9.5px/1.45 system-ui;letter-spacing:.06em;vertical-align:1px}
+#rankOverlay .rank-self.has-rank{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#16264f;border:1px solid #3f6ea8;color:#eaf2ff;font-size:12.5px;line-height:1.3}
+#rankOverlay .rank-self-tag{flex:none;padding:2px 7px;border-radius:99px;background:linear-gradient(180deg,#5ee7e2,#2bb8c9);color:#06222b;font:900 10px/1.45 system-ui;letter-spacing:.06em}
+#rankOverlay .rank-self-text{min-width:0;overflow-wrap:anywhere}
+#rankOverlay .rank-self-text b{color:#7dffd9;font-weight:900}
+#rankOverlay .rank-sep{text-align:center;color:#5a6a94;font-weight:900;letter-spacing:.25em;line-height:1;padding:2px 0}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><linearGradient id="gCoin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#ffd15c"/><stop offset="1" stop-color="#e3921f"/></linearGradient><linearGradient id="gGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9fbff"/><stop offset=".5" stop-color="#55d8ff"/><stop offset="1" stop-color="#2b7fe8"/></linearGradient><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#ffc44d"/><stop offset="1" stop-color="#d98a1c"/></linearGradient><linearGradient id="gShop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff5e4"/><stop offset="1" stop-color="#3aa8e8"/></linearGradient><linearGradient id="gAudio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdbbff"/><stop offset="1" stop-color="#7b7bf5"/></linearGradient><linearGradient id="gMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset="1" stop-color="#93a8ff"/></linearGradient><linearGradient id="gL1" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#9df9f1"/><stop offset="1" stop-color="#2fcfc7"/></linearGradient><linearGradient id="gL2" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#d6c4ff"/><stop offset="1" stop-color="#8c69f6"/></linearGradient><linearGradient id="gL3" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffb0cf"/><stop offset="1" stop-color="#ff5a94"/></linearGradient><linearGradient id="gL4" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffe894"/><stop offset="1" stop-color="#ffb23a"/></linearGradient></defs><symbol id="i-logo" viewBox="0 0 64 64"><g transform="rotate(-4 32 32)"><rect x="4" y="6" width="26" height="26" rx="8" fill="#13868d"/><rect x="4" y="3" width="26" height="26" rx="8" fill="url(#gL1)"/><rect x="8.5" y="6.5" width="17" height="5" rx="2.5" fill="#fff" opacity=".45"/><rect x="34" y="6" width="26" height="26" rx="8" fill="#583dbf"/><rect x="34" y="3" width="26" height="26" rx="8" fill="url(#gL2)"/><rect x="38.5" y="6.5" width="17" height="5" rx="2.5" fill="#fff" opacity=".4"/><rect x="4" y="36" width="26" height="26" rx="8" fill="#bf3568"/><rect x="4" y="33" width="26" height="26" rx="8" fill="url(#gL3)"/><rect x="8.5" y="36.5" width="17" height="5" rx="2.5" fill="#fff" opacity=".4"/><rect x="34" y="36" width="26" height="26" rx="8" fill="#bd7a1a"/><rect x="34" y="33" width="26" height="26" rx="8" fill="url(#gL4)"/><rect x="38.5" y="36.5" width="17" height="5" rx="2.5" fill="#fff" opacity=".45"/></g></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.2V12l3.3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.6" r="3.3" fill="currentColor"/><path d="M2.8 19c0-3.4 2.8-5.4 6.2-5.4s6.2 2 6.2 5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.2" cy="7.8" r="2.4" fill="currentColor" opacity=".7"/><path d="M16.6 13.4c2.7.2 4.7 1.9 4.7 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="2" fill="currentColor" opacity=".6"/><rect x="4" y="13" width="7" height="7" rx="2" fill="currentColor" opacity=".6"/><rect x="13" y="13" width="7" height="7" rx="2" fill="currentColor"/></symbol><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="url(#gCoin)" stroke="#8a5410" stroke-width="1.6"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#fff6cf" stroke-width="1.2" opacity=".8"/><path d="M12 7.6l1.35 2.8 3.05.42-2.2 2.14.52 3.04L12 14.56 9.28 16l.52-3.04-2.2-2.14 3.05-.42z" fill="#fff8d8" stroke="#a56614" stroke-width=".9" stroke-linejoin="round"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4.2h10l3.6 5.1L12 20 3.4 9.3z" fill="url(#gGem)" stroke="#1d5aa8" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.6 9.3h16.8M9.2 4.4 8 9.3 12 19.8l4-10.5-1.2-4.9M8 9.3l4 .1 4-.1" fill="none" stroke="#e8fdff" stroke-width="1.1" opacity=".85" stroke-linejoin="round"/></symbol><symbol id="i-shop" viewBox="0 0 24 24"><path d="M4.2 8.2h15.6l-1.15 11a1.9 1.9 0 0 1-1.9 1.7H7.25a1.9 1.9 0 0 1-1.9-1.7z" fill="url(#gShop)" stroke="#125a86" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.4 10.6V7.4a3.6 3.6 0 0 1 7.2 0v3.2" fill="none" stroke="#e4fbff" stroke-width="2" stroke-linecap="round"/><path d="M12 12.2l.8 1.7 1.85.25-1.35 1.3.33 1.85L12 16.4l-1.63.9.33-1.85-1.35-1.3 1.85-.25z" fill="#fff7cf"/></symbol><symbol id="i-audio" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4.2" fill="#202c55" stroke="#5a79cf" stroke-width="1.4"/><path d="M7.2 15.4V11M9.8 15.4V7.4M12.4 15.4v-5M15 15.4V8.6M17.6 15.4v-2.6" fill="none" stroke="url(#gAudio)" stroke-width="2.1" stroke-linecap="round"/></symbol><symbol id="i-rank" viewBox="0 0 24 24"><path d="M7.2 3.8h9.6v5.6a4.8 4.8 0 0 1-9.6 0z" fill="url(#gGold)" stroke="#8a5410" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.2 5.2H4.1a2.5 2.5 0 0 0 4.2 4.6M16.8 5.2h3.1a2.5 2.5 0 0 1-4.2 4.6" fill="none" stroke="#ffc44d" stroke-width="1.6" stroke-linecap="round"/><path d="M12 20.2v-3.4M8.4 20.4h7.2" stroke="#ffc44d" stroke-width="1.9" stroke-linecap="round"/><rect x="10.6" y="10.6" width="2.8" height="3.4" fill="#d98a1c"/></symbol><symbol id="i-restart" viewBox="0 0 24 24"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.4 4.8v4.4H15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 11.2 12 4.2l8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 9.8v9h11.6v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18.8v-4.6h4v4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M9.2 17.6V6.4l9-2v11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.8" cy="17.6" rx="2.6" ry="2.1" fill="currentColor"/><ellipse cx="15.8" cy="15.6" rx="2.6" ry="2.1" fill="currentColor"/></symbol><symbol id="i-note-off" viewBox="0 0 24 24"><path d="M9.2 17.6V6.4l9-2v11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.8" cy="17.6" rx="2.6" ry="2.1" fill="currentColor"/><ellipse cx="15.8" cy="15.6" rx="2.6" ry="2.1" fill="currentColor"/><path d="M4 3.8 20 20.2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.6a8.6 8.6 0 1 0 0 16.8c1.3 0 2-.8 2-1.8 0-.8-.3-1.3-.3-2 0-.9.8-1.6 2-1.6h1.5a3.2 3.2 0 0 0 3.2-3.2A8.4 8.4 0 0 0 12 3.6z" fill="#26325c" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.8" cy="11.2" r="1.35" fill="#ff7b8a"/><circle cx="9.6" cy="7.6" r="1.35" fill="#ffd166"/><circle cx="13.4" cy="6.6" r="1.35" fill="#7be0c8"/><circle cx="16.6" cy="9.4" r="1.35" fill="#8fa8ff"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7" fill="currentColor"/><path d="M5 20a7 7 0 0 1 14 0z" fill="currentColor"/></symbol><symbol id="i-burst" viewBox="0 0 24 24"><path d="M12 2.4l2.3 5.9 6.1-2.6-3.1 5.9 5.4 3.2-6.4 1.3 1 6.3L12 17.2l-5.3 5.2 1-6.3-6.4-1.3 5.4-3.2-3.1-5.9 6.1 2.6z" fill="#ffd166" stroke="#ff7b3d" stroke-width="1.3" stroke-linejoin="round"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M6.2 5.4v13.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M18 5.6 8.6 12l9.4 6.4z" fill="currentColor"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M17.8 5.4v13.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M6 5.6 15.4 12 6 18.4z" fill="currentColor"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7.4 5.2 18.6 12 7.4 18.8z" fill="currentColor"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.4" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.4" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M15.8 3.6a8.8 8.8 0 1 0 4.6 12.5A7.6 7.6 0 0 1 15.8 3.6z" fill="url(#gMoon)" stroke="#5a6fd6" stroke-width="1.4"/><path d="M17.6 6.2l.55 1.4 1.4.55-1.4.55-.55 1.4-.55-1.4-1.4-.55 1.4-.55z" fill="#fff3b0"/></symbol></svg>
 <main class="app"><header><div class="brand"><svg class="blocker-mark logo-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg><div><div class="name" data-i18n="brand">BLOCKER</div></div></div><div class="head-actions"><button class="lang" id="lang" aria-label="Change language">EN</button><button class="sound" id="sound" aria-label="Sesi aç veya kapat"><svg class="ico" aria-hidden="true"><use href="#i-note"/></svg></button><button class="sound cosmetics-button" id="skinOpen" aria-label="Skins"><svg class="ico" aria-hidden="true"><use href="#i-palette"/></svg></button></div></header><div class="quick-skins" id="skinPanel" hidden>
@@ -875,14 +1030,21 @@ body.falling #intro,body.falling #modeBar{visibility:hidden!important}
  </label>
 </div>
 <div id="musicTracks" class="music-tracks"></div><p id="musicMessage" class="music-message" aria-live="polite"></p></div></div></div><div class="studio-splash" aria-label="KRYTX Studio">
- <div class="studio-lockup"><span class="studio-mark" aria-hidden="true">K</span><strong>KRYTX</strong><span class="studio-sub">STUDIO</span><i class="studio-bar" aria-hidden="true"></i></div>
+ <div class="splash-field" aria-hidden="true"><i class="splash-tile t1"></i><i class="splash-tile t2"></i><i class="splash-tile t3"></i><i class="splash-tile t4"></i><i class="splash-tile t5"></i><i class="splash-tile t6"></i></div>
+ <div class="studio-lockup">
+  <svg class="splash-emblem" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg>
+  <div class="splash-studio" aria-label="KRYTX Studio"><strong>KRYTX</strong><span>STUDIO</span></div>
+  <i class="studio-bar" aria-hidden="true"></i>
+ </div>
 </div>
 <section class="start-screen" id="intro">
  <div class="menu-deco" aria-hidden="true"><i></i><i></i><i></i></div>
- <button class="lang" id="introLang" aria-label="Change language">EN</button>
  <nav class="menu-tools" aria-label="Menü">
   <button id="menuSettings" type="button" aria-label="Ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M10 3h4l.8 2.4 2 .9 2.3-1.1 2 3.4-1.8 1.8v2.4l1.8 1.8-2 3.4-2.3-1.1-2 .9L14 21h-4l-.8-2.4-2-.9-2.3 1.1-2-3.4 1.8-1.8v-2.4L2.9 8.4l2-3.4 2.3 1.1 2-.9z"/></svg></button>
-  <button id="menuRank" type="button"><svg class="ico" aria-hidden="true"><use href="#i-rank"/></svg><span data-i18n="rank">Sıralama</span></button>
+  <div class="menu-tools-right">
+   <button class="lang" id="introLang" type="button" aria-label="Dili değiştir">TR</button>
+   <button id="menuRank" type="button"><svg class="ico" aria-hidden="true"><use href="#i-rank"/></svg><span data-i18n="rank">Sıralama</span></button>
+  </div>
  </nav>
  <div class="menu-brand"><svg class="menu-icon logo-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-logo"/></svg>
   <h1 class="menu-title" aria-label="BLOCKER"><span aria-hidden="true">B</span><span aria-hidden="true">L</span><span aria-hidden="true">O</span><span aria-hidden="true">C</span><span aria-hidden="true">K</span><span aria-hidden="true">E</span><span aria-hidden="true">R</span></h1>
@@ -893,7 +1055,7 @@ body.falling #intro,body.falling #modeBar{visibility:hidden!important}
    <button type="button" data-mode-pick="classic" class="active" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-cube"/></svg><span>Klasik</span></button>
    <button type="button" data-mode-pick="timed" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Zamanlı</span></button>
    <button type="button" data-mode-pick="fall" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg><span>Düşen</span></button>
-   <button type="button" data-mode-pick="multi" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span>Online</span></button>
+   <button type="button" data-mode-pick="multi" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span>Çevrim içi</span></button>
   </div>
   <div class="timed-pick" id="timedPick" hidden>
    <button type="button" data-timed-pick="classic" class="active" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Zamanlı Klasik</span></button>
@@ -907,17 +1069,19 @@ body.falling #intro,body.falling #modeBar{visibility:hidden!important}
  </div>
 </section><div class="overlay" id="marketOverlay">
  <div class="modal market-modal" role="dialog" aria-modal="true" aria-labelledby="marketTitle">
-  <div class="shop-heading"><h2 id="marketTitle">Market</h2><button class="rank-close" id="marketClose" type="button" aria-label="Geri">‹</button></div>
-  <div id="marketBalance" class="market-balance"></div>
-  <div class="market-tabs" role="group" aria-label="Market bölümleri">
-   <button type="button" data-market-tab="boxes">Kasalar</button>
-   <button type="button" data-market-tab="skins">Skinler</button>
-   <button type="button" data-market-tab="vip">VIP</button>
-   <button type="button" data-market-tab="cash">Para al</button>
+  <div class="market-head">
+   <i class="market-grab" aria-hidden="true"></i>
+   <div class="market-head-row"><div class="market-title"><span class="market-title-ico" aria-hidden="true"><svg class="ico"><use href="#i-shop"/></svg></span><h2 id="marketTitle">Mağaza</h2></div><button class="rank-close market-close" id="marketClose" type="button" aria-label="Kapat">×</button></div>
+   <div id="marketBalance" class="market-balance"></div>
+  </div>
+  <div class="market-tabs" role="group" aria-label="Mağaza bölümleri">
+   <button type="button" data-market-tab="boxes"><svg class="ico" aria-hidden="true"><use href="#i-shop"/></svg><span>Kasalar</span></button>
+   <button type="button" data-market-tab="skins"><svg class="ico" aria-hidden="true"><use href="#i-palette"/></svg><span>Görünümler</span></button>
+   <button type="button" data-market-tab="vip"><svg class="ico" aria-hidden="true"><use href="#i-gem"/></svg><span>VIP</span></button>
+   <button type="button" data-market-tab="cash"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg><span>Para al</span></button>
   </div>
   <div id="marketContent" class="market-content"></div>
   <p id="marketMessage" class="market-message" role="status" aria-live="polite"></p>
-  
  </div>
 </div>
 
@@ -973,7 +1137,7 @@ body.falling #intro,body.falling #modeBar{visibility:hidden!important}
 </div>
 <div class="overlay" id="roomOverlay">
  <div class="modal room-modal" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
-  <div class="shop-heading"><h2 id="roomTitle">Canlı oyun</h2><button class="rank-close" id="roomClose" type="button" aria-label="Kapat">×</button></div>
+  <div class="shop-heading"><h2 id="roomTitle">Çevrim içi oyun</h2><button class="rank-close" id="roomClose" type="button" aria-label="Kapat">×</button></div>
   <div id="roomSetup">
    <button class="play room-create" id="roomCreate" type="button">Oda kur</button>
    <div class="room-join">
@@ -1001,6 +1165,7 @@ body.falling #intro,body.falling #modeBar{visibility:hidden!important}
   <button class="setting-switch" id="settingsSound" type="button" role="switch" aria-checked="true"></button>
   <button class="setting-switch" id="settingsEffects" type="button" role="switch" aria-checked="true"></button>
   <button class="setting-switch" id="manageMusic" type="button">Müzik listesi</button>
+  <div class="setting-lang"><span data-i18n="languageLabel">Dil</span><div class="lang-options" role="group" aria-label="Dil"><button type="button" data-lang-choice="tr" aria-pressed="true">Türkçe</button><button type="button" data-lang-choice="en" aria-pressed="false">English</button></div></div>
  </div>
 </div>
 <div class="overlay" id="menuConfirm">
@@ -1106,25 +1271,46 @@ function finishDrag(e,commit){
 function endDrag(e){finishDrag(e,true)}function cancelDrag(e){finishDrag(e,false)}
 let fxCanvas=null,fxCtx=null,fxFrame=0,fxParticles=[],fxRings=[],fxTexts=[],fxLabel=null,fxLabelTimer=0;const fxPalettes=[['#fff','#5ee7e2','#72a7ff'],['#fff','#ff9f43','#ffd166'],['#fff','#ff6e9f','#fb7185'],['#fff','#a78bfa','#c4b5fd'],['#fff','#74d99f','#34d399'],['#fff','#f472b6','#e879f9'],['#fff','#60a5fa','#22d3ee'],['#fff','#facc15','#fb923c'],['#fff','#bef264','#4ade80'],['#fff','#e2e8f0','#f0abfc']];
 function drawFx(now){fxFrame=0;if(!fxCtx)return;const ctx=fxCtx;ctx.clearRect(0,0,fxCanvas.width,fxCanvas.height);fxParticles=fxParticles.filter(p=>now-p.born<p.life);fxRings=fxRings.filter(p=>now-p.born<p.life);fxTexts=fxTexts.filter(t=>now-t.born<t.life);for(const p of fxParticles){const t=(now-p.born)/p.life;ctx.globalAlpha=(1-t)*(1-t);ctx.fillStyle=p.color;const x=p.x+p.dx*t,y=p.y+p.dy*t+18*t*t,s=p.size*(1-t*.7);if(p.round){ctx.beginPath();ctx.arc(x,y,s/2,0,Math.PI*2);ctx.fill()}else ctx.fillRect(x-s/2,y-s/2,s,s)}for(const p of fxRings){const t=(now-p.born)/p.life;ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle=p.color;ctx.lineWidth=2*(1-t)+.5;ctx.beginPath();ctx.arc(p.x,p.y,8+p.radius*t,0,Math.PI*2);ctx.stroke()}for(const t of fxTexts){const p=(now-t.born)/t.life;ctx.globalAlpha=1-p;ctx.font='900 '+t.size+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(8,12,34,.85)';ctx.fillStyle='#fff';const ty=t.y-t.rise*p;ctx.strokeText(t.text,t.x,ty);ctx.fillText(t.text,t.x,ty)}ctx.textAlign='start';ctx.textBaseline='alphabetic';ctx.globalAlpha=1;if(fxParticles.length||fxRings.length||fxTexts.length)fxFrame=requestAnimationFrame(drawFx)}
-function explosion(full,streak){if(!visualEffects)return;const wrap=document.querySelector('.board-wrap'),wr=wrap.getBoundingClientRect(),br=board.getBoundingClientRect(),first=board.children[0].getBoundingClientRect(),sx=board.children[1].getBoundingClientRect().left-first.left,sy=board.children[N].getBoundingClientRect().top-first.top;blastStyle=(blastStyle+1)%10;const palette=fxPalettes[blastStyle],dpr=Math.min(window.devicePixelRatio||1,1.25);if(!fxCanvas){fxCanvas=document.createElement('canvas');fxCanvas.className='fx-canvas';wrap.append(fxCanvas);fxCtx=fxCanvas.getContext('2d')}const w=Math.round(wr.width*dpr),h=Math.round(wr.height*dpr);if(fxCanvas.width!==w||fxCanvas.height!==h){fxCanvas.width=w;fxCanvas.height=h}fxCtx.setTransform(dpr,0,0,dpr,0,0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const cells=new Set();full.forEach(([type,n])=>{for(let j=0;j<N;j++)cells.add(type==='r'?n*N+j:j*N+n)});const points=[...cells],now=performance.now(),count=Math.min(40,12+full.length*5+Math.min(streak,4)*2);for(let i=0;i<count&&points.length;i++){const id=points[Math.floor(Math.random()*points.length)],x=first.left-wr.left+(id%N)*sx+first.width/2,y=first.top-wr.top+Math.floor(id/N)*sy+first.height/2,angle=Math.random()*Math.PI*2,dist=35+Math.random()*(45+full.length*12);fxParticles.push({x,y,dx:Math.cos(angle)*dist,dy:Math.sin(angle)*dist,size:4+Math.random()*4,color:palette[i%3],round:blastStyle%3===0,born:now,life:350+Math.random()*180})}fxParticles=fxParticles.slice(-64);const fxGain=full.length*N+full.length*4;let fxSumX=0,fxSumY=0;for(const id of points){fxSumX+=first.left-wr.left+(id%N)*sx+first.width/2;fxSumY+=first.top-wr.top+Math.floor(id/N)*sy+first.height/2}fxTexts.push({text:'+'+fxGain,x:fxSumX/points.length,y:fxSumY/points.length,born:now,life:780,size:Math.min(34,20+full.length*3),rise:38});fxTexts=fxTexts.slice(-3);full.forEach(([type,n])=>{fxRings.push({x:type==='r'?first.left-wr.left+br.width/2:first.left-wr.left+n*sx+first.width/2,y:type==='c'?first.top-wr.top+br.height/2:first.top-wr.top+n*sy+first.height/2,radius:70+full.length*10,color:palette[1],born:now,life:420})});fxRings=fxRings.slice(-6);if(!fxFrame)fxFrame=requestAnimationFrame(drawFx)}if(streak>1){if(!fxLabel){fxLabel=document.createElement('div');fxLabel.className='combo-pop';wrap.append(fxLabel)}fxLabel.textContent='COMBO ×'+streak;fxLabel.style.display='block';clearTimeout(fxLabelTimer);fxLabelTimer=setTimeout(()=>{fxLabel.style.display='none'},650)}}
+function explosion(full,streak,gain,allClear){if(!visualEffects)return;const wrap=document.querySelector('.board-wrap'),wr=wrap.getBoundingClientRect(),br=board.getBoundingClientRect(),first=board.children[0].getBoundingClientRect(),sx=board.children[1].getBoundingClientRect().left-first.left,sy=board.children[N].getBoundingClientRect().top-first.top;blastStyle=(blastStyle+1)%10;const palette=fxPalettes[blastStyle],dpr=Math.min(window.devicePixelRatio||1,1.25);if(!fxCanvas){fxCanvas=document.createElement('canvas');fxCanvas.className='fx-canvas';wrap.append(fxCanvas);fxCtx=fxCanvas.getContext('2d')}const w=Math.round(wr.width*dpr),h=Math.round(wr.height*dpr);if(fxCanvas.width!==w||fxCanvas.height!==h){fxCanvas.width=w;fxCanvas.height=h}fxCtx.setTransform(dpr,0,0,dpr,0,0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const cells=new Set();full.forEach(([type,n])=>{for(let j=0;j<N;j++)cells.add(type==='r'?n*N+j:j*N+n)});const points=allClear?Array.from({length:N*N},(_,i)=>i):[...cells],now=performance.now(),count=allClear?72:Math.min(40,12+full.length*5+Math.min(streak,4)*2);for(let i=0;i<count&&points.length;i++){const id=points[Math.floor(Math.random()*points.length)],x=first.left-wr.left+(id%N)*sx+first.width/2,y=first.top-wr.top+Math.floor(id/N)*sy+first.height/2,angle=Math.random()*Math.PI*2,dist=35+Math.random()*(45+full.length*12);fxParticles.push({x,y,dx:Math.cos(angle)*dist,dy:Math.sin(angle)*dist,size:4+Math.random()*4,color:palette[i%3],round:blastStyle%3===0,born:now,life:350+Math.random()*180})}fxParticles=fxParticles.slice(-96);const fxGain=Number.isFinite(gain)?gain:full.length*N+full.length*4;let fxSumX=0,fxSumY=0;for(const id of points){fxSumX+=first.left-wr.left+(id%N)*sx+first.width/2;fxSumY+=first.top-wr.top+Math.floor(id/N)*sy+first.height/2}fxTexts.push({text:'+'+fxGain,x:fxSumX/points.length,y:fxSumY/points.length,born:now,life:allClear?1100:780,size:allClear?42:Math.min(34,20+full.length*3),rise:allClear?46:38});fxTexts=fxTexts.slice(-3);full.forEach(([type,n])=>{fxRings.push({x:type==='r'?first.left-wr.left+br.width/2:first.left-wr.left+n*sx+first.width/2,y:type==='c'?first.top-wr.top+br.height/2:first.top-wr.top+n*sy+first.height/2,radius:70+full.length*10,color:palette[1],born:now,life:420})});if(allClear)fxRings.push({x:first.left-wr.left+br.width/2,y:first.top-wr.top+br.height/2,radius:190,color:palette[2],born:now,life:620});fxRings=fxRings.slice(-8);if(!fxFrame)fxFrame=requestAnimationFrame(drawFx)}if(allClear||streak>1){if(!fxLabel){fxLabel=document.createElement('div');fxLabel.className='combo-pop';wrap.append(fxLabel)}fxLabel.textContent=allClear?(language==='tr'?'TAM TEMİZ!':'BOARD CLEAR!'):'COMBO ×'+streak;fxLabel.style.display='block';clearTimeout(fxLabelTimer);fxLabelTimer=setTimeout(()=>{fxLabel.style.display='none'},650)}}
 function loadBestCombo(){
  let best=Number(localStorage.getItem('blokBahcesiBestCombo')||0);
  try{for(const row of JSON.parse(localStorage.getItem('blokBahcesiScores')||'[]'))best=Math.max(best,Number(row.maxCombo)||0)}catch{}
  return Number.isFinite(best)&&best>0?Math.floor(best):0;
 }
+const COMBO_GRACE=3;let comboIdle=0;
 let maxCombo=0,bestCombo=loadBestCombo();
 if(bestCombo>0)localStorage.setItem('blokBahcesiBestCombo',String(bestCombo));
 document.querySelector('#maxCombo').textContent='×'+bestCombo;
 let lastPlacedCells=[],reviewingMove=false,placedFxCells=new Set();
-function place(i,rr,cc){let p=pieces[i];if(!p||!canFit(p,rr,cc))return;const priorScore=score;lastPlacedCells=p.cells.map(([r,c])=>(rr+r)*N+cc+c);placedFxCells=new Set(lastPlacedCells);document.querySelector('#showLastMove').disabled=false;p.cells.forEach(([r,c])=>grid[rr+r][cc+c]=p.color);score+=p.cells.length;pieces[i]=null;let full=[];for(let r=0;r<N;r++)if(grid[r].every(Boolean))full.push(['r',r]);for(let c=0;c<N;c++)if(grid.every(row=>row[c]))full.push(['c',c]);if(full.length){combo++;maxCombo=Math.max(maxCombo,combo);
+function place(i,rr,cc){let p=pieces[i];if(!p||!canFit(p,rr,cc))return;const priorScore=score;lastPlacedCells=p.cells.map(([r,c])=>(rr+r)*N+cc+c);placedFxCells=new Set(lastPlacedCells);document.querySelector('#showLastMove').disabled=false;p.cells.forEach(([r,c])=>grid[rr+r][cc+c]=p.color);score+=p.cells.length*2;pieces[i]=null;let full=[];for(let r=0;r<N;r++)if(grid[r].every(Boolean))full.push(['r',r]);for(let c=0;c<N;c++)if(grid.every(row=>row[c]))full.push(['c',c]);if(full.length){combo++;comboIdle=0;maxCombo=Math.max(maxCombo,combo);
  if(gameMode==='classic'&&maxCombo>bestCombo){bestCombo=maxCombo;localStorage.setItem('blokBahcesiBestCombo',String(bestCombo))}
- document.querySelector('#maxCombo').textContent='×'+bestCombo;explosion(full,combo);full.forEach(([type,n])=>{if(type==='r')for(let c=0;c<N;c++)grid[n][c]=null;else for(let r=0;r<N;r++)grid[r][n]=null});const base=full.length*N+full.length*4,bonus=(combo-1)*10;score+=base+bonus;toast(combo>1?(language==='tr'?'COMBO ×':'COMBO ×')+combo+'  +'+(base+bonus):(full.length>1?(language==='tr'?'Muhteşem!':'Amazing!'):(language==='tr'?'Harika! +':'Great! +')+(N+4)));blastSound(full.length,combo)}else{combo=0;placementSound()}awardGold(priorScore,full.length>0,combo);document.querySelector('#combo').textContent='×'+combo;if(gameMode==='classic'&&score>best){best=score;localStorage.setItem('blokBahcesiBest',best)}document.querySelector('#score').textContent=score;queueWorldScore();document.querySelector('#best').textContent=best;renderBoard();if(pieces.every(x=>!x))newSet();else{selected=-1;renderPieces();checkMoves()}saveSession(true);afterMove()}
+ document.querySelector('#maxCombo').textContent='×'+bestCombo;full.forEach(([type,n])=>{if(type==='r')for(let c=0;c<N;c++)grid[n][c]=null;else for(let r=0;r<N;r++)grid[r][n]=null});const lineScore=full.length*24+Math.max(0,full.length-1)*12,comboBonus=Math.round(lineScore*.5*(combo-1)),boardClear=grid.every(row=>row.every(x=>!x)),allClearBonus=boardClear?300:0,gain=lineScore+comboBonus+allClearBonus;score+=gain;explosion(full,combo,gain,boardClear);toast(boardClear?(language==='tr'?'IZGARA TEMİZ! +':'BOARD CLEAR! +')+gain:combo>1?'COMBO ×'+combo+'  +'+gain:(full.length>1?(language==='tr'?'Muhteşem! +':'Amazing! +'):(language==='tr'?'Harika! +':'Great! +'))+gain);if(boardClear)boardClearSound();else blastSound(full.length,combo)}else{comboIdle++;if(comboIdle>=COMBO_GRACE){combo=0;comboIdle=0}placementSound()}awardGold(priorScore,full.length>0,combo);document.querySelector('#combo').textContent='×'+combo;if(gameMode==='classic'&&score>best){best=score;localStorage.setItem('blokBahcesiBest',best)}document.querySelector('#score').textContent=score;queueWorldScore();document.querySelector('#best').textContent=best;renderBoard();if(pieces.every(x=>!x))newSet();else{selected=-1;renderPieces();checkMoves()}saveSession(true);afterMove()}
 const words={tr:{brand:'BLOCKER',subtitle:'Sakin ol · Yerleştir · Temizle',score:'Skor',best:'En iyi',combo:'Combo',welcome:'Blocker',tagline:'Rahatla, yerleştir, zincirleme temizle!',play:'Başla',languageHint:'Dil: Türkçe · Sağ üstten English seçebilirsin',tip:'Satır ve sütunları tamamla',restart:'Yeniden başla',rank:'Sıralama',skins:'Görünümler',playerLabel:'Oyuncu adı',playerPlaceholder:'Adını yaz',blockSkins:'Blok rengi',frameSkins:'Çerçeve rengi',local:'Yerel',world:'Dünya',worldNeedsServer:'Dünya sıralaması için çevrim içi ortak sunucu gerekiyor.',gameover:'Güzel oynadın!',roundScore:'Bu turdaki skorun',again:'Tekrar oyna',hint:'Bir parça seç ve tahtaya yerleştir',noMoves:'Yer kalmadı'},en:{brand:'BLOCKER',subtitle:'Relax · Place · Clear',score:'Score',best:'Best',combo:'Combo',welcome:'Blocker',tagline:'Relax, place, and clear in a chain!',play:'Play',languageHint:'Language: English · Tap TR above to switch',tip:'✨ Complete rows and columns',restart:'Restart',rank:'Leaderboard',skins:'Skins',playerLabel:'Player name',playerPlaceholder:'Enter your name',blockSkins:'Block color',frameSkins:'Frame color',local:'Local',world:'World',worldNeedsServer:'A shared online server is needed for a world leaderboard.',gameover:'Nice playing!',roundScore:'Your score this round',again:'Play again',hint:'Choose a piece and place it',noMoves:'No moves left'}};
 Object.assign(words.tr,{restart:'Yeniden başla',neon:'Neon',warm:'Sıcak',ice:'Buz',forest:'Orman',silver:'Gümüş',navy:'Lacivert',purple:'Mor',green:'Yeşil'});Object.assign(words.en,{restart:'Restart',neon:'Neon',warm:'Warm',ice:'Ice',forest:'Forest',silver:'Silver',navy:'Navy',purple:'Purple',green:'Green'});
 Object.assign(words.tr,{moreRanks:'Daha fazla',countryLabel:'Ülke',countryChoose:'Ülkeni seç',local:'Ülkem',maxComboLabel:'En iyi combo',restartQuestion:'Emin misiniz?',restartWarning:'Bu tur sıfırlanacak.',cancel:'Vazgeç',restartConfirm:'Yeniden başla'});Object.assign(words.en,{moreRanks:'Load more',countryLabel:'Country',countryChoose:'Choose your country',local:'My country',maxComboLabel:'Best combo',restartQuestion:'Are you sure?',restartWarning:'This round will reset.',cancel:'Cancel',restartConfirm:'Restart'});Object.assign(words.tr,{mainMenu:'Ana menü',settings:'Ayarlar',returnQuestion:'Ana menüye dönülsün mü?',returnInfo:'Bu tur sıfırlanacak. Ana menüye dönmek istiyor musun?',confirmReturn:'Menüye dön',resume:'Devam et'});
 Object.assign(words.en,{mainMenu:'Main menu',settings:'Settings',returnQuestion:'Return to main menu?',returnInfo:'This round will reset. Return to the main menu?',confirmReturn:'Return to menu',resume:'Continue'});
+Object.assign(words.tr,{languageLabel:'Dil'});Object.assign(words.en,{languageLabel:'Language'});
 
-function setLanguage(lang){language=lang;document.querySelector('#showLastMove').textContent=lang==='tr'?'Göster':'Show';showAutoCountry();document.documentElement.lang=lang;document.querySelector('#lang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(words[lang][key])el.placeholder=words[lang][key]});document.querySelector('#introLang').textContent=lang==='tr'?'EN':'TR';document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(words[lang][key])el.textContent=words[lang][key]});if(gameMode==='classic'&&readSession()&&!document.body.classList.contains('playing'))document.querySelector('#play').textContent=words[lang].resume;updateAudioLabels();renderTracks();updateShopUI();updateModeBar();updateModePicker();roomTexts();fallTexts();fallChips='';if(roomState&&fallActive){renderFallPlayers();if(roomState.status==='finished')showFallResult(roomState)}checkMoves()}function checkMoves(){let movable=pieces.some(p=>p&&grid.some((row,r)=>row.some((_,c)=>canFit(p,r,c))));if(!movable){if(gameMode==='multi'){if(onlineClassic)onlineClassicStuck();return}setOverlayText();document.querySelector('#finalScore').textContent=score;const panel=document.querySelector('#overlay');if(!reviewingMove)panel.classList.add('show','defeat');if(!gameEnded){gameEnded=true;stopMode();clearSession();saveLocalScore();loseSound()}}hint.textContent=movable?words[language].hint:words[language].noMoves;}function toast(s){let t=document.querySelector('#toast');t.innerHTML=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),850)}function beep(f,d){
+function setLanguage(lang){language=lang;try{localStorage.setItem('blockerLang',lang)}catch{}
+ showAutoCountry();document.documentElement.lang=lang;
+ document.querySelector('#showLastMove').textContent=lang==='tr'?'Göster':'Show';
+ const cur=lang==='tr'?'TR':'EN',langLabel=lang==='tr'?'Dili değiştir: Türkçe / English':'Change language: English / Türkçe';
+ ['#lang','#introLang'].forEach(sel=>{const b=document.querySelector(sel);if(b){b.textContent=cur;b.setAttribute('aria-label',langLabel)}});
+ document.querySelectorAll('[data-lang-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.langChoice===lang)));
+ document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const key=el.dataset.i18nPlaceholder;if(words[lang][key])el.placeholder=words[lang][key]});
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(words[lang][key])el.textContent=words[lang][key]});
+ const pick=lang==='tr'?{classic:'Klasik',timed:'Zamanlı',fall:'Düşen',multi:'Çevrim içi'}:{classic:'Classic',timed:'Timed',fall:'Falling',multi:'Online'};
+ document.querySelectorAll('[data-mode-pick]').forEach(b=>{const sv=b.querySelector('span');if(sv&&pick[b.dataset.modePick])sv.textContent=pick[b.dataset.modePick]});
+ const tpick=lang==='tr'?{classic:'Zamanlı Klasik',fall:'Zamanlı Düşen'}:{classic:'Timed Classic',fall:'Timed Falling'};
+ document.querySelectorAll('[data-timed-pick]').forEach(b=>{const sv=b.querySelector('span');if(sv&&tpick[b.dataset.timedPick])sv.textContent=tpick[b.dataset.timedPick]});
+ const rpick=lang==='tr'?{classic:'Klasik',fall:'Düşen',timedClassic:'Zamanlı Klasik',timedFall:'Zamanlı Düşen'}:{classic:'Classic',fall:'Falling',timedClassic:'Timed Classic',timedFall:'Timed Falling'};
+ document.querySelectorAll('.rank-tab[data-rank-mode]').forEach(b=>{if(rpick[b.dataset.rankMode])b.textContent=rpick[b.dataset.rankMode]});
+ const rankClose=document.querySelector('#rankClose');if(rankClose)rankClose.setAttribute('aria-label',lang==='tr'?'Kapat':'Close');
+ document.querySelectorAll('[data-mode-pick]').forEach(b=>{const sv=b.querySelector('span');if(sv&&lang==='tr'&&b.dataset.modePick==='multi')sv.textContent='Çevrim içi'});
+ if(gameMode==='classic'&&readSession()&&!document.body.classList.contains('playing'))document.querySelector('#play').textContent=words[lang].resume;
+ updateAudioLabels();renderTracks();updateShopUI();updateModeBar();updateModePicker();roomTexts();fallTexts();fallChips='';
+ if(roomState&&fallActive){renderFallPlayers();if(roomState.status==='finished')showFallResult(roomState)}
+ renderMarket();updateMenuSettings();checkMoves()}function checkMoves(){let movable=pieces.some(p=>p&&grid.some((row,r)=>row.some((_,c)=>canFit(p,r,c))));if(!movable){if(gameMode==='multi'){if(onlineClassic)onlineClassicStuck();return}setOverlayText();document.querySelector('#finalScore').textContent=score;const panel=document.querySelector('#overlay');if(!reviewingMove)panel.classList.add('show','defeat');if(!gameEnded){gameEnded=true;stopMode();clearSession();saveLocalScore();loseSound()}}hint.textContent=movable?words[language].hint:words[language].noMoves;}function toast(s){let t=document.querySelector('#toast');t.innerHTML=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),850)}function beep(f,d){
  if(!sound||document.hidden)return;
  try{
   audio=getAudioContext();
@@ -1197,6 +1383,7 @@ function playNatural(kind,level=1){
  }catch{}
 }
 function placementSound(){playNatural('place')}
+function boardClearSound(){try{blastSound(6,Math.max(2,combo))}catch{}try{[523,659,784,1047,1319,1568,2097].forEach((f,i)=>setTimeout(()=>beep(f,.2),80+i*70))}catch{}}
 function loseSound(){playNatural('lose')}
 function applyClearTheme(){
  const premium=[
@@ -1721,7 +1908,7 @@ function updateShopUI(){
  document.querySelector('#goldCount').textContent=wallet.gold.toLocaleString(language);
  document.querySelector('#gemCount').textContent=wallet.gems.toLocaleString(language);
  document.querySelector('#shopGold').textContent=wallet.gold.toLocaleString(language);
- document.querySelector('#shopTitle').textContent=shopWords('Premium mağaza','Premium shop');
+ document.querySelector('#shopTitle').textContent=shopWords('Mağaza','Shop');
  document.querySelector('#shopOpenLabel').textContent=shopWords('Mağaza','Shop');
 
  document.querySelector('#goldHelp').textContent=shopWords('Her 10 skor için 1 altın, temizlemede kombo başına 2 altın kazan.','Earn 1 gold per 10 score and 2 gold per combo level on clears.');
@@ -2067,7 +2254,7 @@ function buyVip(i){
  if(wallet.vipOwned.includes(v.id)){equipVip(i);renderMarket();return}
  if(wallet.gems<cost){marketMessage(marketText('Yeterli cevher yok.','Not enough gems.'));return}
  wallet.gems-=cost;wallet.vipOwned.push(v.id);saveWallet();equipVip(i);renderMarket();
- marketMessage(marketText('VIP skin açıldı.','VIP skin unlocked.'));
+ marketMessage(marketText('VIP görünüm açıldı.','VIP look unlocked.'));
 }
 async function rewarded(kind){
  if(marketBusy)return;
@@ -2102,23 +2289,28 @@ async function checkoutPack(sku){
 }
 function renderMarket(){
  refreshMarketDay();
- const tr=language==='tr',t=marketText;
+ const t=marketText;
  document.querySelector('#marketTitle').textContent=t('Mağaza','Shop');
- document.querySelector('#marketBalance').innerHTML='<span class="bal">'+ic('coin','ico-coin')+wallet.gold.toLocaleString(language)+'</span><span class="bal gem">'+ic('gem','ico-gem')+wallet.gems.toLocaleString(language)+'</span>';
- const tabs={boxes:t('Sandıklar','Chests'),skins:t('Skinler','Skins'),vip:'VIP',cash:t('Para al','Buy currency')};
+ document.querySelector('#marketClose').setAttribute('aria-label',t('Kapat','Close'));
+ document.querySelector('#marketBalance').innerHTML='<span class="bal">'+ic('coin','ico-coin')+'<span>'+wallet.gold.toLocaleString(language)+'</span></span><span class="bal gem">'+ic('gem','ico-gem')+'<span>'+wallet.gems.toLocaleString(language)+'</span></span>';
+ const tabs={boxes:[t('Kasalar','Chests'),'shop'],skins:[t('Görünümler','Skins'),'palette'],vip:['VIP','gem'],cash:[t('Para al','Buy currency'),'coin']};
  document.querySelectorAll('[data-market-tab]').forEach(el=>{
-  el.textContent=tabs[el.dataset.marketTab];el.setAttribute('aria-pressed',String(el.dataset.marketTab===marketTab));
+  const tab=tabs[el.dataset.marketTab];if(!tab)return;
+  el.innerHTML=ic(tab[1])+'<span>'+tab[0]+'</span>';
+  el.setAttribute('aria-pressed',String(el.dataset.marketTab===marketTab));
  });
+ const tabBar=document.querySelector('.market-tabs');if(tabBar)tabBar.setAttribute('aria-label',t('Mağaza bölümleri','Shop sections'));
  const content=document.querySelector('#marketContent');
  let html='';
  const btn=(action,value,label,disabled=false)=>'<button type="button" data-market-action="'+action+'" data-value="'+value+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
  if(marketTab==='boxes'){
   const entries=[['standard',t('Standart sandık','Standard chest')],['medium',t('Orta sandık','Medium chest')],['high',t('Yüksek sandık','High chest')],['vip',t('VIP sandık','VIP chest')]];
-  html+= '<div class="market-card ad-card"><h3>'+t('Reklam ödülü','Ad reward')+'</h3><p>'+t('50 oyun parası · günde 3 kez','50 coins · 3 times daily')+' ('+wallet.daily.adGold+'/3)</p>'+btn('ad','gold',t('Reklam izle','Watch ad'),marketBusy||wallet.daily.adGold>=3)+'</div>';
+  html+='<div class="market-card ad-card"><span class="ad-ico" aria-hidden="true">'+ic('play')+'</span><div class="ad-copy"><h3>'+t('Reklam ödülü','Ad reward')+'</h3><p>'+t('50 oyun parası · günde 3 kez','50 coins · 3 times daily')+'</p></div><span class="market-badge">'+wallet.daily.adGold+'/3</span>'+btn('ad','gold',t('Reklam izle','Watch ad'),marketBusy||wallet.daily.adGold>=3)+'</div>';
+  html+='<div class="market-grid">';
   for(const [kind,name] of entries){
    const rule=boxRules[kind],chance=Math.round(rule.chance*100);
-   html+='<div class="market-card box-card">'+chestArt(kind)+'<h3>'+name+'</h3><p>'+t('Kasa serisi şansı','Vault edition chance')+' %'+chance+'</p><div class="market-actions">';
-   if(kind==='standard')html+=btn('ad','box',t('Reklam izle','Watch ad')+' ('+wallet.daily.adBox+'/1)',marketBusy||wallet.daily.adBox>=1);
+   html+='<div class="market-card box-card box-'+kind+'"><div class="box-art-wrap">'+chestArt(kind)+'</div><h3>'+name+'</h3><span class="market-badge">'+t('Kasa serisi şansı','Vault edition chance')+' %'+chance+'</span><div class="market-actions">';
+   if(kind==='standard')html+=btn('ad','box',ic('play')+t('Reklam izle','Watch ad')+' · '+wallet.daily.adBox+'/1',marketBusy||wallet.daily.adBox>=1);
    else{
     const empty=kind==='vip'&&!availableEditions().length;
     html+=btn('box',kind+'-gems',t('Al','Buy')+' · '+ic('gem','ico-gem')+' '+rule.gems,empty||wallet.gems<rule.gems);
@@ -2126,37 +2318,41 @@ function renderMarket(){
    }
    html+='</div></div>';
   }
-  html+='<p class="market-note">'+t('Kasa serileri normal mağazada satılmaz. Diğer ödüller oyun parası ve cevherdir.','Vault editions are not sold in the regular shop. Other rewards are coins and gems.')+'</p>';
+  html+='</div><p class="market-note">'+t('Kasa serileri normal mağazada satılmaz. Diğer ödüller oyun parası ve cevherdir.','Vault editions are not sold in the regular shop. Other rewards are coins and gems.')+'</p>';
  }else if(marketTab==='skins'){
-  html+='<p class="market-note">'+t('Blok ve çerçeve setleri. Sahip olduklarını buradan kuşan.','Block and frame sets. Equip owned sets here.')+'</p>';
+  html+='<p class="market-note">'+t('Blok ve çerçeve setleri. Sahip olduklarını buradan kuşan.','Block and frame sets. Equip owned sets here.')+'</p><div class="market-list">';
+  const artColors=[['#52e788','#152b22'],['#ff96c8','#76395b'],['#59e5cb','#6c55c2'],['#ffbd42','#843519'],['#50bfff','#183b81'],['#b595ff','#4a2a88']];
   products.forEach((v,i)=>{
-   const owned=ownsProduct(i),equipped=productEquipped(i);
-   const artColors=[['#52e788','#152b22'],['#ff96c8','#76395b'],['#59e5cb','#6c55c2'],['#ffbd42','#843519'],['#50bfff','#183b81'],['#b595ff','#4a2a88']][i];
-   html+='<div class="market-card vip-card" style="--vip-a:'+artColors[0]+';--vip-b:'+artColors[1]+'"><div class="vip-sample"><i></i><i></i><i></i></div><div><h3>'+t(v.tr,v.en)+'</h3><p>'+t(v.descTr,v.descEn)+'</p><p>'+(owned?t('Sahipsin','Owned'):v.price+' '+ic('coin','ico-coin'))+'</p></div>'+
-    '<div class="skin-actions">'+btn('previewProduct',String(i),t('Ön izle','Preview'))+btn('product',String(i),equipped?t('Kullanılıyor','Equipped'):owned?t('Kuşan','Equip'):t('Al','Buy'),equipped||(!owned&&wallet.gold<v.price))+'</div></div>';
+   const owned=ownsProduct(i),equipped=productEquipped(i),c=artColors[i];
+   html+='<div class="market-card skin-card"><div class="skin-swatch" aria-hidden="true" style="--sw1:'+c[0]+';--sw2:'+c[1]+'"><i></i><i></i><i></i><i></i></div><div class="skin-info"><h3>'+t(v.tr,v.en)+'</h3><p>'+t(v.descTr,v.descEn)+'</p>'+(owned?'<span class="market-badge">'+(equipped?t('Kullanılıyor','Equipped'):t('Sahipsin','Owned'))+'</span>':'<span class="skin-price">'+v.price+' '+ic('coin','ico-coin')+'</span>')+'</div><div class="skin-actions">'+btn('previewProduct',String(i),t('Ön izle','Preview'))+btn('product',String(i),equipped?t('Kullanılıyor','Equipped'):owned?t('Kuşan','Equip'):t('Al','Buy'),equipped||(!owned&&wallet.gold<v.price))+'</div></div>';
   });
-  html+='<div class="market-card"><h3>'+t('Temel renkler','Basic colors')+'</h3><p>'+t('Ücretsiz blok ve çerçeve renkleri','Free block and frame colors')+'</p><div class="market-actions">';
-  ['Neon','Sıcak','Buz','Orman','Gümüş'].forEach((n,i)=>{html+=btn('basicBlock',String(i),language==='tr'?n:['Neon','Warm','Ice','Forest','Silver'][i])});
-  ['Lacivert','Mor','Yeşil'].forEach((n,i)=>{html+=btn('basicFrame',String(i),language==='tr'?n:['Navy','Purple','Green'][i])});
-  html+='</div></div>';
+  const dots=['linear-gradient(135deg,#5ee7e2,#ff6e9f,#ffd166)','linear-gradient(135deg,#ff7b72,#ffb86c,#f472b6)','linear-gradient(135deg,#7dd3fc,#818cf8,#c4b5fd)','linear-gradient(135deg,#a3e635,#34d399,#2dd4bf)','linear-gradient(135deg,#f8fafc,#94a3b8,#64748b)'];
+  html+='<div class="market-card basic-card"><h3>'+t('Temel renkler','Basic colors')+'</h3><p>'+t('Ücretsiz blok ve çerçeve renkleri','Free block and frame colors')+'</p><div class="basic-group"><span class="basic-label">'+t('Blok rengi','Block color')+'</span><div class="basic-row">';
+  ['Neon','Sıcak','Buz','Orman','Gümüş'].forEach((n,i)=>{html+=btn('basicBlock',String(i),'<i class="dot" style="--d:'+dots[i]+'"></i>'+(language==='tr'?n:['Neon','Warm','Ice','Forest','Silver'][i]))});
+  html+='</div></div><div class="basic-group"><span class="basic-label">'+t('Çerçeve rengi','Frame color')+'</span><div class="basic-row">';
+  ['#344064','#bf8cff','#66d7a5'].forEach((d,i)=>{html+=btn('basicFrame',String(i),'<i class="dot" style="--d:'+d+'"></i>'+(language==='tr'?['Lacivert','Mor','Yeşil'][i]:['Navy','Purple','Green'][i]))});
+  html+='</div></div></div></div>';
  }else if(marketTab==='vip'){
-  html+='<p class="market-note">'+t('VIP setleri cevherle açılır. Kasa serileri yalnızca sandıklardan çıkar.','VIP sets cost gems. Vault editions come only from chests.')+'</p>';
+  html+='<p class="market-note">'+t('VIP setleri cevherle açılır. Kasa serileri yalnızca sandıklardan çıkar.','VIP sets cost gems. Vault editions come only from chests.')+'</p><div class="market-list">';
   ALL_VIP.forEach((v,i)=>{
    const owned=wallet.vipOwned.includes(v.id),direct=i<VIP_ITEMS.length,equipped=frameSkin===9+i&&blockSkin===11+i;
-   html+='<div class="market-card vip-card" style="--vip-a:'+v.mid+';--vip-b:'+v.base+'"><div class="vip-sample"><i></i><i></i><i></i></div><div><h3>'+t(v.tr,v.en)+'</h3><p>'+
-    (owned?t('Sahipsin','Owned'):direct?ic('gem','ico-gem')+' '+VIP_PRICES[i]:t('Yalnızca sandıktan','Chest exclusive'))+'</p></div>'+
-    '<div class="skin-actions">'+btn('previewVip',String(i),t('Ön izle','Preview'))+(owned?btn('vip',String(i),equipped?t('Kullanılıyor','Equipped'):t('Kullan','Equip'),equipped):direct?btn('buyVip',String(i),t('Al','Buy'),wallet.gems<VIP_PRICES[i]):'')+'</div></div>';
+   const tiles=[v.blocks[0],v.blocks[1],v.blocks[2],v.blocks[3]].map(c=>'<i style="--t:'+c+'"></i>').join('');
+   html+='<div class="market-card vip-card" style="--vip-a:'+v.mid+';--vip-b:'+v.base+';--vip-light:'+v.light+'"><div class="vip-tiles" aria-hidden="true">'+tiles+'</div><div class="vip-info"><h3>'+t(v.tr,v.en)+'</h3>'+
+    (owned?'<span class="vip-state">'+(equipped?t('Kullanılıyor','Equipped'):t('Sahipsin','Owned'))+'</span>':direct?'<span class="vip-price">'+ic('gem','ico-gem')+' '+VIP_PRICES[i]+'</span>':'<span class="vip-state">'+t('Sandık özel','Chest exclusive')+'</span>')+
+    '</div><div class="skin-actions">'+btn('previewVip',String(i),t('Ön izle','Preview'))+(owned?btn('vip',String(i),equipped?t('Kullanılıyor','Equipped'):t('Kuşan','Equip'),equipped):direct?btn('buyVip',String(i),t('Al','Buy'),wallet.gems<VIP_PRICES[i]):'')+'</div></div>';
   });
+  html+='</div>';
  }else{
-  html+='<p class="market-note">'+t('Fiyatlar TL cinsindendir.','Prices are in TRY.')+'</p>';
+  html+='<p class="market-note">'+t('Fiyatlar TL cinsindendir.','Prices are in TRY.')+'</p><div class="market-grid cash-grid">';
   for(const pack of cashPacks){
-   html+='<div class="market-card"><h3>'+(pack.kind==='gems'?ic('gem','ico-gem')+' ':ic('coin','ico-coin')+' ')+pack.qty+' '+(pack.kind==='gems'?t('cevher','gems'):t('oyun parası','coins'))+'</h3>'+
-    btn('checkout',pack.sku,t('Al','Buy')+' · '+pack.tl+' TL')+'</div>';
+   html+='<div class="market-card cash-card"><span class="cash-ico '+(pack.kind==='gems'?'gems':'gold')+'" aria-hidden="true">'+(pack.kind==='gems'?ic('gem','ico-gem'):ic('coin','ico-coin'))+'</span><h3>'+pack.qty+' '+(pack.kind==='gems'?t('cevher','gems'):t('oyun parası','coins'))+'</h3>'+btn('checkout',pack.sku,t('Al','Buy')+' · '+pack.tl+' TL')+'</div>';
   }
+  html+='</div>';
   if(!window.BlockerServices?.checkout)html+='<p class="market-note">'+t('Gerçek ödeme bağlantısı henüz kurulmadı.','Real checkout is not connected yet.')+'</p>';
  }
  content.innerHTML=html;
 }
+
 
 let previewReturn=null,previewAnimation=0,previewEpoch=0,previewPaint=0;
 function stopPreviewAnimation(){
@@ -2303,18 +2499,22 @@ function chooseBlockSkin(index){if(index>=5&&!ownsBlockSkin(index))return;const 
 const basicFrameForBlock=[0,1,1,2,0],basicBlockForFrame=[0,2,3];
 function chooseBasicBlock(index){if(index<0||index>4)return;if(frameSkin>=3){frameSkin=basicFrameForBlock[index];localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin))}chooseBlockSkin(index)}
 function applyBasicFrame(index){if(index<0||index>2)return;frameSkin=index;localStorage.setItem('blokBahcesiFrameSkin',String(frameSkin));chooseBlockSkin(basicBlockForFrame[index])}
-function nameKey(name){return String(name||'').trim().normalize('NFKC').toLowerCase()}const RANK_MODES=['classic','fall','timedClassic','timedFall'];function readAllLocalScores(){let raw=[];try{raw=JSON.parse(localStorage.getItem('blokBahcesiScores')||'[]')}catch{}return Array.isArray(raw)?raw:[]}function readLocalScores(mode){const m=mode||modeKey();let raw=readAllLocalScores();const grouped=new Map();for(const item of raw){const itemMode=item.mode||'classic';if(itemMode!==m)continue;const name=item.name||(language==='tr'?'Oyuncu':'Player'),key=nameKey(name),prev=grouped.get(key);grouped.set(key,{name,score:Math.max(Number(item.score)||0,prev?.score||0),maxCombo:Math.max(Number(item.maxCombo)||0,prev?.maxCombo||0),mode:itemMode})}return [...grouped.values()].sort((a,b)=>b.score-a.score).slice(0,50)}function saveLocalScore(){const mk=modeKey();if(!RANK_MODES.includes(mk)||score<=0)return;submitWorldScore(score);const name=playerName||(language==='tr'?'Oyuncu':'Player');const all=readAllLocalScores();const idx=all.findIndex(r=>(r.mode||'classic')===mk&&nameKey(r.name)===nameKey(name));if(idx>=0){all[idx].score=Math.max(Number(all[idx].score)||0,score);all[idx].maxCombo=Math.max(Number(all[idx].maxCombo)||0,maxCombo);all[idx].mode=mk}else all.push({name,score,maxCombo,mode:mk});localStorage.setItem('blokBahcesiScores',JSON.stringify(all.slice(0,200)))}function getPlayerId(){return nameKey(playerName)}
+function nameKey(name){return String(name||'').trim().normalize('NFKC').toLowerCase()}const RANK_MODES=['classic','fall','timedClassic','timedFall'];function readAllLocalScores(){let raw=[];try{raw=JSON.parse(localStorage.getItem('blokBahcesiScores')||'[]')}catch{}return Array.isArray(raw)?raw:[]}
+function getPlayerId(){try{let id=localStorage.getItem('blockerPlayerId');if(!id||!/^[a-z0-9]{8,40}$/.test(id)){id=(window.crypto&&crypto.getRandomValues?Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join(''):Date.now().toString(36)+Math.random().toString(36).slice(2,12)).toLowerCase().slice(0,24);localStorage.setItem('blockerPlayerId',id)}return id}catch{return 'fallback'+nameKey(playerName)}}
+function readLocalScores(mode){const m=mode||modeKey(),pid=getPlayerId();let raw=readAllLocalScores();const grouped=new Map(),meName=nameKey(playerName);for(const item of raw){const itemMode=item.mode||'classic';if(itemMode!==m)continue;const name=item.name||(language==='tr'?'Oyuncu':'Player'),key=item.pid?'id:'+item.pid:'n:'+nameKey(name),prev=grouped.get(key),me=item.pid?item.pid===pid:nameKey(name)===meName;grouped.set(key,{name,score:Math.max(Number(item.score)||0,prev?.score||0),maxCombo:Math.max(Number(item.maxCombo)||0,prev?.maxCombo||0),mode:itemMode,me:me||!!prev?.me})}return [...grouped.values()].sort((a,b)=>b.score-a.score).slice(0,100)}
+function saveLocalScore(){const mk=modeKey();if(!RANK_MODES.includes(mk)||score<=0)return;submitWorldScore(score);const name=playerName||(language==='tr'?'Oyuncu':'Player'),pid=getPlayerId();const all=readAllLocalScores();const idx=all.findIndex(r=>(r.mode||'classic')===mk&&(r.pid?r.pid===pid:!r.pid&&nameKey(r.name)===nameKey(name)));if(idx>=0){all[idx].name=name;all[idx].pid=pid;all[idx].score=Math.max(Number(all[idx].score)||0,score);all[idx].maxCombo=Math.max(Number(all[idx].maxCombo)||0,maxCombo);all[idx].mode=mk}else all.push({name,score,maxCombo,mode:mk,pid});localStorage.setItem('blokBahcesiScores',JSON.stringify(all.slice(0,200)))}
 let worldTimer=0;function queueWorldScore(){if(location.protocol==='file:')return;clearTimeout(worldTimer);worldTimer=setTimeout(()=>submitWorldScore(score),1200)}function submitWorldScore(value){const mk=modeKey();if(!RANK_MODES.includes(mk)||value<=0||location.protocol==='file:')return;const body=JSON.stringify({id:getPlayerId(),name:playerName||(language==='tr'?'Oyuncu':'Player'),country:playerCountry,score:value,maxCombo,mode:mk});const send=origin=>fetch(origin+'/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).then(response=>{if(!response.ok)throw Error();return response.json()}).then(data=>{if(!data||data.ok!==true)throw Error()});send('').catch(error=>{if(location.origin===REMOTE_ORIGIN)throw error;return send(REMOTE_ORIGIN)}).catch(()=>{})}
-function showRankRows(records){const list=document.querySelector('#rankList');list.innerHTML='';if(!records.length){const empty=document.createElement('div');empty.className='rank-empty';empty.textContent=language==='tr'?'Henüz skor kaydı yok.':'No scores yet.';list.append(empty);return}records.forEach((item,i)=>{const row=document.createElement('div'),number=document.createElement('span'),name=document.createElement('span'),value=document.createElement('span');row.className='rank-entry';number.className='rank-number';name.className='rank-player';value.className='rank-score';number.textContent='#'+(i+1);name.textContent=item.name||'Player';value.textContent=item.score+' · ×'+(item.maxCombo||0);value.title='Max combo';row.append(number,name,value);list.append(row)})}
+const RANK_LIMIT=100;
+function showRankRows(records,append=false){const list=document.querySelector('#rankList');if(!append)list.innerHTML='';if(!records.length){const empty=document.createElement('div');empty.className='rank-empty';empty.textContent=language==='tr'?'Henüz skor kaydı yok.':'No scores yet.';list.append(empty);return}records.forEach((item,i)=>{const row=document.createElement('div'),number=document.createElement('span'),name=document.createElement('span'),value=document.createElement('span');row.className='rank-entry'+(item.me?' me':'');if(item.me)row.dataset.me='1';number.className='rank-number';number.textContent='#'+(item.rank||(i+1));name.className='rank-player';name.textContent=item.name||'Player';if(item.me){const tag=document.createElement('span');tag.className='rank-you';tag.textContent=language==='tr'?'SEN':'YOU';name.append(' ',tag)}value.className='rank-score';value.textContent=item.score+' · ×'+(item.maxCombo||0);value.title='Max combo';row.append(number,name,value);list.append(row)})}
 
-let rankPageRecords=[],rankRequest=0;
+let rankPageRecords=[],rankRequest=0,rankSelfInfo=null;
 const rankCache=new Map(),rankPending=new Map(),rankTTL=20000;
-function rankKey(gameMode,offset){return gameMode+'|'+offset}
+function rankKey(gameMode,offset){return gameMode+'|'+offset+'|'+RANK_LIMIT}
 function cachedRank(gameMode,offset){
  const key=rankKey(gameMode,offset);
  if(rankCache.has(key))return rankCache.get(key);
  try{
-  const item=JSON.parse(sessionStorage.getItem('blockerRank:'+key)||'null');
+  const item=JSON.parse(sessionStorage.getItem('blockerRank2:'+key)||'null');
   if(item&&Array.isArray(item.rows)&&Date.now()-item.at<120000){rankCache.set(key,item);return item}
  }catch{}
  return null;
@@ -2323,16 +2523,22 @@ function fetchRank(gameMode,offset){
  const key=rankKey(gameMode,offset),cached=cachedRank(gameMode,offset);
  if(cached&&Date.now()-cached.at<rankTTL)return Promise.resolve(cached.rows);
  if(rankPending.has(key))return rankPending.get(key);
- const params=new URLSearchParams({offset:String(offset),mode:gameMode});
+ const params=new URLSearchParams({offset:String(offset),limit:String(RANK_LIMIT),mode:gameMode,id:getPlayerId()});
  const loadRank=origin=>fetch(origin+'/api/leaderboard?'+params,{cache:'no-store'}).then(response=>{if(!response.ok||!/json/i.test(response.headers.get('content-type')||''))throw Error();return response});const task=loadRank('').catch(error=>{if(location.origin===REMOTE_ORIGIN)throw error;return loadRank(REMOTE_ORIGIN)}).then(response=>{
   if(!response.ok)throw Error();return response.json();
  }).then(rows=>{
   if(!Array.isArray(rows))throw Error();
   const item={at:Date.now(),rows};rankCache.set(key,item);
-  try{sessionStorage.setItem('blockerRank:'+key,JSON.stringify(item))}catch{}
+  try{sessionStorage.setItem('blockerRank2:'+key,JSON.stringify(item))}catch{}
   return rows;
  }).finally(()=>rankPending.delete(key));
  rankPending.set(key,task);return task;
+}
+function fetchSelfRank(gameMode){
+ const params=new URLSearchParams({mode:gameMode,id:getPlayerId()});
+ const load=origin=>fetch(origin+'/api/rank?'+params,{cache:'no-store'}).then(response=>{if(!response.ok||!/json/i.test(response.headers.get('content-type')||''))throw Error();return response});
+ const task=load('').catch(error=>{if(location.origin===REMOTE_ORIGIN)throw error;return load(REMOTE_ORIGIN)}).then(response=>response.json()).then(value=>value&&typeof value==='object'?value:{rank:null,self:null});
+ return task;
 }
 function warmRankings(){
  if(location.protocol==='file:'||location.protocol==='content:')return;
@@ -2349,51 +2555,81 @@ function openRanking(){
 function closeRanking(){
  rankRequest++;document.querySelector('#rankOverlay').classList.remove('show');
 }
-function rankSelfText(records){
+function rankSelfText(records,selfInfo){
  const self=document.querySelector('#rankSelf');
  if(!self)return;
- const input=document.querySelector('#playerName');
- const current=(playerName||(input?input.value.trim():'')||'').slice(0,16);
- const me=nameKey(current);
- const idx=me?records.findIndex(r=>nameKey(r.name||'')===me):-1;
- self.textContent=idx>=0?(language==='tr'?'Senin sıran: #'+(idx+1)+' · '+current:'Your rank: #'+(idx+1)+' · '+current):'';
+ const tr=language==='tr';
+ const meRow=records.find(r=>r.me);
+ let rank=selfInfo&&selfInfo.rank?selfInfo.rank:null,rec=selfInfo&&selfInfo.self?selfInfo.self:null;
+ if(!rank&&meRow){rank=meRow.rank||(records.indexOf(meRow)+1);rec=meRow}
+ if(!rank){
+  self.classList.remove('has-rank');
+  self.textContent=records.length?(tr?'Henüz sıralamada değilsin. İlk skorunu yap!':'You are not on the leaderboard yet. Play a round!'):'';
+  return;
+ }
+ self.classList.add('has-rank');
+ const nm=rec&&rec.name?escHtml(rec.name):escHtml(playerName||(tr?'Oyuncu':'Player'));
+ const pts=rec&&rec.score!=null?escHtml(String(rec.score)):'';
+ self.innerHTML='<span class="rank-self-tag">'+(tr?'SEN':'YOU')+'</span><span class="rank-self-text">'+(tr?'Sıran':'Your rank')+' <b>#'+rank+'</b> · '+nm+(pts?' · '+pts+' '+(tr?'puan':'pts'):'')+'</span>';
+}
+function scrollToSelf(smooth){
+ const list=document.querySelector('#rankList'),row=list.querySelector('.rank-entry.me');
+ if(!row)return;
+ const top=list.scrollTop+row.getBoundingClientRect().top-list.getBoundingClientRect().top-(list.clientHeight-row.offsetHeight)/2;
+ try{list.scrollTo({top:Math.max(0,top),behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}catch{list.scrollTop=Math.max(0,top)}
+}
+function syncRankView(scroll=true){
+ const list=document.querySelector('#rankList');
+ showRankRows(rankPageRecords);
+ const meIn=rankPageRecords.some(r=>r.me);
+ const info=rankSelfInfo&&rankSelfInfo.rank?rankSelfInfo:null;
+ if(!meIn&&info&&info.rank&&info.self){
+  const sep=document.createElement('div');sep.className='rank-sep';sep.textContent='···';list.append(sep);
+  showRankRows([{name:info.self.name,score:info.self.score,maxCombo:info.self.maxCombo,me:true,rank:info.rank}],true);
+ }
+ rankSelfText(rankPageRecords,info);
+ if(scroll)scrollToSelf();
 }
 async function renderRanking(gameMode){
  if(!RANK_MODES.includes(gameMode))gameMode='classic';
  rankGameMode=gameMode;
  document.querySelectorAll('.rank-tab[data-rank-mode]').forEach(x=>x.classList.toggle('active',x.dataset.rankMode===gameMode));
  const note=document.querySelector('#worldNote'),label=document.querySelector('#rankCountry');
- const more=document.querySelector('#rankMore');more.hidden=true;rankPageRecords=[];rankRequest++;
- document.querySelector('#rankList').replaceChildren();note.hidden=true;
- const self=document.querySelector('#rankSelf');if(self)self.textContent='';
+ const more=document.querySelector('#rankMore');more.hidden=true;rankPageRecords=[];rankSelfInfo=null;rankRequest++;
+ const list=document.querySelector('#rankList');list.replaceChildren();list.scrollTop=0;note.hidden=true;
+ const self=document.querySelector('#rankSelf');if(self){self.textContent='';self.classList.remove('has-rank')}
  label.textContent=gameMode==='pending'?'':'';
  if(location.protocol==='file:'||location.protocol==='content:'){
   note.hidden=false;note.textContent=language==='tr'?'Ortak sıralama için oyunu sunucu adresinden aç.':'Open the shared server address for rankings.';return;
  }
- if(!playerCountry){
-  // Show local records when the server is not available, otherwise use the shared ranking.
- }
+ const request=rankRequest;
+ fetchSelfRank(gameMode).then(info=>{
+  if(rankRequest!==request||rankGameMode!==gameMode)return;
+  rankSelfInfo=info;syncRankView(false);
+ }).catch(()=>{});
  await loadRankPage(gameMode,rankRequest);
 }
 async function loadRankPage(gameMode,request){
  const list=document.querySelector('#rankList'),note=document.querySelector('#worldNote'),more=document.querySelector('#rankMore');
  const offset=rankPageRecords.length,cached=cachedRank(gameMode,offset);
  more.disabled=true;note.hidden=true;
- rankSelfText(rankPageRecords);
  if(cached){
-  rankPageRecords.push(...cached.rows);showRankRows(rankPageRecords);more.hidden=cached.rows.length<50;rankSelfText(rankPageRecords);
+  rankPageRecords.push(...cached.rows);
+  syncRankView();
+  more.hidden=cached.rows.length<RANK_LIMIT;
  }else if(!offset)list.textContent=language==='tr'?'Yükleniyor…':'Loading…';
  try{
   const rows=await fetchRank(gameMode,offset);if(rankRequest!==request)return;
   rankPageRecords.splice(offset,rankPageRecords.length-offset,...rows);
-  showRankRows(rankPageRecords);more.hidden=rows.length<50;rankSelfText(rankPageRecords);
+  syncRankView();
+  more.hidden=rows.length<RANK_LIMIT;
  }catch{
   if(rankRequest===request&&!cached){
    if(!offset)list.replaceChildren();
    note.hidden=false;note.textContent=language==='tr'?'Ortak sunucuya bağlanılamadı.':'Could not connect to the shared server.';
    if(!offset){
     const local=readLocalScores(gameMode);
-    if(local.length){rankPageRecords.push(...local);showRankRows(local);rankSelfText(local)}
+    if(local.length){rankPageRecords.push(...local);more.hidden=true;syncRankView()}
    }
   }
  }finally{if(rankRequest===request)more.disabled=false}
@@ -2448,7 +2684,7 @@ function enterFromMenu(){
 }
 function resetRoundForMenu(){lastPlacedCells=[];
  grid=Array.from({length:N},()=>Array(N).fill(null));
- score=0;combo=0;maxCombo=0;gameEnded=false;selected=-1;
+ score=0;combo=0;comboIdle=0;maxCombo=0;gameEnded=false;selected=-1;
  document.querySelector('#score').textContent=0;
  document.querySelector('#combo').textContent='×0';
  document.querySelector('#maxCombo').textContent='×'+bestCombo;
@@ -2584,7 +2820,7 @@ function updateModePicker(){
  const note=document.querySelector('#modeNote');
  const notes=language==='tr'?{classic:'Sakin ve sonsuz klasik mod',timedClassic:'90 saniyede en yüksek skor',fall:'Bloklar yukarıdan düşer; satırları tamamla',timedFall:'90 saniyede düşen bloklarla en yüksek skor',multi:'Kodla yarış: herkes kendi oyununda · 1-5 dk'}:{classic:'Calm, endless classic mode',timedClassic:'Highest score in 90 seconds',fall:'Blocks fall from the top; complete rows',timedFall:'Highest score in 90 seconds of falling blocks',multi:'Race by code: everyone plays their own game · 1-5 min'};
  if(note)note.textContent=notes[mk];
- const names={classic:['Klasik','Classic'],timedClassic:['Zamanlı Klasik','Timed Classic'],fall:['Düşen','Falling'],timedFall:['Zamanlı Düşen','Timed Falling'],multi:['Online','Online']};
+ const names={classic:['Klasik','Classic'],timedClassic:['Zamanlı Klasik','Timed Classic'],fall:['Düşen','Falling'],timedFall:['Zamanlı Düşen','Timed Falling'],multi:['Çevrim içi','Online']};
  document.querySelectorAll('[data-mode-name]').forEach(el=>{const v=names[el.dataset.modeName];if(v)el.textContent=language==='tr'?v[0]:v[1]});
 }
 function setGameMode(mode){
@@ -2702,7 +2938,7 @@ const fallGame=(()=>{
 function roomTexts(){
  const q=id=>document.querySelector(id);
  if(!q('#roomTitle'))return;
- q('#roomTitle').textContent=roomT('Canlı oyun','Online game');
+ q('#roomTitle').textContent=roomT('Çevrim içi oyun','Online game');
  q('#roomCreate').textContent=roomT('Oda kur','Create room');
  q('#roomJoin').textContent=roomT('Katıl','Join');
  q('#roomCode').placeholder=roomT('Oda kodu','Room code');
@@ -3095,7 +3331,7 @@ function bindOnline(){
 bindOnline();
 function startGame(){
  tryPortraitLock();playerCountry=detectCountry();showAutoCountry();
- playerName=document.querySelector('#playerName').value.trim().slice(0,16);if(!playerName)playerName=language==='tr'?'Oyuncu':'Player';localStorage.setItem('blokBahcesiPlayerName',playerName);document.querySelector('#activePlayer').textContent=playerName;document.body.classList.add('playing');syncMatrixFrame();requestBassFrame();warmRankings();const introEl=document.querySelector('#intro');if(introEl.contains(document.activeElement))document.activeElement.blur();introEl.setAttribute('aria-hidden','true');playOpening();startMode()}let openingTimer=0;function playOpening(){const b=document.body;if(!b.classList.contains('playing'))return;b.classList.remove('opening');void b.offsetWidth;b.classList.add('opening');clearTimeout(openingTimer);openingTimer=setTimeout(()=>b.classList.remove('opening'),1000)}function restart(){if(gameMode==='multi'){toast(language==='tr'?'Canlı oyunda yeni turu oda sahibi başlatır':'In online mode the host starts the next round');return}lastPlacedCells=[];endMoveReview(false);if(score>0&&!gameEnded)saveLocalScore();grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;gameEnded=false;document.querySelector('#combo').textContent='×0';maxCombo=0;document.querySelector('#maxCombo').textContent='×'+bestCombo;document.querySelector('#score').textContent=0;document.querySelector('#overlay').classList.remove('show','defeat');renderBoard();newSet();setOverlayText();playOpening();requestBassFrame();saveSession(true);startMode()}
+ playerName=document.querySelector('#playerName').value.trim().slice(0,16);if(!playerName)playerName=language==='tr'?'Oyuncu':'Player';localStorage.setItem('blokBahcesiPlayerName',playerName);document.querySelector('#activePlayer').textContent=playerName;document.body.classList.add('playing');syncMatrixFrame();requestBassFrame();warmRankings();const introEl=document.querySelector('#intro');if(introEl.contains(document.activeElement))document.activeElement.blur();introEl.setAttribute('aria-hidden','true');playOpening();startMode()}let openingTimer=0;function playOpening(){const b=document.body;if(!b.classList.contains('playing'))return;b.classList.remove('opening');void b.offsetWidth;b.classList.add('opening');clearTimeout(openingTimer);openingTimer=setTimeout(()=>b.classList.remove('opening'),1000)}function restart(){if(gameMode==='multi'){toast(language==='tr'?'Çevrim içi oyunda yeni turu oda sahibi başlatır':'In online mode the host starts the next round');return}lastPlacedCells=[];endMoveReview(false);if(score>0&&!gameEnded)saveLocalScore();grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;comboIdle=0;gameEnded=false;document.querySelector('#combo').textContent='×0';maxCombo=0;document.querySelector('#maxCombo').textContent='×'+bestCombo;document.querySelector('#score').textContent=0;document.querySelector('#overlay').classList.remove('show','defeat');renderBoard();newSet();setOverlayText();playOpening();requestBassFrame();saveSession(true);startMode()}
 function sleepGameAudio(){
  const player=document.querySelector('#musicPlayer');if(player&&!player.paused)player.pause();
  stopMusicVisual();stopBassDrawing();stopMatrix();
@@ -3129,8 +3365,11 @@ if(!lastPlacedCells.length)document.querySelector('#showLastMove').disabled=true
 document.querySelector('#reviewBack').onclick=()=>endMoveReview();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&reviewingMove)endMoveReview()});
 document.querySelector('#again').onclick=againClick;document.querySelector('#sound').onclick=toggleSfx;showAutoCountry();initAudioSettings();initShop();initMarket();applySkins();renderBoard();newSet();initMobileNavigation();
+ document.querySelectorAll('[data-lang-choice]').forEach(b=>b.onclick=()=>setLanguage(b.dataset.langChoice));
+ try{setLanguage(localStorage.getItem('blockerLang')==='en'?'en':'tr')}catch{}
  updateMenuSettings();updateModePicker();
  document.querySelector('#play').onclick=enterFromMenu;
+ setTimeout(()=>document.body.classList.add('splash-done'),2000);
  document.querySelector('#menuSettings').onclick=()=>{updateMenuSettings();document.querySelector('#menuSettingsOverlay').classList.add('show')};
  document.querySelector('#settingsClose').onclick=()=>document.querySelector('#menuSettingsOverlay').classList.remove('show');
  document.querySelector('#menuSettingsOverlay').onclick=e=>{if(e.target.id==='menuSettingsOverlay')e.target.classList.remove('show')};
