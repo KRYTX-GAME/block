@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blocker · Sıralama</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11182c;color:#eef3ff;font:16px system-ui;min-height:100vh}
+main{max-width:540px;margin:auto;padding:22px 16px}h1{font-size:27px}button,a{font:700 15px system-ui;color:#eaf6ff;background:#293b59;border:1px solid #506586;border-radius:12px;padding:11px 15px;cursor:pointer;text-decoration:none}
+nav{display:flex;gap:8px;flex-wrap:wrap}button[aria-pressed=true]{background:#217c75;border-color:#5ee7d0}
+#rows{display:grid;gap:8px;margin:16px 0}.row{display:flex;align-items:center;gap:12px;background:#202c46;border:1px solid #384c6c;border-radius:12px;padding:12px}.row strong{flex:1;overflow-wrap:anywhere}.row span:last-child{color:#ffd166;font-weight:800}#status{color:#afc2df;font-size:14px}.name-frame{display:inline-block;padding:2px 6px;border-radius:6px;font-weight:900}.nf-0{border:2px solid #5ee7e2;color:#5ee7e2}.nf-1{border:2px solid #ff6e9f;color:#ff6e9f}.nf-2{border:2px solid #ffd166;color:#ffd166}.nf-3{border:2px solid #a78bfa;color:#a78bfa}.nf-4{border:2px solid #74d99f;color:#74d99f}.nf-5{border:2px solid #ff9f43;color:#ff9f43}.nf-6{border:2px solid #72a7ff;color:#72a7ff}.nf-7{border:2px solid #f472b6;color:#f472b6}.nf-8{border:2px solid #34d399;color:#34d399}.nf-9{border:2px solid #facc15;color:#facc15}
+</style></head><body><main>
+<a id="back" href="/">← Oyuna dön</a>
+<h1 id="title">Sıralama</h1><nav><button id="local" type="button">Yerel</button><button id="world" type="button">Dünya</button></nav>
+<p id="submitStatus" role="status"></p><p id="status" role="status"></p><div id="rows"></div><button id="more" type="button" hidden>Daha fazla</button>
+</main><script>
+const byId=id=>document.getElementById(id);
+let data={lang:'tr'},mode='world',offset=0,request=0;
+try{data=JSON.parse(decodeURIComponent(location.hash.slice(1)))||data}catch{}
+const tr=data.lang!=='en',t=(a,b)=>tr?a:b;
+document.documentElement.lang=tr?'tr':'en';
+byId('title').textContent=t('Sıralama','Leaderboard');
+byId('back').textContent=t('← Oyuna dön','← Back to game');
+byId('local').textContent=t('Yerel','Country');
+byId('world').textContent=t('Dünya','World');
+byId('more').textContent=t('Daha fazla','Load more');
+try{
+ const url=new URL(data.returnUrl);
+ if(url.protocol==='https:'&&url.hostname.endsWith('.onrender.com'))byId('back').href=url.href;
+}catch{}
+byId('back').onclick=e=>{if(window.opener){e.preventDefault();window.close()}};
+function select(next){mode=next;offset=0;byId('rows').replaceChildren();load()}
+async function load(){
+ const token=++request;
+ byId('local').setAttribute('aria-pressed',String(mode==='local'));
+ byId('world').setAttribute('aria-pressed',String(mode==='world'));
+ byId('status').textContent=t('Sıralama yükleniyor…','Loading rankings…');byId('more').hidden=true;
+ const params=new URLSearchParams({offset:String(offset)});
+ if(mode==='local'&&data.country)params.set('country',data.country);
+ try{
+  const res=await fetch('/api/leaderboard?'+params,{cache:'no-store'});
+  if(!res.ok)throw Error();
+  const rows=await res.json();if(token!==request||!Array.isArray(rows))return;
+  rows.forEach((r,i)=>{
+   const row=document.createElement('div'),pos=document.createElement('span'),name=document.createElement('strong'),score=document.createElement('span');
+   row.className='row';pos.textContent='#'+(offset+i+1);name.textContent=r.name;if(r.frame!=null)name.className='name-frame nf-'+((Number(r.frame)%10+10)%10);
+   score.textContent=r.score+' · ×'+(r.maxCombo||0);row.append(pos,name,score);byId('rows').append(row);
+  });
+  offset+=rows.length;byId('more').hidden=rows.length<50;
+  byId('status').textContent=offset?'':t('Henüz skor yok.','No scores yet.');
+ }catch{if(token===request){byId('status').textContent=t('Bağlantı kurulamadı. Tekrar dene.','Could not connect. Try again.');byId('more').hidden=false}}
+}
+byId('local').onclick=()=>select('local');byId('world').onclick=()=>select('world');byId('more').onclick=load;
+async function start(){
+ if(Number.isSafeInteger(data.score)&&data.score>0&&typeof data.name==='string'){
+  byId('submitStatus').textContent=t('Skor gönderiliyor…','Submitting score…');
+  try{
+   const res=await fetch('/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.name,country:data.country||'',score:data.score,maxCombo:data.maxCombo||0})});
+   if(!res.ok)throw Error();
+   byId('submitStatus').textContent=t('Skor gönderildi.','Score submitted.');
+  }catch{byId('submitStatus').textContent=t('Skor gönderilemedi. Oyuna dönüp tekrar deneyebilirsin.','Score could not be sent. Return to the game and try again.')}
+ }
+ select(data.country?'local':'world');
+}
+start();
+</script></body></html>
