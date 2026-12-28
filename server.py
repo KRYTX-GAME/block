@@ -48,6 +48,17 @@ def name_key(name):
     return unicodedata.normalize('NFKC', name.strip()).casefold()
 
 
+def clean_player_id(value):
+    value = str(value or '').strip().lower()
+    return value if re.fullmatch(r'[a-z0-9_-]{8,40}', value) else ''
+
+
+def rank_better_count(db, mode, score, combo, name, key):
+    return db.execute('''SELECT COUNT(*) FROM leaderboard WHERE mode=? AND
+        (score>? OR (score=? AND max_combo>?) OR (score=? AND max_combo=? AND (name<? OR (name=? AND name_key<?))))''',
+        (mode, score, score, combo, score, combo, name, name, key)).fetchone()[0]
+
+
 def clean_name(name, default='Oyuncu'):
     value = ''.join(ch for ch in str(name or '') if ord(ch) >= 32).strip()[:16]
     return value or default
@@ -229,9 +240,28 @@ def connect():
 
 
 ALLOWED_MODES = ('classic', 'fall', 'timedClassic', 'timedFall')
-def save_score(db, name, score, combo, country='', mode='classic'):
+def save_score(db, name, score, combo, country='', mode='classic', player_id=''):
     if mode not in ALLOWED_MODES:
         mode = 'classic'
+    pid = clean_player_id(player_id)
+    if pid:
+        key = mode + ':id:' + pid
+        # First score with a device id: claim the old name-based record once, so the
+        # player keeps their score when they rename later.
+        if not db.execute('SELECT 1 FROM leaderboard WHERE name_key=?', (key,)).fetchone():
+            for old in (mode + ':' + country + ':' + name_key(name), country + ':' + name_key(name), name_key(name)):
+                legacy = db.execute('SELECT score,max_combo FROM leaderboard WHERE name_key=?', (old,)).fetchone()
+                if legacy:
+                    score, combo = max(score, legacy[0]), max(combo, legacy[1])
+                    db.execute('DELETE FROM leaderboard WHERE name_key=?', (old,))
+                    break
+        db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id) VALUES(?,?,?,?,?,?,?)
+            ON CONFLICT(name_key) DO UPDATE SET name=excluded.name,
+            score=MAX(leaderboard.score,excluded.score),
+            max_combo=MAX(leaderboard.max_combo,excluded.max_combo),
+            country=excluded.country, mode=excluded.mode, player_id=excluded.player_id''',
+            (key, name, score, combo, country, mode, pid))
+        return
     key = mode + ':' + country + ':' + name_key(name)
     # Merge with any legacy record for the same player/country.
     legacy_key = country + ':' + name_key(name)
@@ -263,8 +293,13 @@ def initialize():
         if 'mode' not in cols:
             db.execute('ALTER TABLE leaderboard ADD COLUMN mode TEXT NOT NULL DEFAULT "classic"')
             cols.add('mode')
+        if 'player_id' not in cols:
+            db.execute('ALTER TABLE leaderboard ADD COLUMN player_id TEXT NOT NULL DEFAULT ""')
+            cols.add('player_id')
         # Migrate old keys to include mode prefix.
         for name_key_old, name, country, mode in db.execute('SELECT name_key,name,country,mode FROM leaderboard').fetchall():
+            if ':id:' in name_key_old:
+                continue
             m = mode or 'classic'
             new_key = m + ':' + (country or '') + ':' + name_key(name)
             if name_key_old == new_key:
@@ -351,28 +386,48 @@ class Handler(BaseHTTPRequestHandler):
         request = urlsplit(self.path)
         path = request.path
         if path == '/api/leaderboard':
-            country = parse_qs(request.query).get('country', [None])[0]
+            query_args = parse_qs(request.query)
+            country = query_args.get('country', [None])[0]
             if country is not None and country not in COUNTRIES:
                 self.send_json(400, {'error': 'Invalid country'})
                 return
-            mode = parse_qs(request.query).get('mode', ['classic'])[0]
+            mode = query_args.get('mode', ['classic'])[0]
             if mode not in ALLOWED_MODES:
                 mode = 'classic'
             try:
-                offset = int(parse_qs(request.query).get('offset', ['0'])[0])
-                if not 0 <= offset <= 1000000000:
+                offset = int(query_args.get('offset', ['0'])[0])
+                limit = int(query_args.get('limit', ['50'])[0])
+                if not 0 <= offset <= 1000000000 or not 1 <= limit <= 100:
                     raise ValueError()
             except ValueError:
                 self.send_json(400, {'error': 'Invalid offset'})
                 return
+            pid = clean_player_id(query_args.get('id', [''])[0])
             with connect() as db:
-                query = 'SELECT name,score,max_combo,country FROM leaderboard WHERE mode=?'
-                args = (mode,)
+                query = "SELECT name,score,max_combo,country,CASE WHEN player_id<>'' AND player_id=? THEN 1 ELSE 0 END FROM leaderboard WHERE mode=?"
+                args = (pid, mode)
                 if country:
                     query += ' AND country=?'
                     args = args + (country,)
-                rows = db.execute(query + ' ORDER BY score DESC,max_combo DESC,name ASC,name_key ASC LIMIT 50 OFFSET ?', args + (offset,)).fetchall()
-            self.send_json(200, [{'name': n, 'score': s, 'maxCombo': c, 'country': k} for n, s, c, k in rows])
+                rows = db.execute(query + ' ORDER BY score DESC,max_combo DESC,name ASC,name_key ASC LIMIT ? OFFSET ?', args + (limit, offset)).fetchall()
+            self.send_json(200, [{'name': n, 'score': s, 'maxCombo': c, 'country': k, 'me': bool(m)} for n, s, c, k, m in rows])
+        elif path == '/api/rank':
+            query_args = parse_qs(request.query)
+            mode = query_args.get('mode', ['classic'])[0]
+            if mode not in ALLOWED_MODES:
+                mode = 'classic'
+            pid = clean_player_id(query_args.get('id', [''])[0])
+            if not pid:
+                self.send_json(200, {'rank': None, 'self': None})
+                return
+            with connect() as db:
+                row = db.execute('SELECT name,score,max_combo,country,name_key FROM leaderboard WHERE mode=? AND player_id=?', (mode, pid)).fetchone()
+                if not row:
+                    self.send_json(200, {'rank': None, 'self': None})
+                    return
+                name, value, combo, country, key = row
+                better = rank_better_count(db, mode, value, combo, name, key)
+            self.send_json(200, {'rank': better + 1, 'self': {'name': name, 'score': value, 'maxCombo': combo, 'country': country}})
         elif path == '/api/room/state':
             query = parse_qs(request.query)
             self.room_reply('state', {'code': query.get('code', [''])[0], 'token': query.get('token', [''])[0]})
@@ -399,13 +454,14 @@ class Handler(BaseHTTPRequestHandler):
             country = data.get('country', '')
             mode = data.get('mode', 'classic')
             score, combo = data['score'], data.get('maxCombo', 0)
+            player_id = clean_player_id(data.get('id'))
             if not name or any(ord(ch) < 32 for ch in name) or (country != '' and country not in COUNTRIES) or mode not in ALLOWED_MODES or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= min(score, 1000000):
                 raise ValueError()
         except (ValueError, KeyError, TypeError):
             self.send_json(400, {'error': 'Invalid score'})
             return
         with connect() as db:
-            save_score(db, name, score, combo, country, mode)
+            save_score(db, name, score, combo, country, mode, player_id)
         self.send_json(200, {'ok': True})
 
 
