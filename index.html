@@ -1118,6 +1118,8 @@ body.falling #intro,body.falling #modeBar{visibility:hidden!important}
    <div class="account-me" id="accountMe" hidden><span class="account-email"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span id="accountEmailShow"></span></span><button type="button" class="account-logout" id="accountLogout">Çıkış yap</button></div>
   </div>
   <button class="play" id="play" type="button" data-i18n="play">Başla</button>
+  <a href="games.html" target="_blank" class="other-games-btn" id="otherGamesBtn" style="display:block;margin:8px auto;padding:10px 16px;border-radius:10px;background:#1a2240;color:#e8ecff;text-decoration:none;font-weight:800;font-size:14px;border:1px solid #3a4a7a;text-align:center">🎮 Diğer Oyunlar</a>
+  </div>
   <p class="language-note" data-i18n="languageHint">Dil: Türkçe</p>
  </div>
 </section><div class="overlay" id="marketOverlay">
@@ -1284,16 +1286,106 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)], clone=p=>p.map(([r,c])=>[r,c
 function applyNameFrame(){if(nameFrame===11&&!ownsSnakeNameFrame())nameFrame=0;if(nameFrame===10&&!ownsPremiumNameFrame())nameFrame=0;const el=document.querySelector('#activePlayer');if(!el)return;el.textContent=playerName||(language==='tr'?'Oyuncu':'Player');const wrap=document.querySelector('.board-wrap');if(wrap)wrap.dataset.snakeFrame=String(ownsSnakeBoard())}
 function fitsAnywhere(p){return grid.some((row,r)=>row.some((_,c)=>canFit(p,r,c)))}
 function makePiece(used=[]){const blocked=index=>used.includes(index)||(shapes[index].length===9&&!fitsAnywhere({cells:shapes[index]}));let available=shapes.map((shape,index)=>index).filter(index=>!blocked(index));if(available.includes(0)&&Math.random()<.8)available=available.filter(i=>i!==0);if(!available.length)available=shapes.map((s,i)=>i).filter(i=>!used.includes(i));const shapeId=rnd(available);return {cells:clone(shapes[shapeId]),shapeId,color:rnd(colors)}}
-function lineGaps(t,k){const g=[];for(let i=0;i<N;i++){const r=t==='r'?k:i,c=t==='r'?i:k;if(!grid[r][c])g.push(i)}return g}function runList(g){const out=[];for(let i=0;i<g.length;i++){const s=i;while(i+1<g.length&&g[i+1]===g[i]+1)i++;out.push([g[s],i-s+1])}return out}function assistPlan(){ let filled=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c])filled++; if(!filled)return null; let finish=null,part=null; for(const t of ['r','c']){  let runs=[],ok=true,best=null;  for(let k=0;k<N;k++){   const gaps=lineGaps(t,k);if(!gaps.length||gaps.length===N)continue;   const rr=runList(gaps).filter(([,l])=>l<=5);   if(!rr.length)continue;   if(!best||rr.length<best.length)best=rr.map(([s,l])=>[t,k,s,l]);   if(ok)runs=runs.concat(rr.map(([s,l])=>[t,k,s,l]));  }  if(ok&&runs.length>0&&runs.length<=3&&(!finish||runs.length<finish.length))finish=runs;  if(best&&best.length<=3&&(!part||best.length<part.length))part=best; } let plan=null; if(finish&&finish.length&&Math.random()<ASSIST_FINISH)plan=finish; else if(part&&part.length&&Math.random()<ASSIST_LINE)plan=part; if(!plan||!plan.length)return null; return plan.map(([t,k,s,l])=>{const cells=[];for(let i=0;i<l;i++)cells.push(t==='r'?[0,i]:[i,0]);return {cells,shapeId:-1,color:rnd(colors)}});}function newSet(){
- const used=[],plan=assistPlan();pieces=[];let assistPieces=[];
- if(plan&&plan.length){
-  assistPieces=[plan[0]];
-  // A second helpful piece comes often, but not always, so the help stays hidden.
-  if(plan[1]&&Math.random()<.7)assistPieces.push(plan[1]);
-  else if(Math.random()<.35)assistPieces.push({cells:plan[0].cells.map(([a,b])=>[b,a]),shapeId:-1,color:rnd(colors)});
+let lastAssistKey='';
+function lineGaps(t,k){const g=[];for(let i=0;i<N;i++){const r=t==='r'?k:i,c=t==='r'?i:k;if(!grid[r][c])g.push(i)}return g}
+function runList(g){const out=[];for(let i=0;i<g.length;i++){const s=i;while(i+1<g.length&&g[i+1]===g[i]+1)i++;out.push([g[s],i-s+1])}return out}
+// Looks for up to 3 bars that fill every gap of every non-empty row and column, so the whole board clears.
+function clearAllBars(){
+ const filledRow=[],filledCol=[];
+ for(let i=0;i<N;i++){filledRow.push(false);filledCol.push(false)}
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c]){filledRow[r]=true;filledCol[c]=true}
+ const need=[];let total=0;
+ for(let r=0;r<N;r++){need.push([]);for(let c=0;c<N;c++)need[r].push(false)}
+ for(let r=0;r<N;r++)if(filledRow[r])lineGaps('r',r).forEach(c=>{if(!need[r][c]){need[r][c]=true;total++}});
+ for(let c=0;c<N;c++)if(filledCol[c])lineGaps('c',c).forEach(r=>{if(!need[r][c]){need[r][c]=true;total++}});
+ if(!total||total>3*N)return null;
+ const cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(need[r][c])cells.push([r,c]);
+ const used=Array.from({length:N},()=>Array(N).fill(false)),bars=[];let nodes=0;
+ const rec=done=>{
+  if(done>=total)return true;
+  if(bars.length>=3||++nodes>4000)return false;
+  let r=-1,c=-1;
+  for(const [a,b] of cells)if(!used[a][b]){r=a;c=b;break}
+  if(r<0)return true;
+  for(const [dr,dc] of [[0,1],[1,0]]){
+   for(let s=N;s>=1;s--)for(let o=0;o<s;o++){
+    const r0=r-dr*o,c0=c-dc*o,list=[];let ok=true;
+    for(let i=0;i<s;i++){const rr=r0+dr*i,cc=c0+dc*i;if(rr<0||cc<0||rr>=N||cc>=N||!need[rr][cc]||used[rr][cc]){ok=false;break}list.push([rr,cc])}
+    if(!ok)continue;
+    list.forEach(([rr,cc])=>used[rr][cc]=true);bars.push({t:dc?'r':'c',len:s});
+    if(rec(done+s))return true;
+    bars.pop();list.forEach(([rr,cc])=>used[rr][cc]=false);
+   }
+  }
+  return false;
+ };
+ return rec(0)?bars.map(b=>[b.t,0,0,b.len]):null;
+}
+function assistPlan(){
+ let filled=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(grid[r][c])filled++;
+ if(!filled)return null;
+ const full=clearAllBars();
+ if(full&&full.length)return {main:full,extra:[],full:true};
+ const lines=[];
+ for(const t of ['r','c'])for(let k=0;k<N;k++){
+  const gaps=lineGaps(t,k);if(!gaps.length||gaps.length===N)continue;
+  const rr=runList(gaps).filter(([,l])=>l<=5);
+  if(!rr.length||rr.length>3)continue;
+  lines.push({t,k,runs:rr.map(([s,l])=>[t,k,s,l])});
  }
- assistPieces.forEach(p=>{pieces.push(p);used.push(p.shapeId)});
+ if(!lines.length)return null;
+ // Easy lines are picked more often, but the pick changes from set to set.
+ let pool=lines.filter(o=>o.runs.length<=2);if(!pool.length)pool=lines;
+ const fresh=pool.filter(o=>o.t+o.k!==lastAssistKey);if(fresh.length)pool=fresh;
+ const wt=o=>o.runs.length<=1?5:o.runs.length===2?3:1;
+ let tot=0;for(const o of pool)tot+=wt(o);
+ let x=Math.random()*tot,pick=pool[0];
+ for(const o of pool){x-=wt(o);if(x<=0){pick=o;break}}
+ lastAssistKey=pick.t+pick.k;
+ const easy=[],hard=[];
+ for(const o of lines)if(o!==pick)for(const r of o.runs)(o.runs.length<=1?easy:hard).push(r);
+ const extra=[];
+ const take=a=>{while(a.length)extra.push(a.shift())};
+ take(easy);take(hard);
+ for(let i=extra.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]]}
+ return {main:pick.runs,extra};
+}
+function runPiece(r){const [t,k,s,l]=r,cells=[];for(let i=0;i<l;i++)cells.push(t==='r'?[0,i]:[i,0]);return {cells,shapeId:-1,color:rnd(colors)}}
+function pieceSig(cells){const mr=Math.min(...cells.map(p=>p[0])),mc=Math.min(...cells.map(p=>p[1]));return cells.map(([r,c])=>[r-mr,c-mc]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(p=>p[0]+','+p[1]).join(';')}
+function newSet(){
+ const used=[],plan=assistPlan();pieces=[];let assistPieces=[];
+ if(plan&&plan.main.length){
+  const rsig=([t,k,s,l])=>(t==='r'?'h':'v')+l;
+  let main=plan.main.slice(0,3);
+  if(!plan.full){
+   // Help amount changes each set: mostly all gaps, now and then only one piece.
+   const n0=main.length;
+   if(n0>=2){const r=Math.random();main=main.slice(0,r<.08?1:r<.3?Math.min(2,n0):Math.min(3,n0))}
+   // Never 3 pieces of the same shape in one set.
+   if(main.length===3&&rsig(main[0])===rsig(main[1])&&rsig(main[1])===rsig(main[2]))main=main.slice(0,2);
+  }
+  const counts={};main.forEach(r=>{const s=rsig(r);counts[s]=(counts[s]||0)+1});
+  main.forEach(r=>assistPieces.push(runPiece(r)));
+  // Remaining slots: mostly helpful runs from other lines, sometimes a normal piece.
+  const extra=(plan.extra||[]).slice();
+  while(assistPieces.length<3&&extra.length&&Math.random()<.85){
+   const r=extra.shift(),s=rsig(r);
+   if((counts[s]||0)>=2)continue;
+   counts[s]=(counts[s]||0)+1;
+   assistPieces.push(runPiece(r));
+  }
+ }
+ // Helpful pieces mark their shape as used, so normal pieces do not repeat them.
+ assistPieces.forEach(p=>{pieces.push(p);const s=pieceSig(p.cells);const i=shapes.findIndex(sh=>pieceSig(sh)===s);if(i>=0)used.push(i)});
  while(pieces.length<3){const p=makePiece(used);used.push(p.shapeId);pieces.push(p)}
+ // Final guard: no 3 identical pieces at once.
+ if(pieces.length===3){
+  const s0=pieceSig(pieces[0].cells),s1=pieceSig(pieces[1].cells),s2=pieceSig(pieces[2].cells);
+  if(s0===s1&&s1===s2){
+   const alt=shapes.map((sh,i)=>i).filter(i=>!used.includes(i)&&pieceSig(shapes[i])!==s0);
+   if(alt.length){const i=rnd(alt);pieces[2]={cells:clone(shapes[i]),shapeId:i,color:rnd(colors)}}
+  }
+ }
  for(let i=pieces.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pieces[i],pieces[j]]=[pieces[j],pieces[i]]}
  selected=-1;renderPieces();checkMoves()}function renderBoard(){clearGhost();if(board.children.length!==N*N){const fragment=document.createDocumentFragment();for(let r=0;r<N;r++)for(let c=0;c<N;c++){const el=document.createElement('div');el.className='cell';el.dataset.r=r;el.dataset.c=c;fragment.append(el)}board.replaceChildren(fragment)}for(let r=0;r<N;r++)for(let c=0;c<N;c++){const el=board.children[r*N+c],v=grid[r][c];if(el._color===v)continue;el._color=v;el.className='cell'+(v?' filled':'');if(v)el.style.setProperty('--c',v);else el.style.removeProperty('--c');if(v&&placedFxCells.has(r*N+c)){el.classList.add('just-placed');setTimeout(()=>el.classList.remove('just-placed'),260)}}placedFxCells.clear();
  if(frameSkin===3&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)syncMatrixFrame();
@@ -1429,20 +1521,20 @@ function setLanguage(lang){language=lang;try{localStorage.setItem('blockerLang',
   const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),duration=Math.max(.075,d);
   osc.type='triangle';osc.frequency.value=f;
   gain.gain.setValueAtTime(.001,now);
-  gain.gain.exponentialRampToValueAtTime(.12,now+.006);
+  gain.gain.exponentialRampToValueAtTime(.32,now+.006);
   gain.gain.exponentialRampToValueAtTime(.001,now+duration);
   osc.connect(gain);gain.connect(sfxOutput(audio));
   trackSfx(osc);osc.start(now);osc.stop(now+duration);
  }catch{}
 }
-let cachedNoise=null;function getNoiseBuffer(ctx){if(cachedNoise&&cachedNoise.sampleRate===ctx.sampleRate)return cachedNoise;cachedNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.75),ctx.sampleRate);const data=cachedNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;return cachedNoise}function blastSound(lines,streak){triggerBassWave(lines,streak);if(streak<=1){playNatural('clear',Math.min(6,lines));return}if(!sound||document.hidden)return;try{audio=getAudioContext();const ctx=audio,now=ctx.currentTime,level=Math.min(lines,6);soundStyle=(soundStyle+1)%10;const profiles=[{cut:900,pitch:72,wave:'sine',hits:1,dur:.25},{cut:3200,pitch:108,wave:'triangle',hits:1,dur:.19},{cut:1500,pitch:84,wave:'sine',hits:2,dur:.28},{cut:4200,pitch:138,wave:'triangle',hits:1,dur:.32},{cut:750,pitch:62,wave:'sine',hits:2,dur:.36},{cut:2600,pitch:96,wave:'triangle',hits:3,dur:.23},{cut:1900,pitch:118,wave:'sine',hits:1,dur:.17},{cut:5000,pitch:154,wave:'triangle',hits:2,dur:.21},{cut:1100,pitch:78,wave:'sine',hits:3,dur:.4},{cut:3600,pitch:128,wave:'triangle',hits:2,dur:.3}],profile=profiles[soundStyle],duration=profile.dur+level*.025,buffer=getNoiseBuffer(ctx);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buffer;filter.type=soundStyle%3===1?'bandpass':'lowpass';filter.frequency.setValueAtTime(profile.cut+level*240,now);filter.frequency.exponentialRampToValueAtTime(180,now+duration);ng.gain.setValueAtTime(.001,now);ng.gain.linearRampToValueAtTime(Math.min(.19,.09+level*.015),now+.009);ng.gain.exponentialRampToValueAtTime(.001,now+duration);noise.connect(filter);filter.connect(ng);ng.connect(sfxOutput(ctx));trackSfx(noise);noise.start(now);noise.stop(now+duration);const hits=profile.hits+Math.floor((level-1)/3);for(let i=0;i<hits;i++){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*(soundStyle%2 ? .042 : .065);osc.type=profile.wave;osc.frequency.setValueAtTime(profile.pitch+level*4,at);osc.frequency.exponentialRampToValueAtTime(36+soundStyle*2,at+.24+level*.025);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(Math.min(.22,.11+level*.016),at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.32+level*.035);osc.connect(gain);gain.connect(sfxOutput(ctx));trackSfx(osc);osc.start(at);osc.stop(at+.36+level*.04)}if(streak>1){const base=330+Math.min(streak,8)*52;for(let i=0;i<3;i++){const ping=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*.075;ping.type='sine';ping.frequency.setValueAtTime(base+i*92,at);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.028,at+.012);gain.gain.exponentialRampToValueAtTime(.001,at+.17);ping.connect(gain);gain.connect(sfxOutput(ctx));trackSfx(ping);ping.start(at);ping.stop(at+.19)}}}catch{}}
+let cachedNoise=null;function getNoiseBuffer(ctx){if(cachedNoise&&cachedNoise.sampleRate===ctx.sampleRate)return cachedNoise;cachedNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.75),ctx.sampleRate);const data=cachedNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;return cachedNoise}function blastSound(lines,streak){triggerBassWave(lines,streak);if(streak<=1){playNatural('clear',Math.min(6,lines));return}if(!sound||document.hidden)return;try{audio=getAudioContext();const ctx=audio,now=ctx.currentTime,level=Math.min(lines,6);soundStyle=(soundStyle+1)%10;const profiles=[{cut:900,pitch:72,wave:'sine',hits:1,dur:.25},{cut:3200,pitch:108,wave:'triangle',hits:1,dur:.19},{cut:1500,pitch:84,wave:'sine',hits:2,dur:.28},{cut:4200,pitch:138,wave:'triangle',hits:1,dur:.32},{cut:750,pitch:62,wave:'sine',hits:2,dur:.36},{cut:2600,pitch:96,wave:'triangle',hits:3,dur:.23},{cut:1900,pitch:118,wave:'sine',hits:1,dur:.17},{cut:5000,pitch:154,wave:'triangle',hits:2,dur:.21},{cut:1100,pitch:78,wave:'sine',hits:3,dur:.4},{cut:3600,pitch:128,wave:'triangle',hits:2,dur:.3}],profile=profiles[soundStyle],duration=profile.dur+level*.04+.08,buffer=getNoiseBuffer(ctx);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buffer;filter.type=soundStyle%3===1?'bandpass':'lowpass';filter.frequency.setValueAtTime(profile.cut+level*240,now);filter.frequency.exponentialRampToValueAtTime(180,now+duration);ng.gain.setValueAtTime(.001,now);ng.gain.linearRampToValueAtTime(Math.min(.45,.22+level*.035),now+.006);ng.gain.exponentialRampToValueAtTime(.001,now+duration);noise.connect(filter);filter.connect(ng);ng.connect(sfxOutput(ctx));trackSfx(noise);noise.start(now);noise.stop(now+duration);const hits=profile.hits+Math.floor((level-1)/3);for(let i=0;i<hits;i++){const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*(soundStyle%2 ? .042 : .065);osc.type=profile.wave;osc.frequency.setValueAtTime(profile.pitch+level*4,at);osc.frequency.exponentialRampToValueAtTime(36+soundStyle*2,at+.24+level*.025);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(Math.min(.45,.22+level*.03),at+.01);gain.gain.exponentialRampToValueAtTime(.001,at+.32+level*.035);osc.connect(gain);gain.connect(sfxOutput(ctx));trackSfx(osc);osc.start(at);osc.stop(at+.36+level*.04)}if(streak>1){const base=330+Math.min(streak,8)*52;for(let i=0;i<3;i++){const ping=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*.075;ping.type='sine';ping.frequency.setValueAtTime(base+i*92,at);gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.12,at+.01);gain.gain.exponentialRampToValueAtTime(.001,at+.17);ping.connect(gain);gain.connect(sfxOutput(ctx));trackSfx(ping);ping.start(at);ping.stop(at+.19)}}const sub=ctx.createOscillator(),subg=ctx.createGain();sub.type='sine';sub.frequency.setValueAtTime(48+Math.min(level,6)*2,now);sub.frequency.exponentialRampToValueAtTime(28,now+.38);subg.gain.setValueAtTime(.001,now);subg.gain.linearRampToValueAtTime(Math.min(.55,.35+level*.03),now+.008);subg.gain.exponentialRampToValueAtTime(.001,now+.42);sub.connect(subg);subg.connect(sfxOutput(ctx));trackSfx(sub);sub.start(now);sub.stop(now+.45)}catch{}}
 // Short, cached sound textures keep placement and single clears distinct from combo audio.
 const naturalSounds=new Map();
 function naturalBuffer(ctx,kind,level=1){
  const key=ctx.sampleRate+'|'+kind+'|'+level;
  if(naturalSounds.has(key))return naturalSounds.get(key);
  const rate=ctx.sampleRate;
- const duration=kind==='place'?.115:kind==='lose'?.85:.32+Math.min(6,level)*.018;
+ const duration=kind==='place'?.115:kind==='lose'?.85:.42+Math.min(6,level)*.022;
  const buffer=ctx.createBuffer(1,Math.ceil(rate*duration),rate),out=buffer.getChannelData(0);
  let seed=kind==='place'?1237:kind==='lose'?8711:4513+level;
  function noise(){seed=(seed*1664525+1013904223)>>>0;return seed/2147483648-1}
@@ -1464,7 +1556,7 @@ function naturalBuffer(ctx,kind,level=1){
     const dt=t-chips[k]*(1+Math.min(level,6)*.025);
     if(dt>0){
      const env=Math.min(1,dt/.0008)*Math.exp(-dt*(75+k*3));
-     v+=env*((n-mid)*(.20-k*.009)+.045*Math.sin(2*Math.PI*(710+k*137)*dt));
+     v+=env*((n-mid)*(.28-k*.01)+.07*Math.sin(2*Math.PI*(710+k*137)*dt));
     }
    }
   }else{
@@ -1490,7 +1582,7 @@ function playNatural(kind,level=1){
  try{
   audio=getAudioContext();const source=audio.createBufferSource(),gain=audio.createGain();
   source.buffer=naturalBuffer(audio,kind,level);
-  gain.gain.value=kind==='place'?.7:kind==='lose'?.8:Math.min(.9,.65+level*.035);
+  gain.gain.value=kind==='place'?.85:kind==='lose'?.9:Math.min(1,.85+level*.02);
   source.connect(gain);gain.connect(sfxOutput(audio));trackSfx(source);source.start();
  }catch{}
 }
@@ -1521,7 +1613,7 @@ function applyClearTheme(){
  style.setProperty('--clear-light',theme[0]);style.setProperty('--clear-main',theme[1]);style.setProperty('--clear-deep',theme[2]);
 }
 function applySkins(){applyVipStyle();applyClearTheme();document.querySelector('.board-wrap').dataset.frameSkin=String(frameSkin);colors=blockPalettes[blockSkin]||blockPalettes[0];document.querySelectorAll('[data-block-choice]').forEach(b=>{const on=Number(b.dataset.blockChoice)===blockSkin;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});document.querySelectorAll('[data-frame-choice]').forEach(b=>{const on=Number(b.dataset.frameChoice)===frameSkin;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});syncMatrixFrame();updateShopUI()}
-let sfxVolume=85,musicVolume=45,sfxMaster=null,sfxCompressor=null;
+let sfxVolume=100,musicVolume=45,sfxMaster=null,sfxCompressor=null;
 let musicTracks=[],musicIndex=-1,musicObjectUrl='',musicDbPromise=null,musicReady=Promise.resolve();
 function readAudioPrefs(){
  try{const p=JSON.parse(localStorage.getItem('blockerAudioPrefs')||'{}');
@@ -1541,15 +1633,15 @@ function getAudioContext(){
 function sfxOutput(ctx){
  if(!sfxMaster){
   sfxMaster=ctx.createGain();sfxCompressor=ctx.createDynamicsCompressor();
-  sfxCompressor.threshold.value=-10;sfxCompressor.knee.value=18;
-  sfxCompressor.ratio.value=2.8;sfxCompressor.attack.value=.008;sfxCompressor.release.value=.18;
+  sfxCompressor.threshold.value=-0.5;sfxCompressor.knee.value=0;
+  sfxCompressor.ratio.value=20;sfxCompressor.attack.value=.0005;sfxCompressor.release.value=.05;
   sfxMaster.connect(sfxCompressor);
   sfxCompressor.connect(ctx.destination);
  }
- sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*2.7:0,ctx.currentTime,.025);
+ sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*4.5:0,ctx.currentTime,.025);
  return sfxMaster;
 }
-function updateSfxGain(){if(audio&&sfxMaster)sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*2.7:0,audio.currentTime,.025)}
+function updateSfxGain(){if(audio&&sfxMaster)sfxMaster.gain.setTargetAtTime(sound?sfxVolume/100*4.5:0,audio.currentTime,.025)}
 function audioWords(tr,en){return language==='tr'?tr:en}
 function updateAudioLabels(){
  updatePlaybackControls();
@@ -1571,7 +1663,7 @@ function updateAudioLabels(){
  mute.setAttribute('aria-pressed',String(sound));
 }
 function toggleSfx(){
- sound=!sound;if(sound&&sfxVolume===0)sfxVolume=85;
+ sound=!sound;if(sound&&sfxVolume===0)sfxVolume=100;
  updateSfxGain();saveAudioPrefs();updateAudioLabels();
 }
 function openAudioDb(){
@@ -2129,18 +2221,18 @@ function buySnakeNameFrameSingle(currency){
  applyNameFrame();updateShopUI();
  marketMessage(marketText('Yılan isim çerçevesi açıldı.','Snake name frame unlocked.'));
 }
-function buyNeonCodeSet(currency){
- if(ownsProduct(0)){
-  if(blockSkin===5&&frameSkin===3){chooseBlockSkin(0);frameSkin=0;try{localStorage.setItem('blokBahcesiFrameSkin','0')}catch{};applySkins();marketMessage(marketText('Neon Code set çıkarıldı.','Neon Code set unequipped.'));return}
-  equipProduct(0);applySkins();marketMessage(marketText('Neon Code set kuşanıldı.','Neon Code set equipped.'));return}
- const cost=currency==='gems'?50:6000000;
- if(wallet[currency]<cost){marketMessage(marketText('Bakiye yetersiz.','Insufficient balance.'));return}
- wallet[currency]-=cost;
- if(!wallet.owned.includes('matrix'))wallet.owned.push('matrix');
- saveWallet();
- chooseBlockSkin(5);frameSkin=3;localStorage.setItem('blokBahcesiFrameSkin','3');
- applySkins();applyNameFrame();updateShopUI();
- marketMessage(marketText('Neon Code set açıldı.','Neon Code set unlocked.'));
+function buyNeonCodeSet(currency){
+ if(ownsProduct(0)){
+  if(blockSkin===5&&frameSkin===3){chooseBlockSkin(0);frameSkin=0;try{localStorage.setItem('blokBahcesiFrameSkin','0')}catch{};applySkins();marketMessage(marketText('Neon Code set çıkarıldı.','Neon Code set unequipped.'));return}
+  equipProduct(0);applySkins();marketMessage(marketText('Neon Code set kuşanıldı.','Neon Code set equipped.'));return}
+ const cost=currency==='gems'?50:6000000;
+ if(wallet[currency]<cost){marketMessage(marketText('Bakiye yetersiz.','Insufficient balance.'));return}
+ wallet[currency]-=cost;
+ if(!wallet.owned.includes('matrix'))wallet.owned.push('matrix');
+ saveWallet();
+ chooseBlockSkin(5);frameSkin=3;localStorage.setItem('blokBahcesiFrameSkin','3');
+ applySkins();applyNameFrame();updateShopUI();
+ marketMessage(marketText('Neon Code set açıldı.','Neon Code set unlocked.'));
 }
 function buySnakeSet(currency){
  if(ownsSnakeNameFrame()&&ownsSnakeBoard()){
@@ -2500,20 +2592,33 @@ async function rewarded(kind){
  if(marketBusy)return;
  refreshMarketDay();
  if(kind==='box'&&wallet.daily.adBox>=1||kind==='gold'&&wallet.daily.adGold>=3)return;
- const provider=window.BlockerServices;
- if(!provider||typeof provider.showRewardedAd!=='function'){
-  marketMessage(marketText('Reklam hizmeti henüz bağlanmadı.','Rewarded ads are not connected yet.'));return;
- }
  marketBusy=true;renderMarket();
- try{
-  const result=await provider.showRewardedAd({placement:kind==='box'?'daily_box':'daily_coins'});
-  if(result?.completed!==true){marketMessage(marketText('Reklam tamamlanmadı.','Ad was not completed.'));return}
-  refreshMarketDay();
-  if(kind==='box'&&wallet.daily.adBox<1){wallet.daily.adBox++;grantBox('standard')}
-  else if(kind==='gold'&&wallet.daily.adGold<3){wallet.daily.adGold++;wallet.gems+=5;marketMessage('+5 '+ic('gem','ico-gem'))}
-  saveWallet();updateShopUI();
- }catch{marketMessage(marketText('Reklam açılamadı.','Could not open the ad.'))}
- finally{marketBusy=false;renderMarket()}
+ let completed=false;
+ const provider=window.BlockerServices;
+ if(provider&&typeof provider.showRewardedAd==='function'){
+  try{const result=await provider.showRewardedAd({placement:kind==='box'?'daily_box':'daily_coins'});completed=result?.completed===true}catch{completed=false}
+ }else{
+  completed=await simulateRewardedAd();
+ }
+ if(!completed){marketMessage(marketText('Reklam tamamlanmadi.','Ad was not completed.'));marketBusy=false;renderMarket();return}
+ refreshMarketDay();
+ if(kind==='box'&&wallet.daily.adBox<1){wallet.daily.adBox++;grantBox('standard')}
+ else if(kind==='gold'&&wallet.daily.adGold<3){wallet.daily.adGold++;wallet.gems+=5;marketMessage('+5 '+ic('gem','ico-gem'))}
+ saveWallet();updateShopUI();
+ marketBusy=false;renderMarket();
+}
+function simulateRewardedAd(){
+ return new Promise(resolve=>{
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui,sans-serif';
+  const title=document.createElement('div');title.textContent='Reklam izleniyor...';title.style.cssText='font-size:20px;font-weight:800;margin-bottom:12px';
+  const timer=document.createElement('div');timer.style.cssText='font-size:48px;font-weight:900';
+  const skip=document.createElement('button');skip.textContent='Atla';skip.style.cssText='margin-top:24px;padding:8px 16px;border:none;border-radius:8px;background:#333;color:#fff;cursor:pointer';
+  overlay.append(title,timer,skip);document.body.appendChild(overlay);
+  let left=5;timer.textContent=left;
+  const iv=setInterval(()=>{left--;if(left<=0){clearInterval(iv);overlay.remove();resolve(true)}else timer.textContent=left},1000);
+  skip.onclick=()=>{clearInterval(iv);overlay.remove();resolve(false)};
+ });
 }
 function goldText(n){return Number(n).toLocaleString(language)}
 function renderMarket(){
@@ -2770,7 +2875,7 @@ function accountLogout(){if(!account)return;const token=account.token,pid=accoun
 function bindAccountUI(){if(accountBound)return;accountBound=true;const lo=document.querySelector('#accountLogout');if(lo)lo.addEventListener('click',accountLogout)}
 let googleClientId='',googleLoading=false,googleConfigReady=false;
 function loadGoogleScript(cb){if(window.google&&window.google.accounts&&window.google.accounts.id){cb();return}if(googleLoading)return;googleLoading=true;const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;script.onload=()=>{googleLoading=false;cb()};script.onerror=()=>{googleLoading=false};document.head.append(script)}
-function renderGoogleButton(){const wrap=document.querySelector('#googleWrap'),msg=document.querySelector('#accountMsg');if(!wrap)return;if(account||!googleClientId){wrap.hidden=true;if(!account&&googleConfigReady&&msg&&!msg.textContent)msg.textContent=AUTH_TEXT[language].err.google_off;return}wrap.hidden=false;loadGoogleScript(()=>{if(!window.google||!window.google.accounts||!window.google.accounts.id||account||!googleClientId)return;try{window.google.accounts.id.initialize({client_id:googleClientId,callback:googleCredential,cancel_on_tap_outside:true,ux_mode:'popup',locale:language==='tr'?'tr':'en'});const box=document.querySelector('#googleBtn');if(box&&!box.childElementCount){const width=Math.min(320,Math.max(200,Math.round(box.getBoundingClientRect().width||300)));window.google.accounts.id.renderButton(box,{type:'standard',theme:'filled_black',size:'large',text:'continue_with',shape:'pill',width})}}catch{}})}
+function renderGoogleButton(){const wrap=document.querySelector('#googleWrap'),msg=document.querySelector('#accountMsg');if(!wrap)return;if(account||!googleClientId){wrap.hidden=true;if(msg)msg.textContent='';return}wrap.hidden=false;loadGoogleScript(()=>{if(!window.google||!window.google.accounts||!window.google.accounts.id||account||!googleClientId)return;try{window.google.accounts.id.initialize({client_id:googleClientId,callback:googleCredential,cancel_on_tap_outside:true,ux_mode:'popup',locale:language==='tr'?'tr':'en'});const box=document.querySelector('#googleBtn');if(box&&!box.childElementCount){const width=Math.min(320,Math.max(200,Math.round(box.getBoundingClientRect().width||300)));window.google.accounts.id.renderButton(box,{type:'standard',theme:'filled_black',size:'large',text:'continue_with',shape:'pill',width})}}catch{}})}
 function googleCredential(response){if(!response||!response.credential||accountBusy||account)return;const t=AUTH_TEXT[language],msg=document.querySelector('#accountMsg');accountBusy=true;const payload={credential:response.credential,guestId:getDeviceId(),wallet,name:(document.querySelector('#playerName').value||'').trim().slice(0,16)};authRequest('google',payload).then(res=>{if(res&&res.status===200&&res.data&&res.data.ok&&res.data.account&&res.data.token){if(msg){msg.textContent='';msg.classList.remove('ok')}accountSignedIn(res.data.account,res.data.token,true);toast(t.welcome+' · '+account.email)}else if(msg){msg.classList.remove('ok');msg.textContent=res&&res.data&&res.data.code?accountError(res.data.code):t.err.server}}).catch(()=>{if(msg)msg.textContent=t.err.server}).then(()=>{accountBusy=false})}
 function initAccount(){bindAccountUI();syncAccountUI();authRequest('config',null,'GET').then(res=>{googleConfigReady=true;if(res&&res.status===200&&res.data&&res.data.googleClientId)googleClientId=String(res.data.googleClientId);if(!account)renderGoogleButton()}).catch(()=>{googleConfigReady=true;if(!account)renderGoogleButton()});const saved=account||readAccount();if(!saved)return;account=saved;authRequest('me?token='+encodeURIComponent(saved.token),null,'GET').then(res=>{if(!account||account.token!==saved.token)return;if(res&&res.status===200&&res.data&&res.data.ok&&res.data.account){const a=res.data.account;account={token:saved.token,email:a.email||saved.email||'',name:a.name||saved.name||'',pid:a.pid||saved.pid};saveAccountLocal();wallet=mergeWallets(wallet,a.wallet||{});saveWallet();updateShopUI();applySkins();if(account.name){playerName=account.name;try{localStorage.setItem('blokBahcesiPlayerName',playerName)}catch{};const input=document.querySelector('#playerName');if(input&&!document.body.classList.contains('playing'))input.value=playerName;document.querySelector('#activePlayer').textContent=playerName}}else if(res&&res.status===401){account=null;saveAccountLocal()}syncAccountUI()}).catch(()=>{})}
 let worldTimer=0;function queueWorldScore(){if(location.protocol==='file:')return;clearTimeout(worldTimer);worldTimer=setTimeout(()=>submitWorldScore(score),1200)}function submitWorldScore(value){const mk=modeKey();if(!RANK_MODES.includes(mk)||value<=0||location.protocol==='file:')return;const body=JSON.stringify({id:getPlayerId(),name:playerName||(language==='tr'?'Oyuncu':'Player'),country:playerCountry,score:value,maxCombo,mode:mk,frame:nameFrame});const send=origin=>fetch(origin+'/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).then(response=>{if(!response.ok)throw Error();return response.json()}).then(data=>{if(!data||data.ok!==true)throw Error()});send('').catch(error=>{if(location.origin===REMOTE_ORIGIN)throw error;return send(REMOTE_ORIGIN)}).catch(()=>{})}

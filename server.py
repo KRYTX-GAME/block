@@ -29,6 +29,7 @@ STATIC = {
     '/apple-touch-icon.png': ('apple-touch-icon.png', 'image/png'),
     '/icon.svg': ('icon.svg', 'image/svg+xml'),
     '/sw.js': ('sw.js', 'text/javascript; charset=utf-8'),
+    '/games.html': ('games.html', 'text/html; charset=utf-8'),
 }
 
 # Online rooms (up to 5 players): everybody plays their own falling-block game
