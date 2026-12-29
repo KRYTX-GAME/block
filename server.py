@@ -330,16 +330,17 @@ class SqliteAuthStore:
         if not from_pid or not to_pid or from_pid == to_pid:
             return
         with connect() as db:
-            rows = db.execute('SELECT name_key,name,score,max_combo,country,mode FROM leaderboard WHERE player_id=?', (from_pid,)).fetchall()
-            for old_key, row_name, score, combo, country, mode in rows:
+            rows = db.execute('SELECT name_key,name,score,max_combo,country,mode,frame FROM leaderboard WHERE player_id=?', (from_pid,)).fetchall()
+            for old_key, row_name, score, combo, country, mode, frame in rows:
                 new_key = mode + ':id:' + to_pid
                 cur = db.execute('SELECT score,max_combo FROM leaderboard WHERE name_key=?', (new_key,)).fetchone()
                 if cur:
                     score, combo = max(score, cur[0]), max(combo, cur[1])
-                db.execute("""INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id) VALUES(?,?,?,?,?,?,?)
+                db.execute("""INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id,frame) VALUES(?,?,?,?,?,?,?,?)
                     ON CONFLICT(name_key) DO UPDATE SET name=excluded.name, score=MAX(leaderboard.score,excluded.score),
-                    max_combo=MAX(leaderboard.max_combo,excluded.max_combo), country=excluded.country, mode=excluded.mode, player_id=excluded.player_id""",
-                    (new_key, name or row_name, score, combo, country, mode, to_pid))
+                    max_combo=MAX(leaderboard.max_combo,excluded.max_combo), country=excluded.country, mode=excluded.mode, player_id=excluded.player_id,
+                    frame=COALESCE(excluded.frame, leaderboard.frame)""",
+                    (new_key, name or row_name, score, combo, country, mode, to_pid, frame))
                 db.execute('DELETE FROM leaderboard WHERE name_key=?', (old_key,))
 
 
@@ -519,9 +520,15 @@ def connect():
 
 
 ALLOWED_MODES = ('classic', 'fall', 'timedClassic', 'timedFall')
-def save_score(db, name, score, combo, country='', mode='classic', player_id=''):
+def save_score(db, name, score, combo, country='', mode='classic', player_id='', frame=None):
     if mode not in ALLOWED_MODES:
         mode = 'classic'
+    try:
+        frame = int(frame)
+    except (TypeError, ValueError):
+        frame = None
+    if frame is not None and (frame < 0 or frame > 11):
+        frame = None
     pid = clean_player_id(player_id)
     if pid:
         key = mode + ':id:' + pid
@@ -534,12 +541,13 @@ def save_score(db, name, score, combo, country='', mode='classic', player_id='')
                     score, combo = max(score, legacy[0]), max(combo, legacy[1])
                     db.execute('DELETE FROM leaderboard WHERE name_key=?', (old,))
                     break
-        db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id) VALUES(?,?,?,?,?,?,?)
+        db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id,frame) VALUES(?,?,?,?,?,?,?,?)
             ON CONFLICT(name_key) DO UPDATE SET name=excluded.name,
             score=MAX(leaderboard.score,excluded.score),
             max_combo=MAX(leaderboard.max_combo,excluded.max_combo),
-            country=excluded.country, mode=excluded.mode, player_id=excluded.player_id''',
-            (key, name, score, combo, country, mode, pid))
+            country=excluded.country, mode=excluded.mode, player_id=excluded.player_id,
+            frame=COALESCE(excluded.frame, leaderboard.frame)''',
+            (key, name, score, combo, country, mode, pid, frame))
         return
     key = mode + ':' + country + ':' + name_key(name)
     # Merge with any legacy record for the same player/country.
@@ -552,12 +560,13 @@ def save_score(db, name, score, combo, country='', mode='classic', player_id='')
     if legacy2:
         score, combo = max(score, legacy2[0]), max(combo, legacy2[1])
         db.execute('DELETE FROM leaderboard WHERE name_key=?', (name_key(name),))
-    db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode) VALUES(?,?,?,?,?,?)
+    db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,frame) VALUES(?,?,?,?,?,?,?)
         ON CONFLICT(name_key) DO UPDATE SET name=excluded.name,
         score=MAX(leaderboard.score,excluded.score),
         max_combo=MAX(leaderboard.max_combo,excluded.max_combo),
-        country=excluded.country, mode=excluded.mode''',
-        (key, name, score, combo, country, mode))
+        country=excluded.country, mode=excluded.mode,
+        frame=COALESCE(excluded.frame, leaderboard.frame)''',
+        (key, name, score, combo, country, mode, frame))
 
 
 def initialize():
@@ -577,6 +586,9 @@ def initialize():
         if 'player_id' not in cols:
             db.execute('ALTER TABLE leaderboard ADD COLUMN player_id TEXT NOT NULL DEFAULT ""')
             cols.add('player_id')
+        if 'frame' not in cols:
+            db.execute('ALTER TABLE leaderboard ADD COLUMN frame INTEGER')
+            cols.add('frame')
         # Migrate old keys to include mode prefix.
         for name_key_old, name, country, mode in db.execute('SELECT name_key,name,country,mode FROM leaderboard').fetchall():
             if ':id:' in name_key_old:
@@ -750,13 +762,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
             pid = clean_player_id(query_args.get('id', [''])[0])
             with connect() as db:
-                query = "SELECT name,score,max_combo,country,CASE WHEN player_id<>'' AND player_id=? THEN 1 ELSE 0 END FROM leaderboard WHERE mode=?"
+                query = "SELECT name,score,max_combo,country,frame,CASE WHEN player_id<>'' AND player_id=? THEN 1 ELSE 0 END FROM leaderboard WHERE mode=?"
                 args = (pid, mode)
                 if country:
                     query += ' AND country=?'
                     args = args + (country,)
                 rows = db.execute(query + ' ORDER BY score DESC,max_combo DESC,name ASC,name_key ASC LIMIT ? OFFSET ?', args + (limit, offset)).fetchall()
-            self.send_json(200, [{'name': n, 'score': s, 'maxCombo': c, 'country': k, 'me': bool(m)} for n, s, c, k, m in rows])
+            self.send_json(200, [{'name': n, 'score': s, 'maxCombo': c, 'country': k, 'frame': f, 'me': bool(m)} for n, s, c, k, f, m in rows])
         elif path == '/api/rank':
             query_args = parse_qs(request.query)
             mode = query_args.get('mode', ['classic'])[0]
@@ -767,13 +779,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(200, {'rank': None, 'self': None})
                 return
             with connect() as db:
-                row = db.execute('SELECT name,score,max_combo,country,name_key FROM leaderboard WHERE mode=? AND player_id=?', (mode, pid)).fetchone()
+                row = db.execute('SELECT name,score,max_combo,country,name_key,frame FROM leaderboard WHERE mode=? AND player_id=?', (mode, pid)).fetchone()
                 if not row:
                     self.send_json(200, {'rank': None, 'self': None})
                     return
-                name, value, combo, country, key = row
+                name, value, combo, country, key, frame = row
                 better = rank_better_count(db, mode, value, combo, name, key)
-            self.send_json(200, {'rank': better + 1, 'self': {'name': name, 'score': value, 'maxCombo': combo, 'country': country}})
+            self.send_json(200, {'rank': better + 1, 'self': {'name': name, 'score': value, 'maxCombo': combo, 'country': country, 'frame': frame}})
         elif path == '/api/auth/config':
             self.send_json(200, {'ok': True, 'googleClientId': google_client_id()})
         elif path == '/api/auth/me':
@@ -819,13 +831,20 @@ class Handler(BaseHTTPRequestHandler):
             mode = data.get('mode', 'classic')
             score, combo = data['score'], data.get('maxCombo', 0)
             player_id = clean_player_id(data.get('id'))
+            frame = data.get('frame')
+            try:
+                frame = int(frame)
+            except (TypeError, ValueError):
+                frame = None
+            if frame is not None and (frame < 0 or frame > 11):
+                frame = None
             if not name or any(ord(ch) < 32 for ch in name) or (country != '' and country not in COUNTRIES) or mode not in ALLOWED_MODES or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= min(score, 1000000):
                 raise ValueError()
         except (ValueError, KeyError, TypeError):
             self.send_json(400, {'error': 'Invalid score'})
             return
         with connect() as db:
-            save_score(db, name, score, combo, country, mode, player_id)
+            save_score(db, name, score, combo, country, mode, player_id, frame)
         self.send_json(200, {'ok': True})
 
 

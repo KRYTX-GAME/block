@@ -25,6 +25,7 @@ def initialize():
         db.execute('CREATE INDEX IF NOT EXISTS leaderboard_country_rank_idx ON leaderboard (mode, country, score DESC, max_combo DESC, name, name_key)')
         db.execute("ALTER TABLE leaderboard ADD COLUMN IF NOT EXISTS player_id TEXT NOT NULL DEFAULT ''")
         db.execute('CREATE INDEX IF NOT EXISTS leaderboard_player_idx ON leaderboard (mode, player_id)')
+        db.execute('ALTER TABLE leaderboard ADD COLUMN IF NOT EXISTS frame INTEGER')
         db.execute('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, state TEXT NOT NULL, updated DOUBLE PRECISION NOT NULL)')
         db.execute('CREATE TABLE IF NOT EXISTS accounts (id BIGSERIAL PRIMARY KEY, email TEXT NOT NULL UNIQUE, pw TEXT NOT NULL, name TEXT NOT NULL DEFAULT \'\', wallet TEXT NOT NULL DEFAULT \'{}\', updated DOUBLE PRECISION NOT NULL DEFAULT 0)')
         db.execute('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, account_id BIGINT NOT NULL, created DOUBLE PRECISION NOT NULL)')
@@ -39,13 +40,13 @@ def cached_ranking(mode, country, offset, time_bucket, limit=50, pid=''):
         mode = 'classic'
     # Short-lived snapshots avoid opening a database connection on every tap.
     with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
-        sql = "SELECT name,score,max_combo,country,(player_id<>'' AND player_id=%s) FROM leaderboard WHERE mode=%s"
+        sql = "SELECT name,score,max_combo,country,frame,(player_id<>'' AND player_id=%s) FROM leaderboard WHERE mode=%s"
         args = [pid, mode]
         if country:
             sql += ' AND country=%s'
             args.append(country)
         rows = db.execute(sql + ' ORDER BY score DESC,max_combo DESC,name ASC,name_key ASC LIMIT %s OFFSET %s', args + [limit, offset]).fetchall()
-    return [{'name': n, 'score': s, 'maxCombo': c, 'country': k, 'me': bool(m)} for n, s, c, k, m in rows]
+    return [{'name': n, 'score': s, 'maxCombo': c, 'country': k, 'frame': f, 'me': bool(m)} for n, s, c, k, f, m in rows]
 
 
 
@@ -90,16 +91,17 @@ class PgAuthStore:
         if not from_pid or not to_pid or from_pid == to_pid:
             return
         with psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
-            rows = db.execute('SELECT name_key,name,score,max_combo,country,mode FROM leaderboard WHERE player_id=%s', (from_pid,)).fetchall()
-            for old_key, row_name, score, combo, country, mode in rows:
+            rows = db.execute('SELECT name_key,name,score,max_combo,country,mode,frame FROM leaderboard WHERE player_id=%s', (from_pid,)).fetchall()
+            for old_key, row_name, score, combo, country, mode, frame in rows:
                 new_key = mode + ':id:' + to_pid
                 cur = db.execute('SELECT score,max_combo FROM leaderboard WHERE name_key=%s', (new_key,)).fetchone()
                 if cur:
                     score, combo = max(score, cur[0]), max(combo, cur[1])
-                db.execute("""INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id) VALUES(%s,%s,%s,%s,%s,%s,%s)
+                db.execute("""INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id,frame) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)
                     ON CONFLICT(name_key) DO UPDATE SET name=EXCLUDED.name, score=GREATEST(leaderboard.score,EXCLUDED.score),
-                    max_combo=GREATEST(leaderboard.max_combo,EXCLUDED.max_combo), country=EXCLUDED.country, mode=EXCLUDED.mode, player_id=EXCLUDED.player_id""",
-                    (new_key, name or row_name, score, combo, country, mode, to_pid))
+                    max_combo=GREATEST(leaderboard.max_combo,EXCLUDED.max_combo), country=EXCLUDED.country, mode=EXCLUDED.mode, player_id=EXCLUDED.player_id,
+                    frame=COALESCE(EXCLUDED.frame, leaderboard.frame)""",
+                    (new_key, name or row_name, score, combo, country, mode, to_pid, frame))
                 db.execute('DELETE FROM leaderboard WHERE name_key=%s', (old_key,))
 
 class RenderHandler(Handler):
@@ -184,14 +186,14 @@ class RenderHandler(Handler):
             return self.send_json(200, {'rank': None, 'self': None})
         try:
             with rank_lock, psycopg.connect(DATABASE_URL, connect_timeout=15) as db:
-                row = db.execute('SELECT name,score,max_combo,country,name_key FROM leaderboard WHERE mode=%s AND player_id=%s', (mode, pid)).fetchone()
+                row = db.execute('SELECT name,score,max_combo,country,name_key,frame FROM leaderboard WHERE mode=%s AND player_id=%s', (mode, pid)).fetchone()
                 if not row:
                     return self.send_json(200, {'rank': None, 'self': None})
-                name, value, combo, country, key = row
+                name, value, combo, country, key, frame = row
                 better = db.execute('''SELECT COUNT(*) FROM leaderboard WHERE mode=%s AND
                     (score>%s OR (score=%s AND max_combo>%s) OR (score=%s AND max_combo=%s AND (name<%s OR (name=%s AND name_key<%s))))''',
                     (mode, value, value, combo, value, combo, name, name, key)).fetchone()[0]
-            self.send_json(200, {'rank': better + 1, 'self': {'name': name, 'score': value, 'maxCombo': combo, 'country': country}})
+            self.send_json(200, {'rank': better + 1, 'self': {'name': name, 'score': value, 'maxCombo': combo, 'country': country, 'frame': frame}})
         except psycopg.Error:
             self.send_json(503, {'error': 'Database unavailable'})
 
@@ -211,6 +213,13 @@ class RenderHandler(Handler):
             mode = data.get('mode', 'classic')
             score, combo = data['score'], data.get('maxCombo', 0)
             pid = clean_player_id(data.get('id'))
+            frame = data.get('frame')
+            try:
+                frame = int(frame)
+            except (TypeError, ValueError):
+                frame = None
+            if frame is not None and (frame < 0 or frame > 11):
+                frame = None
             if not name or any(ord(ch) < 32 for ch in name) or (country != '' and country not in COUNTRIES) or mode not in ('classic', 'fall', 'timedClassic', 'timedFall') or type(score) is not int or not 0 < score <= 1000000000 or type(combo) is not int or not 0 <= combo <= min(score, 1000000):
                 raise ValueError()
         except (ValueError, TypeError, KeyError):
@@ -227,20 +236,22 @@ class RenderHandler(Handler):
                                 score, combo = max(score, legacy[0]), max(combo, legacy[1])
                                 db.execute('DELETE FROM leaderboard WHERE name_key=%s', (old,))
                                 break
-                    db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id)
+                    db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,player_id,frame)
+                        VALUES(%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(name_key) DO UPDATE SET
+                        name=EXCLUDED.name, score=GREATEST(leaderboard.score,EXCLUDED.score),
+                        max_combo=GREATEST(leaderboard.max_combo,EXCLUDED.max_combo),
+                        country=EXCLUDED.country, mode=EXCLUDED.mode, player_id=EXCLUDED.player_id,
+                        frame=COALESCE(EXCLUDED.frame, leaderboard.frame)''',
+                        (key, name, score, combo, country, mode, pid, frame))
+                else:
+                    key = mode + ':' + country + ':' + name_key(name)
+                    db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode,frame)
                         VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(name_key) DO UPDATE SET
                         name=EXCLUDED.name, score=GREATEST(leaderboard.score,EXCLUDED.score),
                         max_combo=GREATEST(leaderboard.max_combo,EXCLUDED.max_combo),
-                        country=EXCLUDED.country, mode=EXCLUDED.mode, player_id=EXCLUDED.player_id''',
-                        (key, name, score, combo, country, mode, pid))
-                else:
-                    key = mode + ':' + country + ':' + name_key(name)
-                    db.execute('''INSERT INTO leaderboard(name_key,name,score,max_combo,country,mode)
-                        VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT(name_key) DO UPDATE SET
-                        name=EXCLUDED.name, score=GREATEST(leaderboard.score,EXCLUDED.score),
-                        max_combo=GREATEST(leaderboard.max_combo,EXCLUDED.max_combo),
-                        country=EXCLUDED.country, mode=EXCLUDED.mode''',
-                        (key, name, score, combo, country, mode))
+                        country=EXCLUDED.country, mode=EXCLUDED.mode,
+                        frame=COALESCE(EXCLUDED.frame, leaderboard.frame)''',
+                        (key, name, score, combo, country, mode, frame))
             self.send_json(200, {'ok': True})
         except psycopg.Error:
             self.send_json(503, {'error': 'Database unavailable'})
